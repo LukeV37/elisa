@@ -1,0 +1,292 @@
+<%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><c:set var="replyToEntry" value="${replyToEntry}" scope="session"/><c:set var="additionalAttributesList" value="${additionalAttributesList}" scope="session"/>
+<link rel="shortcut icon" type="image/ico"
+	href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
+<link rel="stylesheet" type="text/css" 
+	href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
+<link rel="stylesheet" type="text/css"
+	href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>	  
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
+<script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
+<script type="text/javascript" src="<c:url value="/js/tiny_mce.js"></c:url>"></script> 
+<script>	
+//call initialization of the TinyMCE editor
+initEditor();
+saving_record=0;
+
+$(window).load(function() {
+      var tdElem = document.getElementById("mtvalue");
+      var tdText = tdElem.innerHTML;
+      //alert(tdText);
+      if(tdText=="Online" || tdText=="Check list"){
+  		alert("ELisA email notification is switched off for this message type. \nNo email will be send irrespective of the system affected selected. \nDo you want to continue?");    	  
+      }
+      fillAdditionalAttribute(tdText,"replytable","replyToSA");
+      fillExistingAttribValue(tdText);
+  	  $("#replyToSA").multiselect({
+		noneSelectedText : 'Select system affected',
+		selectedList : 4,
+		minWidth: 850
+	});	
+	var globalUploadFileSize=0;
+   	var sizemap= new Object();
+    $(document).delegate('[type=file]','change',function(e){
+    	//console.log("id of the object:"+this.id+" and parent "+$(this).closest("tr").attr('id'));
+    	var trid=$(this).closest("tr").attr('id');
+    	sizemap[trid] = this.files[0].size;
+   		globalUploadFileSize=globalUploadFileSize+this.files[0].size;
+   		//console.log("upload file size: "+Math.round(parseInt(this.files[0].size)/1024)+" KB. globalUploadFileSize: "+Math.round(parseInt(globalUploadFileSize)/1024)+" KB");
+   		//warning to user when total files size is more than 5MB in the form binding
+    });
+    
+    $(document).delegate('input[type=button][value=Remove]','click',function(){
+   		var trremove=$(this).closest("tr").attr('id');
+   		for (var key in sizemap){
+   			if(key==trremove) {
+   				globalUploadFileSize=globalUploadFileSize-sizemap[key];
+   			}
+   		}
+    });
+  	
+	$("input:submit").button();
+	$("input:button").button();
+
+	var $form = $('#replyform');
+	$form.bind('submit', function(e) {
+		/*	
+		 * Initial validity checks on client side for: SA, status, author, subject
+		 * as is faster for the user feedback than waiting after the submit for the object validation 
+		 * the rest of the object attributes validation is done via Annotations and Validator class.
+		 */
+		
+		var res=true;
+		
+		 //add check on maximum upload file size 5MB
+    	if(globalUploadFileSize > 5000000){
+			$('#error_upload_reply').html(" Maximum upload size (5MB) is exceeded: "+Math.round(parseInt(globalUploadFileSize)/1024)+" KB. Please remove some of the attachments (insert them with another entry). ");
+			$('#error_upload_reply').show();						
+    		return res=false;
+    	} else {
+			$('#error_upload_reply').hide();
+		}
+
+		//add check on limit text length to 50K
+		if (getTextBodySize('replyToBody').chars > 50000) {
+			//alert(getTextBodySize('replyToBody').chars );
+			$('#error_text_reply').html("  Your text is too long, the limit is 50KB.");
+			$('#error_text_reply').show();						
+            return res=false;
+        } else {
+			$('#error_text_reply').hide();
+		}
+
+		//add check on text <img> html; avoid drag and drop an image into the text field.
+		if($('#replytable iframe').contents().find('body').html().indexOf("<img ") != -1) {
+			$('#error_text_reply').html("  Do not insert attachment using drag&drop. Use the icon below the Message text.");
+			$('#error_text_reply').show();						
+			return res=false;
+		} else {
+			$('#error_text_reply').hide();
+		}
+		
+		$("input, select").filter("[name=level1mt]").each(function() { 
+		    if($(this).val() == "Choose one"){
+		        $(this).parent().prev().find('.NE-error').html("  Select one");
+		        $(this).parent().prev().find('.NE-error').show();
+			    return res=false;
+		    } else {
+		        $(this).parent().prev().find('.NE-error').hide();
+			}
+		    
+		});
+			
+		if ( $('#replyToSA').val() == null ) {
+			$('#error_sa_reply').html("  Select at least one.");
+			$('#error_sa_reply').show();			
+			return res=false;
+		} else {
+			$('#error_sa_reply').hide();
+		} 
+			
+		if ($('#replyToAuthor').val() == "" ||  $('#replyToAuthor').val() == "(null)") {
+			$('#error_author_reply').html("  Can not be null.");
+			$('#error_author_reply').show();						
+			return res=false;	
+		} else{
+			$('#error_author_reply').hide();
+		} 
+
+		if ($('#replyToSubject').val() == "" || $.trim( $('#replyToSubject').val() ) == '') {
+			$('#error_subject_reply').html("  Can not be null or blank.");
+			$('#error_subject_reply').show();						
+			return res=false;		
+		} else {
+			$('#error_subject_reply').hide();
+		}					 								
+		
+		if(res==true) {
+			//alert("submit form.");
+	        if (saving_record === 0) { //If not submitted yet, submit form
+	        saving_record = 1; //Set variable to show form is in submission	
+	        $('#replybutton').val("Wait..");
+	        $('#replybutton').button( "option", "disabled", true);
+		    $.ajax({
+		      url: $('#replyform').attr('action'),
+		      type: "post",
+		      data: new FormData( this ),
+		      processData: false,
+		      contentType: false,
+		      success: function(data){	
+		    	CloseAndRefresh();  
+		        saving_record = 0; //Reset variable to allow record update
+		      },
+		      error: function(xhr, statusText, err){
+		    	console.log("Error:" + xhr.status); 
+		    	console.log("Error response text =" + xhr.responseText);
+		    	console.log("err: "+err);
+				$('#error_submit_reply').html(xhr.responseText);
+				$('#error_submit_reply').show();
+				$("html, body").animate({ scrollTop: 0 }, "slow");
+                saving_record = 0; //Reset variable to allow record update in case of error
+		      }
+		    });
+	        }    
+		}
+		e.preventDefault();
+	});	
+});
+
+function addTimestampMan(){
+	$('#replytable iframe').contents().find('body').append(getTime()+"<br/>");
+	return false;
+}
+function fillExistingAttribValue(mt){
+	//pass the filled attribute name_val list from jsp to js
+	var num = "<c:out value="${replyToEntry.optattrlist}" />";
+	//minimal content is []
+	if(num.length>2){
+	num=num.toString().slice(1,num.length-1); //remove first and last []
+	//alert(num);
+	var lineArrayALL = num.split(',');  // Split into lines 
+	for (var t = 0; t < lineArrayALL.length; t++) {	 
+	 var sa  = TrimString(lineArrayALL[t]); //remove spaces	 
+	 var textboxName=sa.substring(0,sa.indexOf("="));
+	 //alert("textbox name"+textboxName);
+	 var value=sa.substring(sa.indexOf("=")+1,sa.length);
+	 //alert("value="+value);
+	
+	 var selL1 = $('#replytable td[name=last-td2] select[name=level1mt]');
+	 //can be a list of level1mt select boxes that corresponds to several L1 attributes
+	 for(var i=0;i<selL1.length;i++){
+		for(var j=0;j<selL1[i].options.length;j++) {
+			if(selL1[i].options[j].value==value){
+				selL1[i].options[j].setAttribute('selected','selected');
+			}
+		}
+	 }
+	 var checkboxL2 = $("#replytable td[name=last-td2] input[type=checkbox]");
+	 for(var i=0;i<checkboxL2.length;i++){
+				if(checkboxL2[i].value==value){
+					checkboxL2[i].setAttribute('checked','checked');
+				}
+	 }
+	 var textboxHiddenL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=level1mt_attr]");
+	 var textboxL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=RunNumber]");	 
+	 if(typeof textboxHiddenL1[i] !== 'undefined'){
+	 if(textboxHiddenL1[i].value==textboxName){
+		textboxL1[i].setAttribute('value',value);
+	 }
+	 }
+   }	
+  }
+}
+function CloseAndRefresh()
+{
+	//if reply form opened by clicking on Reply button in main table 
+	if(opener){
+		self.close();
+		opener.location.reload(true);
+	}
+	//if reply form is opened direcly as link from email
+	else{
+		var loc=self.location.href.substring(0, self.location.href.indexOf("/replyTo/"));
+		self.location.href=loc;
+	}
+}
+</script>   
+
+<title>ELisA: Reply to entry</title>
+<link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico" />">
+<body class="formbody">
+<form:form id="replyform" name="replyToForm" action="${pageContext.request.contextPath}/reply" enctype="multipart/form-data">
+<table id="replytable" cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;font-size: 10pt;width:100%">
+		<tr><td colspan="2"><label id="error_submit_reply" class="NE-error" /></td></tr>
+		<tr><td class="replytable-th-row">Entry ID:</td><td><c:out value="${replyToEntry.id}"/>
+		<input type="hidden" id="replyTomessID" name="messID" value="${replyToEntry.id}"/></td></tr>
+		<tr><td class="replytable-th-row">Date&Time:</td><td><c:out value="${replyToEntry.dateTime}"/></td></tr>
+		<tr><td class="replytable-th-row">Status:</td><td>
+			<c:choose>
+			<c:when test="${replyToEntry.status=='open'}">
+				<input type="radio" id="replyToStatusOpen" name="replyToStatus" value="open" checked >open 
+	     		<input type="radio" id="replyToStatusClosed" name="replyToStatus" value="closed" >closed	       											
+			</c:when>
+			<c:otherwise>
+				<input type="radio" id="replyToStatusOpen" name="replyToStatus" value="open" >open 
+	     		<input type="radio" id="replyToStatusClosed" name="replyToStatus" value="closed" checked>closed	       																
+			</c:otherwise>
+			</c:choose></td></tr>
+		
+		<tr><td class="replytable-th-row">Author:<label id="error_author_reply" class="NE-error" /></td><td><input id="replyToAuthor" name="replyToAuthor" value="${reply_author}"/></td></tr>
+		<c:set var="subjectEscapeXML" value="${fn:escapeXml(replyToEntry.subject)}"/>
+		<c:set var="subjectRE" value="RE: ${fn:escapeXml(replyToEntry.subject)}"/>
+				
+        <c:set var="subjectTernaryOper" value="${fn:startsWith(subjectEscapeXML,'RE:') ? subjectEscapeXML : subjectRE }" />
+		<tr><td class="replytable-th-row">Subject:<label id="error_subject_reply" class="NE-error" /></td><td><input id="replyToSubject" name="replyToSubject" value="${subjectTernaryOper}"/></td></tr>
+		<tr name="insert_after"><td class="replytable-th-row">Message Type:</td><td id="mtvalue"><c:out value="${replyToEntry.messageType}"/></td></tr>
+		<tr><td class="replytable-th-row">System Affected:<label id="error_sa_reply" class="NE-error" /></td>
+		<td><select id="replyToSA" name="replyToSA" multiple="multiple">
+		<c:forEach items="${salist}" var="sa">
+		<c:set var="condition2" value="true"/>
+		<c:set var="condition1" value="true"/>
+		
+			<c:forTokens items="${sasel}" delims="," var="saseleach">
+			<c:if test="${condition2 eq 'true'}">
+			    <c:set var="text" value="${saseleach}"/>
+            	<c:set var="trimText" value="${fn:trim(text)}"/>				
+				<c:set var="saselected" value="${trimText}"></c:set>
+	        	<c:if test="${sa==saselected}" >
+	        		<option value="${sa}" selected="selected">${sa}</option>
+	        		<c:set var="condition2" value="false"/> 
+	        		<c:set var="condition1" value="false"/>      				
+	        	</c:if>
+			</c:if>
+	        </c:forTokens>
+	        
+        	<c:if test="${condition1 eq 'true'}">
+        	<option value="${sa}" >${sa}</option>
+        	</c:if>
+	       
+        </c:forEach>
+		</select></td></tr>
+		
+		<%--When inserting replied body into the text editor 
+		the text is truncated after <0 (without space in between), correct html encoding is added in this case. --%>
+		<c:set var="body_transformed" value="${replyToEntry.body}" />
+		<c:if test="${fn:contains(replyToEntry.body, '&lt;0')}">
+          <c:set var="body_transformed" value="${fn:replace(replyToEntry.body,'&lt;0','&amp;lt;0')}" />
+        </c:if>
+		<tr><td class="replytable-th-row" valign="top">Text:<label id="error_text_reply" class="NE-error" /></td><td><textarea rows="25" id="replyToBody" name="replyToBody" ><br/>On ${replyToEntry.dateTime}, ${replyToEntry.author} wrote:<br/><blockquote>${body_transformed}</blockquote><br/></textarea></td></tr>
+		<tr><td>
+		<input type="submit" value="Reply" id="replybutton" style="font-size: 11pt;"/>
+	 	<input type="button" value="Cancel" onclick="self.close();" style="font-size: 11pt;"/>
+		</td><td>
+		<input type="image" src="<c:url value="/images/attachment-128x128.png" />" value="attachment" onclick="return addFile(this.parentNode.parentNode.parentNode.parentNode)" height="35" width="35" align="middle" title="Attach a file">
+		<input type="image" src="<c:url value="/images/timestamp.png" />" value="timestamp" onclick="return addTimestampMan()" height="35" width="35" align="middle" title="Insert a timestamp into the message text field">
+		<label id="error_upload_reply" class="NE-error" />
+		<input type="button" value="Home" onclick="location.href='<c:url value='/display'/>'" title="Go to ELisA main page" style="font-size: 11pt;display:inline;float:right"/>
+		</td></tr>
+</table>
+</form:form>
+</body>

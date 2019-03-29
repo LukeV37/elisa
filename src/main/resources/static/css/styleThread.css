@@ -1,0 +1,270 @@
+.threadpage
+{
+  margin:10px;
+  padding:0;
+  font: 80%/1.4em Verdana,Arial,Helvetica,sans-serif;
+  /*background-color:#e0e0e0;*/
+  border: 1px solid #a6c9e2; 
+  background: #d9d3d9 url(../images/ui-bg_inset-soft_50_d9d3d9_1x100.png) 50% bottom repeat-x; 
+  color: #080807;
+}
+.clr 
+{
+  clear:both;
+}
+
+#thread_wrapper  /*Whole screen  */
+{
+  width:100%;
+  height:100%;
+  margin:0px;
+  padding:0px;
+  position:relative;
+  overflow:hidden;
+}
+
+#header  /*Header div, the highest div in the wrapper*/
+{
+  /*background-color:#315ea8;*/
+  color:white;
+  margin:0px;
+  position:relative;
+  /*font-size:12;
+  border-bottom:1px solid #315ea8;
+  border-top:1px solid #315ea8; */ 
+  padding-left:25px;
+  padding-right:22px;
+  clear:both;
+}
+.header_link
+{
+  position:relative;
+  display:inline;
+
+  float:right;
+}
+
+
+#toolbar  /*The same header but it is assumed to be filled of buttons divs */
+{
+  position:relative;
+  background-color:#489048;  
+  padding:2px 20px 1px 20px;
+}
+.button_left
+{
+  position:relative;
+  display:inline;
+  width:auto;
+  top:0px;
+  float:left;
+  margin-right:2px;
+}
+.button_right
+{
+  position:relative;
+  display:inline;
+  float:right;
+  width:auto;
+  top:0px;
+}
+
+#footer  /*Footer div. It is assuemd do be the lowest div inside #screen  */
+{
+  text-align: center;
+  width:100%;
+  position:absolute;
+  font-size:75%;
+  bottom:0px;
+  font-family:Arial, Helvetica, sans-serif;
+  /*background-color:#315ea8;*/
+  color:white;
+  clear:both;
+}
+#space
+{
+  
+  top:0px;  
+  padding-top:3px;
+  padding-bottom:3px;
+
+  position:relative;
+  padding:3px;
+}
+
+#inner_space
+{
+  padding-left:3px;
+  padding-right:3px;
+  overflow:auto;
+  /*font-size:15;*/
+}
+
+
+.section
+{
+
+}
+/* Threaded-view  */
+#thread_subj
+{
+  padding:10px;
+  padding-left:17px;
+  font-weight: bold;
+  font-size:1.2em;
+}
+/*limit size for thread ID tab title */
+#threadIDTitle
+{
+  max-width:400px;
+}	
+.preview
+{
+  background-color:#E2E4FF;
+  border:1px solid #315ea8;
+  width:99%;
+  padding-right: 0.5%;
+  padding-left: 0.5%;
+  display:inline-block;
+  cursor: pointer;
+}
+.pre_attach
+{
+  width:2%;
+  position:relative; 
+  margin:5px;
+  margin-top:5px;
+  margin-bottom: 0;
+  float: left;
+  display:inline-block;  
+}
+.pre_name
+{
+  display:inline-block;
+  margin:5px;
+  position:relative;
+  float: left;
+  width:10%;
+}
+
+.pre_subj
+{
+  display:inline-block;
+  width:15%;
+  margin:5px;
+  float: left;
+  color:blue;
+  position:relative; 
+  overflow:hidden;
+  height:20px;  
+}
+.pre_but
+{
+  float: right;
+}
+
+input 
+{
+	margin:3px;	
+}
+.pre_text
+{
+  display:inline-block;
+  padding:0px;
+  width:50%;
+  margin:5px;
+  color:gray;
+  float: left;
+  position:relative;
+  overflow:hidden;
+  height:20px;
+}
+
+.pre_date
+{
+  display:inline-block;
+  position:relative;
+  float: right;
+  margin:5px;
+  padding-right:5px;
+}
+.prev_info
+{
+	background-color:#FFB25F;
+	height: 10px;
+	width:90%;
+	padding:15px;
+	border-left:1px solid #315ea8;
+   border-right:1px solid #315ea8;
+   display:none;
+   cursor: pointer;
+}
+.info
+{
+  background-color:#F6FCD5; 
+  display:none;
+  padding:5px;
+  width:99%;
+  padding-right: 0.5%;
+  padding-left: 0.5%;
+  /*font-size:14;
+  border-left:1px solid #315ea8;
+  border-right:1px solid #315ea8;*/
+  border:1px solid #A6C9E2;
+  display: none;
+  cursor: pointer;
+}
+
+.fullview
+{
+  background-color:white; 
+  display:none;
+  padding:5px;
+  /*font-size:14;*/
+  width:99%;
+  padding-right: 0.5%;
+  padding-left: 0.5%;
+  /*border:1px solid #315ea8;*/
+}
+.attach
+{
+	position:relative;
+	width: 40%;
+	float: right;
+	
+}
+.attach_view
+{
+	position:relative;
+	width: 50%;	
+	float:left;
+}
+
+
+
+.thread_button {
+	-moz-box-shadow:inset 0px 1px 0px 0px #97c4fe;
+	-webkit-box-shadow:inset 0px 1px 0px 0px #97c4fe;
+	box-shadow:inset 0px 1px 0px 0px #97c4fe;
+	background:-webkit-gradient( linear, left top, left bottom, color-stop(0.05, #3d94f6), color-stop(1, #1e62d0) );
+	background:-moz-linear-gradient( center top, #3d94f6 5%, #1e62d0 100% );
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#3d94f6', endColorstr='#1e62d0');
+	background-color:#3d94f6;
+	border:1px solid #337fed;
+	display:inline-block;
+	color:#ffffff;
+	font-family:arial;
+	font-size:13px;
+	font-weight:bold;
+	padding:6px 5px;
+	text-decoration:none;
+	text-shadow:1px 1px 0px #1570cd;
+}.thread_button:hover {
+	background:-webkit-gradient( linear, left top, left bottom, color-stop(0.05, #1e62d0), color-stop(1, #3d94f6) );
+	background:-moz-linear-gradient( center top, #1e62d0 5%, #3d94f6 100% );
+	filter:progid:DXImageTransform.Microsoft.gradient(startColorstr='#1e62d0', endColorstr='#3d94f6');
+	background-color:#1e62d0;
+}.thread_button:active {
+	position:relative;
+	top:1px;
+}
