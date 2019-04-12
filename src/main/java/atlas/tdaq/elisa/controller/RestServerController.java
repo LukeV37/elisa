@@ -3,7 +3,6 @@ package atlas.tdaq.elisa.controller;
 import atlas.tdaq.elisa.model.*;
 import atlas.tdaq.elisa.repository.ConfigDAO;
 import atlas.tdaq.elisa.repository.ImageDatabase;
-import atlas.tdaq.elisa.repository.MetadataDAO;
 import atlas.tdaq.elisa.service.EmailNotification;
 import atlas.tdaq.elisa.service.Utils;
 import org.apache.logging.log4j.LogManager;
@@ -11,25 +10,16 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.multipart.MultipartHttpServletRequest;
-import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.validation.Valid;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
-
-//import org.apache.commons.io.IOUtils;
 
 @RestController
 public class RestServerController {
@@ -49,9 +39,6 @@ public class RestServerController {
 
 	@Autowired
     private ConfigDAO configDAO;
-
-	@Autowired
-    private MetadataDAO metadataDAO;
 
 	@Autowired
     private Utils utils;

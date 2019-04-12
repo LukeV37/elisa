@@ -1,7 +1,5 @@
 package atlas.tdaq.elisa.service;
-import java.io.IOException;
-import java.io.StringReader;
-import java.io.StringWriter;
+import java.io.*;
 import java.util.regex.Pattern;
 
 import javax.xml.transform.Source;
@@ -19,13 +17,8 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.safety.Cleaner;
 import org.jsoup.safety.Whitelist;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.ImportResource;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.core.io.Resource;
-
 import com.github.rjeschke.txtmark.Processor;
-
 /**
  * This class consists exclusively of static methods 
  * providing conversion facilities between HTML and
@@ -60,12 +53,14 @@ public class Utils {
 	 */
 	private Templates cachedXSLT;
 
-	private Resource xsltFile = new ClassPathResource("el_html2md.xsl");
+	private ClassPathResource xsltFile = new ClassPathResource("el_html2md.xsl");
 
 	public Utils() {
 		//String xsltfile = getServletContext().getInitParameter("AdministratorEmail");
 		try {
-			Source xsltSource = new StreamSource(xsltFile.getFile().getAbsoluteFile());
+
+			//Source xsltSource = new StreamSource(xsltFile.getFile().getAbsoluteFile());
+			Source xsltSource = new StreamSource (xsltFile.getInputStream());
 			TransformerFactory transFact = TransformerFactory.newInstance();
 			cachedXSLT = transFact.newTemplates(xsltSource);
 		} catch (TransformerConfigurationException e) {

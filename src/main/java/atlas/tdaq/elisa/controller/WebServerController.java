@@ -2,6 +2,7 @@ package atlas.tdaq.elisa.controller;
 
 import atlas.tdaq.elisa.model.*;
 import atlas.tdaq.elisa.repository.*;
+import atlas.tdaq.elisa.service.EmailUtils;
 import atlas.tdaq.elisa.service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -62,9 +63,6 @@ public class WebServerController {
     private ConfigDAO configDAO;
 
 	@Autowired
-    private MetadataDAO metadataDAO;
-
-	@Autowired
     private Utils utils;
 
 	@Autowired
@@ -72,6 +70,12 @@ public class WebServerController {
 
 	@Autowired
 	private NotificationService notificationService;
+
+	@Autowired
+    private EmailUtils emailUtils;
+
+	@Autowired
+	private MessageDAO messageDAO;
 
 	public List<Image> getFiles(HttpServletRequest request) throws Exception {
         MultipartHttpServletRequest req = (MultipartHttpServletRequest)request;
@@ -231,12 +235,12 @@ public class WebServerController {
 	
 	try{	
 
-		long nextidavailable=metadataDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
+		long nextidavailable=messageDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
 		logger.info("Next message id available is " + nextidavailable);
 		//update the ATL2_MID_SEQUENCE immediately after getting a next ID.
 		//long nextid=nextIdManager.saveNextId(this.configDAO.getInputLogbookID(),nextidavailable);
 		
-		if (metadataDAO.saveEntry(configDAO.getInputLogbookID(),nextidavailable,ne) == true){
+		if (messageDAO.saveEntry(configDAO.getInputLogbookID(),nextidavailable,ne) == true){
 			/*websockets notification sent*/
 			logger.info("I should send notification here");
 			notificationService.notify("New entry available!");
@@ -250,11 +254,9 @@ public class WebServerController {
         	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
         	logger.info("baseURL: "+baseURL);
         }    	
+		Message message=messageDAO.getMessage(configDAO.getInputLogbookID(), nextidavailable);
+		emailUtils.createEmail(message);
 
-		Email email=createEmail(nextidavailable,baseURL);
-		email.setLogbookName(configDAO.getInputLogbookname());
-		emailNotification.sendNotification(email, true);
-	
 	}catch(EmptyResultDataAccessException erDAE){
 		logger.error("Exception in Controller: "+erDAE.getMessage());
 		throw erDAE;
@@ -264,82 +266,6 @@ public class WebServerController {
 	}
 	
     return new ModelAndView("redirect:display");
-	}
-
-	private Email createEmail(long entryID, String baseURL){
-		Email email_obj=new Email();
-        String mt=metadataDAO.getEntryMT(this.configDAO.getInputLogbookID(),entryID);
-    	List<String> attrib=this.configDAO.getAllOptionsByMT(mt);
-    	Entry entry=(Entry)metadataDAO.getEntry(this.configDAO.getInputLogbookID(),entryID, attrib);
-		
-    	//get emails for MT specific, SA specific and for MT-Option specific
-    	String MTemailRecipients=this.configDAO.getEmailrecipientsByMTName(entry.getMessageType());
-		logger.debug("getEmailrecipientsByMTName " +MTemailRecipients);
-    	String SAemailRecipients="";
-		String presetEmailRecipients="";
-		String sa=entry.getSystemAffected();
-		String[] eachSA = sa.split (",");
-		for (int i=0; i < eachSA.length; i++){
-		     eachSA[i]=eachSA[i].trim();
-			 String SAemail=this.configDAO.getEmailrecipientsBySAName(eachSA[i]);
-			 logger.debug("SAName " +eachSA[i]+" getEmailrecipientsBySAName " +SAemail);			 
-		     if(SAemail!=null){
-		    	 SAemailRecipients=SAemailRecipients.concat(SAemail).concat(", ");}
-		}
-		
-		List<String> attrib_name_val=entry.getOptattrlist();
-		Set<String> attrib_name_val_unique = new HashSet<String>();
-		//need to reverse the order of the attributes, otherwise they'll appear in wrong order in the email notification body
-		if(attrib_name_val!=null) {
-			Collections.reverse(attrib_name_val);
-		    //remove duplicates in the attribs names (like for the LARg attributes)
-		    for(Iterator<String> it= (attrib_name_val).iterator();it.hasNext();) {
-	           attrib_name_val_unique.add(it.next());
-		    }
-		}
-
-		if(attrib_name_val_unique!=null) {
-			for(Iterator<String> it= (attrib_name_val_unique).iterator();it.hasNext();) {
-			  String nv=(String)it.next();
-			  String[] nvsplit=nv.split("=");
-			  logger.info(nvsplit[0]+" and the value "+nvsplit[1]);
-			  //some values are a list of values comma separated that need to be split up to get their individual preset values
-			  if(nvsplit[1].contains(",")){
-			    String[] eachOptValue = nvsplit[1].split (",");
-				for (int i=0; i < eachOptValue.length; i++){
-				     eachOptValue[i]=eachOptValue[i].trim();
-					 String OptPresetEmail=this.configDAO.getPresetEmailrecipients(nvsplit[0],eachOptValue[i],entry.getMessageType());
-					 logger.debug("OptValueName " +eachOptValue[i]+"  " +OptPresetEmail);			 
-				     if(OptPresetEmail!=null){
-				    	 presetEmailRecipients=presetEmailRecipients.concat(OptPresetEmail).concat(", ");
-				     }
-				}
-			  }
-			  else {
-		        presetEmailRecipients=presetEmailRecipients.concat(this.configDAO.getPresetEmailrecipients(nvsplit[0],nvsplit[1],entry.getMessageType()));
-		        presetEmailRecipients=presetEmailRecipients.concat(", ");		      
-			  }
-			  logger.debug(presetEmailRecipients);
-	   	    }
-	    }
-  	    
-		String allrecip=new String();
-		if(MTemailRecipients!=null)	allrecip=SAemailRecipients.concat(MTemailRecipients); else allrecip=SAemailRecipients;
-		if(presetEmailRecipients.isEmpty()==false) allrecip=allrecip.concat(", ").concat(presetEmailRecipients);
-		
-   	    email_obj.setToRecipients(allrecip);
-    	email_obj.setMessageID(entryID);
-    	email_obj.setAuthor(entry.getAuthor());
-    	email_obj.setMessageType(entry.getMessageType());
-    	email_obj.setSubject(entry.getSubject());
-    	email_obj.setSystemAffected(entry.getSystemAffected());
-    	email_obj.setStatus(entry.getStatus());
-		logger.debug("create email getBody: "+entry.getBody());
-    	email_obj.setBody(utils.markdownUnescaping(entry.getBody()));
-		email_obj.setAttachmentData(entry.getAttachmentData());
-		email_obj.setBaseAppURL(baseURL);
-		email_obj.setOptions(attrib_name_val_unique);
-		return email_obj;
 	}
 
 	/**
@@ -352,7 +278,7 @@ public class WebServerController {
     public ModelAndView editEntryIDForm(@PathVariable long messID, HttpServletRequest request) {
  
 		logger.info("check which additional attributes are filled or not.");
-        String mt=metadataDAO.getEntryMT(this.configDAO.getInputLogbookID(),messID);
+        String mt=messageDAO.getEntryMT(this.configDAO.getInputLogbookID(),messID);
     	List<String> attrib=this.configDAO.getAllOptionsByMT(mt);
     	//remove duplicates of attributes
     	LinkedHashSet hs = new LinkedHashSet();
@@ -365,8 +291,8 @@ public class WebServerController {
         }*/
 
 		Map<String,Object> entryModel = new HashMap<String, Object>();
-		Entry entry=(Entry)metadataDAO.getEntry(this.configDAO.getInputLogbookID(),messID, attrib);
-    	entry.setBody(metadataDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),messID,entry.getBody()));
+		Entry entry=(Entry)messageDAO.getEntry(this.configDAO.getInputLogbookID(),messID, attrib);
+    	entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),messID,entry.getBody()));
 		entryModel.put("editEntry", entry);    	
     	
     	//user information is set by the UserInterceptor running before any request handler. 
@@ -392,7 +318,7 @@ public class WebServerController {
 		if(Long.parseLong(request.getParameter("messID"))!=0) {  //update message id
 			logger.info("in controller update message id= "+Long.parseLong(request.getParameter("messID")));
 
-		Entry entry=(Entry)metadataDAO.getEntry(this.configDAO.getInputLogbookID(),Long.parseLong(request.getParameter("messID")),null);
+		Entry entry=(Entry)messageDAO.getEntry(this.configDAO.getInputLogbookID(),Long.parseLong(request.getParameter("messID")),null);
 
 		List<Image> imagelist=getFiles(request);
 		for(Iterator<Image> it= (imagelist).iterator();it.hasNext();) {
@@ -418,7 +344,7 @@ public class WebServerController {
 		}
 		
 		try{	
-			metadataDAO.updateEntry(configDAO.getInputLogbookID(),Long.parseLong(request.getParameter("messID")),entry);
+			messageDAO.updateEntry(configDAO.getInputLogbookID(),Long.parseLong(request.getParameter("messID")),entry);
 			logger.info("email: "+request.getParameter("sendEmailNotification"));
 	    	String requestURL = request.getRequestURL().toString();
 	        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
@@ -430,9 +356,9 @@ public class WebServerController {
 	        }    	
 
 			if(request.getParameter("sendEmailNotification")!=null && request.getParameter("sendEmailNotification").equals("on")){
-				Email email=createEmail(messID,baseURL);
-				email.setLogbookName(configDAO.getInputLogbookname());
-				emailNotification.sendNotification(email, true);
+				Message message=messageDAO.getMessage(configDAO.getInputLogbookID(), messID);
+				emailUtils.createEmail(message);
+
 			}
 			else {
 				logger.info("Email notification is switched off for entry: "+Long.parseLong(request.getParameter("messID")));
@@ -466,7 +392,7 @@ public class WebServerController {
 		entryModel.put("reply_author", request.getAttribute("full-name"));
  
 		logger.info("check which additional attributes are filled or not.");
-        String mt=metadataDAO.getEntryMT(this.configDAO.getInputLogbookID(),messID);
+        String mt=messageDAO.getEntryMT(this.configDAO.getInputLogbookID(),messID);
     	List<String> attrib=this.configDAO.getAllOptionsByMT(mt);
     	entryModel.put("additionalAttributesList",attrib );
     	/*for(Iterator it= (attrib).iterator();it.hasNext();) {
@@ -474,8 +400,8 @@ public class WebServerController {
             System.out.println("get an_attrib "+anattrib);
         }*/
 		
-		Entry entry=(Entry)metadataDAO.getEntry(this.configDAO.getInputLogbookID(),messID, attrib);
-    	entry.setBody(metadataDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),messID,entry.getBody()));
+		Entry entry=(Entry)messageDAO.getEntry(this.configDAO.getInputLogbookID(),messID, attrib);
+    	entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),messID,entry.getBody()));
 		
 		entryModel.put("replyToEntry", entry);
 		String saStringsel=entry.getSystemAffected();
@@ -513,7 +439,7 @@ public class WebServerController {
 		if(Long.parseLong(request.getParameter("messID"))!=0) {  //update message id
 				long replytoID=Long.parseLong(request.getParameter("messID"));
 				logger.info("in controller reply mess id "+replytoID);
-				Entry entry=(Entry)metadataDAO.getEntry(this.configDAO.getInputLogbookID(),replytoID, null);
+				Entry entry=(Entry)messageDAO.getEntry(this.configDAO.getInputLogbookID(),replytoID, null);
 			    
 				List<Image> imagelist=getFiles(request);
 				for(Iterator<Image> it= (imagelist).iterator();it.hasNext();) {
@@ -629,10 +555,10 @@ public class WebServerController {
 			try{	
 
 				logger.debug("which status now before reply "+entry.getStatus());
-				long nextidavailable=metadataDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
+				long nextidavailable=messageDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
 				//update the ATL2_MID_SEQUENCE immediately after getting a next ID.
 				logger.info("Next message id available is " + nextidavailable); 
-				if (metadataDAO.replyToEntry(configDAO.getInputLogbookID(),replytoID,nextidavailable,entry) == true){
+				if (messageDAO.replyToEntry(configDAO.getInputLogbookID(),replytoID,nextidavailable,entry) == true){
 					/*websockets notification sent*/
 					logger.info("I should send notification here");
 					notificationService.notify("New entry available!");
@@ -646,9 +572,9 @@ public class WebServerController {
 		        	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
 		        	logger.info("baseURL: "+baseURL);
 		        }    	
-				Email email=createEmail(nextidavailable,baseURL);
-				email.setLogbookName(configDAO.getInputLogbookname());
-				emailNotification.sendNotification(email, true);
+				Message message=messageDAO.getMessage(configDAO.getInputLogbookID(), nextidavailable);
+				emailUtils.createEmail(message);
+
 			}catch(EmptyResultDataAccessException erDAE){
 				logger.error("Exception in Controller: "+erDAE.getMessage());
 				//throw erDAE;
@@ -676,11 +602,11 @@ public class WebServerController {
     public ModelAndView displayEntryID(@PathVariable long messID,@RequestParam(value="target", required=false) Integer target) {
 		logger.info("messId:" +messID+" to display in:"+target);
 
-        long threadID=metadataDAO.getEntryThID(this.configDAO.getInputLogbookID(),messID);
+        long threadID=messageDAO.getEntryThID(this.configDAO.getInputLogbookID(),messID);
 		logger.info("Get threadID "+threadID);
         
         //for threadID=messageID get the MT type and list of attributes that it can have.
-        String mt=metadataDAO.getEntryMT(this.configDAO.getInputLogbookID(),threadID);
+        String mt=messageDAO.getEntryMT(this.configDAO.getInputLogbookID(),threadID);
     	//get L1 Options from MT2SA and L2 Options
         List<String> attrib=this.configDAO.getAllOptionsByMT(mt);
     	//remove duplicates of attributes
@@ -694,10 +620,10 @@ public class WebServerController {
             //System.out.println("get an_attrib "+anattrib);
         }
     	long startTime=System.currentTimeMillis();
-    	List<Entry> thread_list=metadataDAO.getThreadID(this.configDAO.getInputLogbookID(),threadID, attrib);
+    	List<Entry> thread_list=messageDAO.getThreadID(this.configDAO.getInputLogbookID(),threadID, attrib);
 	    for(Iterator<Entry> thit= (thread_list).iterator();thit.hasNext();) {
 	    	Entry thit_obj=thit.next();
-	    	thit_obj.setBody(metadataDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),thit_obj.getId(),thit_obj.getBody()));
+	    	thit_obj.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),thit_obj.getId(),thit_obj.getBody()));
 	    }
 		logger.info("Time to decode entry text: "+(double)(System.currentTimeMillis()-startTime)/1000+" sec");
     	Map<String,Object> entryModel = new HashMap<String, Object>();
@@ -779,7 +705,7 @@ public class WebServerController {
    	    if(lastXmonths!=null){
     		//logger.info("change to: "+lastXmonths);
     		xmonths=Integer.parseInt(lastXmonths);
-    		metadataDAO.addFilter("lastXmonths",xmonths);
+    		messageDAO.addFilter("lastXmonths",xmonths);
     	}
     	else xmonths=0;
     	/*String rowlimit=request.getParameter("rowlimit");
@@ -801,7 +727,7 @@ public class WebServerController {
     	
     	if(fromfield!="" && tofield!=""){
     		logger.info("from: "+fromfield +" to: "+tofield);
-    		metadataDAO.addFilter(fromfield,tofield);
+    		messageDAO.addFilter(fromfield,tofield);
     	}
     	
     	String authorfield=request.getParameter("author");
@@ -809,7 +735,7 @@ public class WebServerController {
     	request.getSession().setAttribute("author",authorfield);
    	    if(authorfield!=""){
     		logger.info("author: "+authorfield);
-    		metadataDAO.addFilter("author",authorfield);
+    		messageDAO.addFilter("author",authorfield);
     	}
 
     	String userfield=request.getParameter("user");
@@ -817,7 +743,7 @@ public class WebServerController {
     	request.getSession().setAttribute("user",userfield);
     	if(userfield!=""){
     		logger.info("user: "+userfield);
-    		metadataDAO.addFilter("user",userfield);
+    		messageDAO.addFilter("user",userfield);
     		extra_columns.add("username");
     	}
 
@@ -837,7 +763,7 @@ public class WebServerController {
    	
     	if(statusfield!=null){
     		logger.info("status: "+statusfield);
-    		metadataDAO.addFilter("status",statusfield);
+    		messageDAO.addFilter("status",statusfield);
     		//extra_columns.add("status");
     	}
 
@@ -847,7 +773,7 @@ public class WebServerController {
     	request.getSession().setAttribute("subject",subjectfield);
    	    if(subjectfield!=""){
     		logger.info("subject filter: "+subjectfield);
-    		metadataDAO.addFilter("subject",subjectfield);
+    		messageDAO.addFilter("subject",subjectfield);
     	}
 
    	    //get free text filter
@@ -856,7 +782,7 @@ public class WebServerController {
     	request.getSession().setAttribute("filterbody",bodyfield);
    	    if(bodyfield!=""){
     		logger.info("free text filter: "+bodyfield);
-    		metadataDAO.addFilter("filterbody",bodyfield);
+    		messageDAO.addFilter("filterbody",bodyfield);
     	}
 
     	String[] mtfields=request.getParameterValues("messType");
@@ -864,7 +790,7 @@ public class WebServerController {
     	//else {  request.getSession().setAttribute("selected",mtfields);}
     	
     	if(mtfields!=null){
-    	  metadataDAO.addFilter("messType",mtfields);
+    	  messageDAO.addFilter("messType",mtfields);
     	}
     	//System.out.println("MT selected="+request.getSession().getAttribute("selected"));
     	
@@ -872,7 +798,7 @@ public class WebServerController {
     	String[] safields=request.getParameterValues("sysAff");
     	if(safields!=null){
     		for(int i=0;i<safields.length;i++) {logger.info("filter SA: "+safields[i]);}
-    	  metadataDAO.addFilter("sysAff",safields);
+    	  messageDAO.addFilter("sysAff",safields);
     	}
 
     	
@@ -959,10 +885,10 @@ public class WebServerController {
 					  logger.info(optsplit[0].toUpperCase()+" and the value "+optsplit[1]);
 					  if(optsplit[0].contains("_TEXTBOX")){
 						  optsplit[0]=optsplit[0].substring(0,optsplit[0].length()-8);
-						  metadataDAO.addFilter("opt_attr_txt",optsplit[0]+"="+optsplit[1]);
+						  messageDAO.addFilter("opt_attr_txt",optsplit[0]+"="+optsplit[1]);
 					  }
 					  else {
-						  metadataDAO.addFilter("opt_attr",optnameval);
+						  messageDAO.addFilter("opt_attr",optnameval);
 					  }
 					  if(i.hasNext()==false){
 					  extra_columns.add(optsplit[0]);
@@ -977,7 +903,7 @@ public class WebServerController {
 		}
 
     	try{ 
-    		List<Entry> entrList=metadataDAO.getEntriesWithFilter(this.configDAO.getInputLogbookID(),extra_columns);
+    		List<Entry> entrList=messageDAO.getEntriesWithFilter(this.configDAO.getInputLogbookID(),extra_columns);
         	logger.info("extra cols added "+extra_columns.size());
         	request.getSession().setAttribute("cols",extra_columns);
         	this.userDefaultList.put(SecurityContextHolder.getContext().getAuthentication().getName(), entrList);
@@ -1060,7 +986,7 @@ public class WebServerController {
 			//look in the hashTable for last entrList for a given user
 	    	if(this.userDefaultList.containsKey(username)==false){
 	    		logger.info("search=on No entries list available yet for user '"+username+"', get data from DB.");
-	    	   		//entrList=metadataDAO.getAllList(this.configDAO.getInputLogbookID(),this.def_xmonths,this.def_rlimit);
+	    	   		//entrList=messageDAO.getAllList(this.configDAO.getInputLogbookID(),this.def_xmonths,this.def_rlimit);
 	       	    	//replace last search result
 	    	   		//logger.info("Add list to the map");
 	       	    	//this.userDefaultList.put(username, entrList);
@@ -1073,7 +999,7 @@ public class WebServerController {
 	    	}
 	    	else {
 	    		logger.info("No entries list available yet for user '"+username+"', get data from DB.");
-                entrList=metadataDAO.getAllList(configDAO.getInputLogbookID(),this.def_xmonths,this.def_rlimit);
+                entrList=messageDAO.getAllList(configDAO.getInputLogbookID(),this.def_xmonths,this.def_rlimit);
 		   	    this.userDefaultList.put(username, entrList);
 	    	}
 		}catch(EmptyResultDataAccessException erDAE){
@@ -1136,7 +1062,7 @@ public class WebServerController {
     	String username = SecurityContextHolder.getContext().getAuthentication().getName();
         //if(userDefaultList.get(username)==null){
     		//logger.info("No entries list available yet for user '"+username+"', get data from DB.");
-    	   		//entrList=metadataDAO.getDisplayEntries(this.configDAO.getInputLogbookID(),this.def_xmonths,this.def_rlimit);
+    	   		//entrList=messageDAO.getDisplayEntries(this.configDAO.getInputLogbookID(),this.def_xmonths,this.def_rlimit);
        	    	//replace last search result
        	    	//userDefaultList.put(username, entrList);
     	//}
@@ -1394,8 +1320,8 @@ public class WebServerController {
     public ModelAndView detailEntry(@RequestParam("messID") long messID) 
 	throws ServletException, IOException {
     	logger.info("Post html request for details for message: "+messID);
-    	Entry entryDetails=(Entry)metadataDAO.getDetailedEntry(this.configDAO.getInputLogbookID(),messID);
-    	entryDetails.setBody(metadataDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),messID,entryDetails.getBody()));
+    	Entry entryDetails=(Entry)messageDAO.getDetailedEntry(this.configDAO.getInputLogbookID(),messID);
+    	entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),messID,entryDetails.getBody()));
     	    	
     	List<Attachments> images = entryDetails.getAttachmentData();
     	//System.out.println("how many attachments: "+entryDetails.getAttachmentData().size());

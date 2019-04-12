@@ -10,10 +10,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.core.userdetails.UserDetailsByNameServiceWrapper;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationToken;
 import org.springframework.security.web.authentication.preauth.RequestHeaderAuthenticationFilter;
@@ -78,24 +81,34 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .url(ldapUrls+ldapBaseDn)
             .managerDn(ldapPrincipal)
             .managerPassword(ldapPrincipalPassword);
-            //.and() //this does not work if I add
-            //.passwordCompare()
-            //.passwordEncoder(new BCryptPasswordEncoder());
-            //.passwordAttribute("userPassword");
+         auth.inMemoryAuthentication()
+            .withUser("elisaAPI")
+            .password(passwordEncoder().encode("elisaAPIp"))
+            .roles("API_USER");
+    }
 
- }
+    @Override
+    public void configure(WebSecurity web) throws Exception {
+    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**","login");
+    }
 
-
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
     @Override
     protected void configure(HttpSecurity http) throws Exception {
      http.addFilter(requestHeaderAuthenticationFilter())
          .authorizeRequests()
-         .antMatchers("/css/**").permitAll()
-         .antMatchers("/js/**").permitAll()
-         .antMatchers("/themes/**").permitAll()
-         .antMatchers("/images/**").permitAll()
-         .antMatchers("/login").permitAll()
-         .anyRequest().fullyAuthenticated()
+//        .anyRequest().permitAll() //this is to test server without authentication; comment out anyRequest().fullyAuthenticated()
+         .antMatchers("/api/mt").permitAll()
+         .antMatchers("/api/sa").permitAll()
+         .antMatchers("/api/**/mt").permitAll()
+         .antMatchers("/api/**/sa").permitAll()
+         .antMatchers("/api/**").hasRole("API_USER")
+         .antMatchers("/api/**").authenticated()
+         .antMatchers("/**").authenticated()
+         //.anyRequest().authenticated()
          .and()
          .formLogin()
             .loginPage("/login")

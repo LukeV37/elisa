@@ -1,5 +1,7 @@
 package atlas.tdaq.elisa.repository;
 
+import atlas.tdaq.elisa.model.OptionMetadata;
+
 import java.io.Serializable;
 import java.util.List;
 
@@ -38,4 +40,20 @@ public interface ConfigDAO extends Serializable {
 	String getPresetText (String option_name);
 	List<String> getPresetSubOption (String option_name);
 	String getOptionDefaultValue(String option_name);
+
+
+    //from API ConfigurationDAO
+	public List<String> getMessageTypes();
+	public List<String> getMessageTypes(int logbookID);
+	public List<String> getSystemAffected(String messageType);
+	public List<OptionMetadata> getOptionsMetadata(String messageType);
+	public List<OptionMetadata> getSecondLevelOptionsMetadata(String messageType, String optionName);
+	public OptionMetadata getOptionMetadata(String messageType, String optionName);
+	public List<OptionMetadata> getSecondLevelOptionMetadata(String messageType, String optionName, String optionValue);
+	public List<String> getSystemAffected(int logbookID);
+	public List<String> getSystemAffected();
+	int getLogbookID(String logbookname);
+	String getLogbookName(int logbookid);
+
+
 }

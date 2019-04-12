@@ -2,6 +2,8 @@ package atlas.tdaq.elisa.model;
 
 import java.sql.Timestamp;
 import java.util.Date;
+import java.util.LinkedList;
+import java.util.List;
 
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
@@ -9,15 +11,15 @@ import javax.xml.bind.annotation.XmlElement;
 import javax.xml.bind.annotation.XmlRootElement;
 import javax.xml.bind.annotation.XmlType;
 
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.stereotype.Component;
+import org.apache.commons.lang3.StringUtils;
 
+import atlas.tdaq.elisa.service.Utils;
 
 @XmlAccessorType(XmlAccessType.FIELD) //Marshall only class fields into XML elements, ignore getters
 @XmlRootElement(name = "message")
-//@XmlType //Needed for the ContentViewResolver to detect object to be unmarshalled
 
 //@XmlType(propOrder = { "field2", "field1",.. })
 @XmlType( name = "message", 
@@ -28,7 +30,7 @@ import org.springframework.stereotype.Component;
         "date",
         "body",
         "messageType", 
-      //  "systemAffected",
+        "systemAffected",
         "id", 
         "logbook", 
         "encoding", 
@@ -38,9 +40,9 @@ import org.springframework.stereotype.Component;
         "threadHead", 
         "valid", 
         "status",
-        "host_ip"//,
-      //  "attachments",
-       // "optionalAttributes"
+        "host_ip",
+        "attachments",
+        "optionalAttributes"
     })
 
 /**
@@ -54,7 +56,7 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class Message {
-	
+
 	//this class should contain the displayed properties
 	//should be configurable from the form menu
 	private static final Log log = LogFactory.getLog(Message.class.getName());
@@ -62,7 +64,7 @@ public class Message {
 	//Id of the message
     private long id;
     
-    //private static Utils utils = new Utils();
+    private static Utils utils = new Utils();
 	
     //Thread ID of the top thread ID
     @XmlElement(name="thread_head")
@@ -109,16 +111,15 @@ public class Message {
     private String host_ip;
 
     //Sytem affected array. Made by multiple entries in attribute MID, SA_ATTR_NUMBER, VALUE1, etc.
-   // @XmlElement(name = "systems_affected")
-   // private SystemAffectedList systemAffected = new SystemAffectedList();
-    //private List<String> systemAffected;
+    @XmlElement(name = "systems_affected")
+    private SystemAffectedList systemAffected = new SystemAffectedList();
     
     //List of the all optional attributes (name=value, curly bracket separated)
-    //@XmlElement(name="options")
-    //private OptionList optionalAttributes;
+    @XmlElement(name="options")
+    private OptionList optionalAttributes;
     
-    //@XmlElement(name="attachments")
-    //private AttachmentList attachments ;
+    @XmlElement(name="attachments")
+    private AttachmentList attachments ;
     
     
     public Message() {
@@ -261,7 +262,7 @@ public class Message {
 		this.host_ip = host_ip;
 	}
 
-	/*public SystemAffectedList getSystemAffected() {
+	public SystemAffectedList getSystemAffected() {
 		return systemAffected;
 	}
 
@@ -316,7 +317,7 @@ public class Message {
 	
 	public String getBodyHTML() {
 	    return utils.markdown2html(body);
-	}*/
+	}
 
 	
 }

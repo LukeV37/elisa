@@ -8,8 +8,10 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import atlas.tdaq.elisa.model.Attachment;
 import atlas.tdaq.elisa.model.Attachments;
 import atlas.tdaq.elisa.model.Email;
+import atlas.tdaq.elisa.model.Option;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -175,14 +177,19 @@ public class EmailNotificationImpl implements EmailNotification {
         if(em.getMessageType()!=null){
         	if(em.getMessageType().equals("Data Quality")){
             	subject=subject.concat("[").concat(em.getMessageType()).concat("]");
-    			for(Iterator<String> it= (em.getOptions()).iterator();it.hasNext();) {
+    			/*for(Iterator<String> it= (em.getOptions()).iterator();it.hasNext();) {
   				  String nv=(String)it.next();
   				  String[] nvsplit=nv.split("=");
   				  //log.info(nvsplit[0]+" and the value "+nvsplit[1]);
   				  if(nvsplit[0].equals("DQ_Type")){
   					  subject=subject.concat("[").concat(nvsplit[1]).concat("] ");
   				  }
-    			}        		
+    			}*/
+    			for(Option o:em.getOptions().getList()) {
+                                  if(o.getName().equals("DQ_Type")){
+                                          subject=subject.concat("[").concat(o.getValue()).concat("] ");
+                                  }
+    			}
         	}
         	else {
             	subject=subject.concat("[").concat(em.getMessageType()).concat("] ");        		
@@ -213,7 +220,7 @@ public class EmailNotificationImpl implements EmailNotification {
         	mail_link = "https://pc-atd-elisa-2.cern.ch/elisa/";
         }
         else if (hostname.contains("pcatd39")) {
-        	mail_link = "http://localhost:8080/elisa/";
+        	mail_link = "http://localhost:8090/elisa/";
         }
         else if (em.getLogbookName().equals("DQshift")) {
         	mail_link = "https://atlasdqlog.cern.ch/elisa/";
@@ -232,19 +239,24 @@ public class EmailNotificationImpl implements EmailNotification {
         	"Status:            "+em.getStatus()+"\r\n"+
         	"System Affected:   "+em.getSystemAffected()+"\r\n"+
         	"Message type:      "+em.getMessageType()+"\r\n";
-			for(Iterator<String> it= (em.getOptions()).iterator();it.hasNext();) {
+			/*for(Iterator<String> it= (em.getOptions()).iterator();it.hasNext();) {
 				  String nv=(String)it.next();
 				  String[] nvsplit=nv.split("=");
 				  //log.info(nvsplit[0]+" and the value "+nvsplit[1]);
                   text+=
             nvsplit[0]+":      "+nvsplit[1]+"\r\n";
-			}
+			}*/
+			if(em.getOptions()!=null){
+            for(Option o:em.getOptions().getList()) {
+                text+= o.getName()+":      "+o.getValue()+"\r\n";
+            }
+            }
             if(em.getLogbookName().equals(DEFAULT_LOGBOOK_NAME)){
             	text+=
             	"Display:           " +mail_link+"display/"+em.getMessageID()+"\r\n"+
             	"Reply to:          " +mail_link+"replyTo/" +em.getMessageID()+"\r\n"+
             	"Edit:              " +mail_link+"edit/"+em.getMessageID()+"\r\n";
-		        List<Attachments> ll=em.getAttachmentData();
+            	/*List<Attachments> ll=em.getAttachmentData();
 		        if(ll!=null && ll.size()!=0){
 		        	text+="Attachments:       ";
 		        	for (Iterator<Attachments> it=ll.iterator();it.hasNext(); ){
@@ -252,14 +264,22 @@ public class EmailNotificationImpl implements EmailNotification {
 		        		text+=mail_link+"attachment?name="+a.getFilename()+"&fileID="+a.getAttach_ID()+" \r\n";        			
 		        		if(it.hasNext()==true) text+="                   ";
 		        	}
-		        }
+		        }*/
+		        if(em.getAttachments()!=null){
+                        text+="Attachments:       ";
+                        for(Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext();){
+                                Attachment a=(Attachment)it.next();
+                                text+=mail_link+"attachment?name="+a.getFileName()+"&fileID="+a.getID()+" \r\n";
+                                if(it.hasNext()==true) text+="                   ";
+                        }
+                }
             }
             else {			
 				text+=
 	        	"Display:           " +mail_link+"display/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n"+
 				"Reply to:          " +mail_link+"replyTo/" +em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n"+
 	     	    "Edit:              " +mail_link+"edit/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n";
-		        List<Attachments> ll=em.getAttachmentData();
+		        /*List<Attachments> ll=em.getAttachmentData();
 		        if(ll!=null && ll.size()!=0){
 		        	text+="Attachments:       ";
 		        	for (Iterator<Attachments> it=ll.iterator();it.hasNext(); ){
@@ -267,7 +287,15 @@ public class EmailNotificationImpl implements EmailNotification {
 		        		text+=mail_link+"attachment?name="+a.getFilename()+"&fileID="+a.getAttach_ID()+"?logbook="+em.getLogbookName()+" \r\n";        			
 		        		if(it.hasNext()==true) text+="                   ";
 		        	}
-		        }
+		        }*/
+		        if(em.getAttachments()!=null){
+                        text+="Attachments:       ";
+                        for(Iterator<Attachment> it=em.getAttachments().getList().iterator();it.hasNext();){
+                                Attachment a=(Attachment)it.next();
+                                text+=mail_link+"attachment?name="+a.getFileName()+"&fileID="+a.getID()+"?logbook="+em.getLogbookName()+" \r\n";
+                            if(it.hasNext()==true) text+="                   ";
+                    }
+                }
             }
 		text+="----------------------------------\r\n"+
 			body_simplify_url+"\r\n"+

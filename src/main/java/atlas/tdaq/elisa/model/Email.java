@@ -3,6 +3,7 @@ package atlas.tdaq.elisa.model;
 import java.util.List;
 import java.util.Set;
 
+
 public class Email {
 	private long messageID;
 	private String author;
@@ -12,10 +13,11 @@ public class Email {
 	private String subject;
 	private String body;
 	private String toRecipients;
-	private List<Attachments> attachmentData;
-	private String baseAppURL;
-	private Set<String> options;
 	private String logbook;
+	private String baseAppURL;
+	//private List<Attachments> attachmentData;
+	private AttachmentList attachments ;
+	private OptionList options;
 	
 	public void setMessageID(long messageID) {
 		this.messageID = messageID;
@@ -64,23 +66,25 @@ public class Email {
 	}
 	public String getToRecipients() {
 		return toRecipients;
+	}	
+	public AttachmentList getAttachments() {
+	    return this.attachments;
 	}
-	public void setAttachmentData(List<Attachments> attachmentData) {
-		this.attachmentData = attachmentData;
-	}
-	public List<Attachments> getAttachmentData() {
-		return attachmentData;
+	public void setAttachmentList(AttachmentList list) {
+	    if (attachments==null)
+	            this.attachments= new AttachmentList();
+	    this.attachments = list;
 	}
 	public void setBaseAppURL(String baseAppURL) {
 		this.baseAppURL = baseAppURL;
 	}
 	public String getBaseAppURL() {
 		return baseAppURL;
-	}
-	public Set<String> getOptions() {
+	}	
+	public OptionList getOptions() {
 		return options;
 	}
-	public void setOptions(Set<String> options) {
+	public void setOptions(OptionList options) {
 		this.options = options;
 	}
 	public String getLogbookName() {
@@ -88,6 +92,14 @@ public class Email {
 	}
 	public void setLogbookName(String logbook) {
 		this.logbook = logbook;
+	}
+	public void setOptions(Set<String> attrib_name_val_unique) {
+		// TODO Auto-generated method stub
+		
+	}
+	public void setAttachmentData(List<Attachments> attachmentData) {
+		// TODO Auto-generated method stub
+		
 	}
 
 }

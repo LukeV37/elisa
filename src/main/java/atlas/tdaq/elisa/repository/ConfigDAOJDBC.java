@@ -8,6 +8,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+
+import atlas.tdaq.elisa.model.OptionMetadata;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +25,8 @@ import org.springframework.stereotype.Repository;
 
 @SuppressWarnings("serial")
 @Repository
-public class ConfigDAOJDBCImpl implements ConfigDAO{
-	private static final Log log = LogFactory.getLog(ConfigDAOJDBCImpl.class);
+public class ConfigDAOJDBC implements ConfigDAO{
+	private static final Log log = LogFactory.getLog(ConfigDAOJDBC.class);
 
 	@Autowired
 	private JdbcTemplate jdbcTemplateConfig;
@@ -675,7 +677,174 @@ public class ConfigDAOJDBCImpl implements ConfigDAO{
 	    	throw eDAE;
 	    }
 	}
-	
+	@Override
+	public List<String> getMessageTypes() {
+		return getMT();
+	}
+	@Override
+	public List<String> getMessageTypes(int logbookID) {
+		return getMT4LgName(getLogbookName(logbookID));
+	}
+	@Override
+	public List<String> getSystemAffected(String messageType) {
+		return getSA4MT(messageType);
+	}
+
+    /**
+     * Retrieve list of optional attributes metadata for the specified
+     * message type from EliSA configuration.
+     * <p/>
+     * The method returns both first level and inner levels attributes metadata,
+     * as defined by configuration
+     *
+     * @param messageType
+     * @return List<OptionMetaData>
+     */
+    @Override
+    public List<OptionMetadata> getOptionsMetadata(String messageType) {
+        log.trace("Retrieving from DB the list of additional attributes metadata per message type: "+messageType);
+        List<OptionMetadata> options = namedParameterJdbcTemplateConfig.query("SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
+                "FROM OPTIONS JOIN MT2OPTIONS_VIEW ON MT2OPTIONS_VIEW.OPT_ID = OPTIONS.ID "+
+                "WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name",
+                new MapSqlParameterSource().addValue("mt_name", messageType),
+                new OptionMetadataMapper());
+
+        for(OptionMetadata option: options) {
+            List<OptionMetadata> inneropts = this.getInnerOptionsMetadata(option.getID());
+            if(!inneropts.isEmpty())
+                option.setChildOptions(inneropts);
+        }
+        return options;
+
+    }
+
+    /**
+     * Retrieve the optional attribute metadata for a
+     * option identified by the name and the message type
+     * @param messageType the message type the option belong
+     * @param optionName the name of the option to be retrieved
+     *
+     * @return OptionMetadata attributes metadata
+     */
+    @Override
+    public OptionMetadata getOptionMetadata(String messageType, String optionName) {
+        log.trace("Retrieving from DB the metadata for the attribute: "+optionName+" for the per message type: "+messageType);
+        //Option op = jdbcTemplate.query(sql, namedParameters, new OptionMapper());
+        OptionMetadata op = namedParameterJdbcTemplateConfig.queryForObject( "SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
+                "FROM OPTIONS JOIN MT2OPTIONS_VIEW ON MT2OPTIONS_VIEW.OPT_ID = OPTIONS.ID "+
+                "WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name AND OPTIONS.OPT_NAME=:opt_name",
+                new MapSqlParameterSource().addValue("mt_name", messageType).addValue("opt_name", optionName),
+                new OptionMetadataMapper());
+
+        op.setChildOptions(this.getInnerOptionsMetadata(op.getID()));
+        return op;
+    }
+
+    /**
+     * Retrieve the list of attribute metadata for a inner option by ID
+     *
+     * @param ID
+     * @return List<OptionMetadata> list of options metadata
+     */
+    private List<OptionMetadata> getInnerOptionsMetadata(Long ID) {
+        return namedParameterJdbcTemplateConfig.query( "SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
+                    "FROM OPTIONS WHERE OPTIONS.OPTION_PARENT_ID = :opt_id AND OPTIONS.OPT_TYPE != 'preset'",
+                    new MapSqlParameterSource().addValue("opt_id", ID),
+                    new OptionMetadataMapper());
+
+    }
+
+     /**
+     * Retrieve the optional attribute metadata for a
+     * second level option identified by the name, the value of the
+     * parent option and the message type
+     * @param messageType the message type the option belong
+     * @param parentOptionName
+     * @param parentOptionValue the name of the option to be retrieved
+     *
+     * @return OptionMetadata attributes metadata
+     */
+    @Override
+    public List<OptionMetadata> getSecondLevelOptionMetadata(String messageType, String parentOptionName, String parentOptionValue) {
+        log.debug("Retrieving from DB the metadata for the inner attribute: "+parentOptionName+", parent value: "+parentOptionValue+", " +
+                " for the per message type: "+messageType);
+
+        return namedParameterJdbcTemplateConfig.query(
+                "SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
+                        "FROM OPTIONS WHERE OPTIONS.OPTION_PARENT_ID IN " +
+                        "(SELECT OPTIONS.ID FROM OPTIONS JOIN MT2OPTIONS_VIEW ON MT2OPTIONS_VIEW.OPT_ID = OPTIONS.ID "+
+                        " WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name AND OPTIONS.OPT_NAME=:opt_name) "+
+                        " AND OPTIONS.OPTION_PARENT_NAME=:opt_value",
+                        new MapSqlParameterSource().addValue("mt_name", messageType).
+                        addValue("opt_name", parentOptionName).
+                        addValue("opt_value", parentOptionValue),
+                        new OptionMetadataMapper());
+    }
+
+    @Override
+    public List<OptionMetadata> getSecondLevelOptionsMetadata(String messageType, String optionName) {
+
+        String sql=
+                "SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
+                        "FROM OPTIONS WHERE OPTIONS.OPT_LEVEL != 'L3' and OPTIONS.OPTION_PARENT_ID IN" +
+                        " (SELECT OPTIONS.ID FROM OPTIONS WHERE upper(OPTIONS.OPT_NAME)=:optName AND OPTIONS.OPTION_PARENT_NAME=:messType)";
+
+        MapSqlParameterSource namedParameters = new MapSqlParameterSource("messType", messageType).addValue("optName", optionName);
+
+        log.debug("Looking for inner option for option name: "+optionName+", message type: "+messageType);
+
+        try{
+            List<OptionMetadata> result = namedParameterJdbcTemplateConfig.query(sql, namedParameters, new OptionMetadataMapper());
+            log.debug("how many inner options:"+result.size());
+            return result;
+
+        }catch(EmptyResultDataAccessException erDAE){
+            log.error(erDAE.getMessage());
+            throw erDAE;
+        }catch(DataAccessException eDAE){
+            log.error(eDAE.getMessage());
+            throw eDAE;
+        }
+    }
+
+    /**
+    * OptionMetadata mapper
+    * <p/>
+    * Expected value and order: OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID
+    * @author lucamag
+    *
+    */
+    private static class OptionMetadataMapper implements RowMapper<OptionMetadata> {
+
+        public OptionMetadata mapRow(ResultSet rs, int rowNum) throws SQLException {
+            OptionMetadata option = new OptionMetadata();
+            option.setName(rs.getString(1));               //Option name
+            option.setPossibleValues(rs.getString(2));              //Value
+            option.setType(rs.getString(3));
+            option.setID(rs.getLong(4));
+            return option;
+        }
+    }
+
+	@Override
+	public List<String> getSystemAffected(int logbookID) {
+		return getSA4LgName(getLogbookName(logbookID));
+	}
+	@Override
+	public List<String> getSystemAffected() {
+		return getSA();
+	}
+
+	@Override
+	public int getLogbookID(String logbookname) {
+		return getInputLogbookID();
+	}
+
+	@Override
+	public String getLogbookName(int logbookid) {
+		return getInputLogbookname();
+	}
+
 	public void setInputLogbookname(String logbookname) {
 		this.logbookname = logbookname;
 	}
