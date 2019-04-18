@@ -4,18 +4,12 @@ import java.sql.Timestamp;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
-
-import javax.xml.bind.annotation.XmlAccessType;
-import javax.xml.bind.annotation.XmlAccessorType;
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlRootElement;
-import javax.xml.bind.annotation.XmlType;
+import javax.xml.bind.annotation.*;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.stereotype.Component;
 import org.apache.commons.lang3.StringUtils;
-
 import atlas.tdaq.elisa.service.Utils;
 
 @XmlAccessorType(XmlAccessType.FIELD) //Marshall only class fields into XML elements, ignore getters
@@ -111,8 +105,8 @@ public class Message {
     private String host_ip;
 
     //Sytem affected array. Made by multiple entries in attribute MID, SA_ATTR_NUMBER, VALUE1, etc.
-    @XmlElement(name = "systems_affected")
-    private SystemAffectedList systemAffected = new SystemAffectedList();
+    //@XmlElement(name = "systems_affected")
+	private SystemAffectedList systemAffected = new SystemAffectedList();
     
     //List of the all optional attributes (name=value, curly bracket separated)
     @XmlElement(name="options")

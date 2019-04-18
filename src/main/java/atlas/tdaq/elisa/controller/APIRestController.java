@@ -87,9 +87,6 @@ public class APIRestController {
     @Autowired
     private MessageDAO messageDAO;
 
-    //@Autowired
-    //private MetadataDAO metadataDAO;
-
     @Autowired
     private Utils utils;
 

@@ -2,18 +2,19 @@ package atlas.tdaq.elisa.model;
 
 import java.util.List;
 
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlRootElement;
-import javax.xml.bind.annotation.XmlType;
+import javax.xml.bind.annotation.*;
 
 import org.apache.commons.lang3.StringUtils;
 
 @XmlRootElement(name="systems_affected")
-@XmlType
+//@XmlType
+@XmlAccessorType(XmlAccessType.FIELD)
 
 public class SystemAffectedList {
 	
 	private int count;
+
+	@XmlElement(name="system_affected")
 	private List<String> sa;
 
 	public SystemAffectedList() {}
@@ -29,8 +30,7 @@ public class SystemAffectedList {
 	public void setCount(int count) {
 		this.count = count;
 	}
-	
-	@XmlElement(name="system_affected")
+
 	public List<String> getList() {
 		return sa;
 	}
@@ -42,6 +42,5 @@ public class SystemAffectedList {
 	public String getListString() {
 	    return StringUtils.join(this.sa,  " | ");
 	}
-	
-	
+
 }
