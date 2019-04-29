@@ -2,15 +2,16 @@ package atlas.tdaq.elisa.controller;
 
 import atlas.tdaq.elisa.model.*;
 import atlas.tdaq.elisa.repository.*;
-import atlas.tdaq.elisa.service.EmailUtils;
-import atlas.tdaq.elisa.service.NotificationService;
+import atlas.tdaq.elisa.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.stereotype.Controller;
 
@@ -22,9 +23,6 @@ import javax.validation.Valid;
 //import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
-
-import atlas.tdaq.elisa.service.EmailNotification;
-import atlas.tdaq.elisa.service.Utils;
 
 import java.io.IOException;
 import java.text.ParseException;
@@ -601,11 +599,17 @@ public class WebServerController {
 	@RequestMapping("/display/{messID:[0-9]+}")
     public ModelAndView displayEntryID(@PathVariable long messID,@RequestParam(value="target", required=false) Integer target) {
 		logger.info("messId:" +messID+" to display in:"+target);
+		long threadID;
+        try {
+			threadID = messageDAO.getEntryThID(this.configDAO.getInputLogbookID(), messID);
+			logger.info("Get threadID " + threadID);
+		}catch(EmptyResultDataAccessException erDAE){
+			logger.info(erDAE.getMessage());
+			throw new NoMessageFoundException("No message found with id "+messID);
+		}
 
-        long threadID=messageDAO.getEntryThID(this.configDAO.getInputLogbookID(),messID);
-		logger.info("Get threadID "+threadID);
-        
-        //for threadID=messageID get the MT type and list of attributes that it can have.
+
+	//for threadID=messageID get the MT type and list of attributes that it can have.
         String mt=messageDAO.getEntryMT(this.configDAO.getInputLogbookID(),threadID);
     	//get L1 Options from MT2SA and L2 Options
         List<String> attrib=this.configDAO.getAllOptionsByMT(mt);

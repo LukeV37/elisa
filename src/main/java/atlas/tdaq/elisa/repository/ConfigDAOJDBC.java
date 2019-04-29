@@ -10,6 +10,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import atlas.tdaq.elisa.model.OptionMetadata;
+import atlas.tdaq.elisa.service.NoSuchLogbookException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,7 +57,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	 * Method to get a list of the message types for each logbook 
 	 */
     public List<String> getMT4LgName(String logname) {
-    	log.debug("logbook defined? "+logbookname);
+    	log.debug("logbook defined? "+logname);
     	final String sql = "select MT_NAME from LOGBOOK2MT_VIEW WHERE LOGBOOKNAME=:LOGNAME ORDER BY MT_ID ";
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("LOGNAME", logname);
@@ -683,7 +684,10 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	}
 	@Override
 	public List<String> getMessageTypes(int logbookID) {
-		return getMT4LgName(getLogbookName(logbookID));
+		log.debug("lid = "+logbookID);
+		String lname=getLogbookName(logbookID);
+		log.debug("lname = "+lname);
+		return getMT4LgName(lname);
 	}
 	@Override
 	public List<String> getSystemAffected(String messageType) {
@@ -837,12 +841,32 @@ public class ConfigDAOJDBC implements ConfigDAO{
 
 	@Override
 	public int getLogbookID(String logbookname) {
-		return getInputLogbookID();
+    	final String sql = "select logbookid from LOGBOOK_CONFIG where LOGBOOKNAME = ? ";
+    	try {
+			return jdbcTemplateConfig.queryForObject(sql, Integer.class, logbookname);
+	    }catch(EmptyResultDataAccessException erDAE){
+	    	log.error("No such logbook defined in the db.");
+	    	throw new NoSuchLogbookException("There is no such a logbook ("+logbookname+") defined in the database.");
+	    }catch(DataAccessException eDAE){
+	    	log.error(eDAE.getMessage());
+	    	throw eDAE;
+	    }
 	}
 
 	@Override
 	public String getLogbookName(int logbookid) {
-		return getInputLogbookname();
+    	log.debug("and again lid:"+logbookid);
+    	final String sql = "select logbookname from LOGBOOK_CONFIG where LOGBOOKID = ? ";
+    	try {
+    		String lname=jdbcTemplateConfig.queryForObject(sql, String.class, logbookid);
+    		return lname;
+	    }catch(EmptyResultDataAccessException erDAE){
+	    	log.error("No such logbook defined in the db.");
+	    	throw new NoSuchLogbookException("There is no such a logbook ("+logbookid+") defined in the database.");
+	    }catch(DataAccessException eDAE){
+	    	log.error(eDAE.getMessage());
+	    	throw eDAE;
+	    }
 	}
 
 	public void setInputLogbookname(String logbookname) {
@@ -852,15 +876,16 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	public String getInputLogbookname() {
 		return logbookname;
 	}
-	//used
+	//used by WebController where logbookname is set.
 	public int getInputLogbookID() {
-		final String sql = "select logbookid from LOGBOOK_CONFIG where LOGBOOKNAME = ? ";
+		log.debug("get logbookid for:"+logbookname);
+    	final String sql = "select logbookid from LOGBOOK_CONFIG where LOGBOOKNAME = ? ";
 
 		try {
 			return jdbcTemplateConfig.queryForObject(sql, Integer.class, logbookname);
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	log.error("No such logbook defined in the db.");
-	    	throw new RuntimeException("There is no such a logbook defined in the database.");
+	    	throw new NoSuchLogbookException("There is no such a logbook ("+logbookname+") defined in the database.");
 	    }catch(DataAccessException eDAE){
 	    	log.error(eDAE.getMessage());	    	
 	    	throw eDAE;

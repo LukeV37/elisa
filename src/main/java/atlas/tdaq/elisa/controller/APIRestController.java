@@ -147,6 +147,10 @@ public class APIRestController {
             log.warn("Message with ID "+messageID+" not found.");
             log.trace("Exception: "+e);
             throw new UnknownResourceException("Message not found for ID "+messageID);
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
         }
     }
 
@@ -241,13 +245,19 @@ public class APIRestController {
             next = next.replaceAll("http", "https");
         }
 
-        QueryParams qp = new QueryParams.Builder().author(author).username(username).systemAffected(systemAffected).messageType(messageType)
+        try {
+            QueryParams qp = new QueryParams.Builder().author(author).username(username).systemAffected(systemAffected).messageType(messageType)
                     .startDate(startDate).endDate(endDate).subject(subject).numberOfMessagesToReturn(limit).page(page).numberOfMonthsToQuery(months)
                     .text(text).logbookID(configurationDAO.getLogbookID(logbookName)).runNumber(runNumber).build();
 
-        MessageList messages = new MessageList(prev, next, messageDAO.findByQuery(qp));
+            MessageList messages = new MessageList(prev, next, messageDAO.findByQuery(qp));
         
-        return messages;
+            return messages;
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+        }
 
     }
     
@@ -270,10 +280,17 @@ public class APIRestController {
         }
         }
         log.info("Request handler: getMTs from logbook="+logbookName );
-        List<String> mt =  configurationDAO.getMessageTypes(this.configurationDAO.getLogbookID(logbookName));
+        try {
+            int lid = this.configurationDAO.getLogbookID(logbookName);
+        log.debug("lid:"+lid);
+        List<String> mt =  this.configurationDAO.getMessageTypes(lid);
         //model.addAttribute("mt", new MessageTypeList(mt));
         return new MessageTypeList(mt);
-
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+        }
     }
 
     /**
@@ -294,11 +311,17 @@ public class APIRestController {
         }
         log.info("Request handler: getSA from logbook="+logbookName );
 
-        List<String> sa = configurationDAO.getSystemAffected(this.configurationDAO.getLogbookID(logbookName));
-        //model.addAttribute("sa", new SystemAffectedList(sa));
-        return new SystemAffectedList(sa);
-
+        try {
+            List<String> sa = configurationDAO.getSystemAffected(this.configurationDAO.getLogbookID(logbookName));
+            //model.addAttribute("sa", new SystemAffectedList(sa));
+            return new SystemAffectedList(sa);
+        } catch (NoSuchLogbookException e) {
+        //log.warn("No such logbook name defined in the db.");
+        //log.trace("Exception: "+e);
+        throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
     }
+
+}
 
     /**
      * <p>Return a list of possible message types
@@ -482,9 +505,14 @@ public class APIRestController {
             log.warn("Message with ID "+messageID+" not found.");
             log.trace("Exception: "+e);
             throw new UnknownResourceException("Message not found for ID "+messageID);
-        }
-
+        } catch (NoSuchLogbookException e) {
+        //log.warn("No such logbook name defined in the db.");
+        //log.trace("Exception: "+e);
+        throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
     }
+
+
+}
 
     /**
      * Introduce logbook name
@@ -555,7 +583,12 @@ public class APIRestController {
             log.warn("Message with ID "+messageID+" not found.");
             log.trace("Exception: "+e);
             throw new UnknownResourceException("Message not found for ID "+messageID);
-        }       
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+        }
+
     }
     
     
@@ -623,9 +656,12 @@ public class APIRestController {
             log.warn("Message with ID "+messageID+" not found.");
             log.trace("Exception: "+e);
             throw new UnknownResourceException("Message not found for ID "+messageID);
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
         }
 
-        
     }
     
     /**
@@ -678,9 +714,14 @@ public class APIRestController {
             log.warn("Message not found for ID:"+messageID);
             log.trace("Exception: "+e);
             throw new UnknownResourceException("Message not found for ID "+messageID);
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
         }
 
-       
+
+
     }
 
     /**
@@ -914,7 +955,14 @@ public class APIRestController {
         /***** Post Processing *********/
 
         //Read the message again to get attachments information
-        new_message = messageDAO.getMessage(configurationDAO.getLogbookID(logbookName), new_message.getID());
+        try {
+            new_message = messageDAO.getMessage(configurationDAO.getLogbookID(logbookName), new_message.getID());
+        } catch (NoSuchLogbookException e) {
+        //log.warn("No such logbook name defined in the db.");
+        //log.trace("Exception: "+e);
+        throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+        }
+
         setAttachmentLinks(new_message, request);
         
         emailUtils.createEmail(new_message);
@@ -1017,7 +1065,14 @@ public class APIRestController {
         this.handleMultipartAttachments((MultipartHttpServletRequest)request, new_message.getID());
         
         //Read the message again to get attachments information
+        try{
         new_message = messageDAO.getMessage(configurationDAO.getLogbookID(logbookName), new_message.getID());
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+        }
+
         setAttachmentLinks(new_message, request);
         
         emailUtils.createEmail(new_message);
@@ -1046,7 +1101,16 @@ public class APIRestController {
      * @param messageID
      */
     private List<Attachment> handleMultipartAttachments(MultipartHttpServletRequest mrequest, Long messageID) {
-        
+
+        String logbookName=DEFAULT_LOGBOOK_NAME;
+        Map<String, String> pathVariablesMap = (Map<String, String>) mrequest.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        if(pathVariablesMap != null){
+            if (pathVariablesMap.containsKey("logbookName")) {
+                logbookName=(String) pathVariablesMap.get("logbookName");
+                log.debug("logbook="+logbookName);
+            }
+        }
+
         LinkedList<Attachment> attachments = new LinkedList<Attachment>();
         
         final Map<String, MultipartFile> fileMap = mrequest.getFileMap();
@@ -1059,12 +1123,17 @@ public class APIRestController {
             MultipartFile file = (MultipartFile)  data;
             try {
                 //Creating attachment
-                Attachment attachment = messageDAO.createAttachment(configurationDAO.getLogbookID(DEFAULT_LOGBOOK_NAME), messageID, file.getInputStream(), file.getSize(), file.getOriginalFilename());
+                Attachment attachment = messageDAO.createAttachment(configurationDAO.getLogbookID(logbookName), messageID, file.getInputStream(), file.getSize(), file.getOriginalFilename());
                 log.info("Attachment created for message " +messageID +" with ID "+attachment.getID());
                 attachments.add(attachment);
             } catch (IOException e) {
                 log.error("Problem creating attachment."+e);
+            } catch (NoSuchLogbookException e) {
+                //log.warn("No such logbook name defined in the db.");
+                //log.trace("Exception: "+e);
+                throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
             }
+
         }
         
         return attachments;
@@ -1138,8 +1207,14 @@ public class APIRestController {
          * Set Read only parameter. TO BE ENFORCED BY DESIGN
          */
         //log.debug("logbookName="+logbookName+" logbookId="+configurationDAO.getLogbookID(logbookName));
+        try {
         m.setLogbook(configurationDAO.getLogbookID(logbookName));
-        
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+        }
+
         m.setHasReplies(0);
         m.setReplyTo(0);
         m.setHasAttachments(0);
@@ -1198,9 +1273,16 @@ public class APIRestController {
         //Get replied messages
         if(messageToReply!=null) 
             //Retrieve replyTo message
-            replyTo = messageDAO.getMessage(configurationDAO.getLogbookID(logbookName), messageToReply);
-        
-        //Set fields
+            try{
+                replyTo = messageDAO.getMessage(configurationDAO.getLogbookID(logbookName), messageToReply);
+            } catch (NoSuchLogbookException e) {
+                //log.warn("No such logbook name defined in the db.");
+                //log.trace("Exception: "+e);
+                throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+            }
+
+
+    //Set fields
         if(messageToReply!=null) {
             //Check if there is no message type provided or is the "fake-notnull" string from Elisa mailer
             if(inputMessage.getMessageType()==null || inputMessage.getMessageType().equals("fake-notnull"))
@@ -1261,7 +1343,13 @@ public class APIRestController {
         //Set has reply
         if(messageToReply!=null) {
             //Retrieve replyTo message
-            messageDAO.setHasReplies(configurationDAO.getLogbookID(logbookName), replyTo.getID());
+            try { messageDAO.setHasReplies(configurationDAO.getLogbookID(logbookName), replyTo.getID());
+            } catch (NoSuchLogbookException e) {
+                //log.warn("No such logbook name defined in the db.");
+                //log.trace("Exception: "+e);
+                throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+            }
+
         }
         
         return new_message;        

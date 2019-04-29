@@ -1783,8 +1783,17 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                             "AND MESS_ID = "+id;
 
             SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-            long thid= (long)namedParameterJdbcTemplateMsg.queryForObject(sql,namedParameters, Long.class);
-            return thid;
+            try{
+                long thid= (long)namedParameterJdbcTemplateMsg.queryForObject(sql,namedParameters, Long.class);
+                return thid;
+            } catch(EmptyResultDataAccessException erDAE){
+                log.info(erDAE.getMessage());
+                throw erDAE;
+            } catch(DataAccessException eDAE){
+                log.info(eDAE.getMessage());
+                throw eDAE;
+            }
+
         }
 
         /**

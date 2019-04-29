@@ -16,12 +16,11 @@ public class WebmvcConfig implements WebMvcConfigurer {
       SimpleMappingExceptionResolver resolver =
             new SimpleMappingExceptionResolver();
       Properties p = new Properties();
-      p.setProperty("UnknownResourceException","errorPage");
-      p.setProperty("InvalidResourceException","errorPage");
       p.setProperty("DataAccessException","errorPage");
       p.setProperty("java.lang.Exception","errorPage");
       p.setProperty("EmptyResultDataAccess","errorPage");
-      p.setProperty("java.lang.RuntimeException","choosePage");
+      p.setProperty("NoMessageFoundException","errorPage");
+      p.setProperty("NoSuchLogbookException","choosePage");
       resolver.setExceptionMappings(p);
       resolver.setDefaultErrorView("errorPage");
       //resolver.setDefaultStatusCode(400);
