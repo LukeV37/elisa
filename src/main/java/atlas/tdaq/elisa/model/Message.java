@@ -105,7 +105,7 @@ public class Message {
     private String host_ip;
 
     //Sytem affected array. Made by multiple entries in attribute MID, SA_ATTR_NUMBER, VALUE1, etc.
-    //@XmlElement(name = "systems_affected")
+    @XmlElement(name = "systems_affected")
 	private SystemAffectedList systemAffected = new SystemAffectedList();
     
     //List of the all optional attributes (name=value, curly bracket separated)
