@@ -21,6 +21,12 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.*;
 
+
+/*
+ * Rest methods used by the Web interface, initially in the WebServerController.
+ * Now using @RestController annotation
+ */
+
 @RestController
 public class RestServerController {
 
