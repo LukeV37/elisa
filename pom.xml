@@ -165,15 +165,15 @@ if built as a war it finds correctly all jsp files, but we can't run war on the 
             <version>0.7</version>
         </dependency>
         <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-oxm</artifactId>
+            <version>5.0.9.RELEASE</version>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>
             <optional>true</optional>
             <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-oxm</artifactId>
-            <version>5.0.9.RELEASE</version>
         </dependency>
     </dependencies>
 
@@ -182,10 +182,12 @@ if built as a war it finds correctly all jsp files, but we can't run war on the 
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            <configuration>
+                    <executable>true</executable>
+                </configuration>
             </plugin>
         </plugins>
     <finalName>${project.artifactId}</finalName>
     </build>
-
 
 </project>

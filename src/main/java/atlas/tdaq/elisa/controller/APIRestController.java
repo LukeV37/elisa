@@ -1339,6 +1339,12 @@ public class APIRestController {
         }
         
         Message new_message = messageDAO.createMessage(m);
+        if (new_message !=null){
+			/*websockets notification sent*/
+			log.info("I should send notification here");
+			notificationService.notify("New entry available!");
+		}
+
 
         //Set has reply
         if(messageToReply!=null) {

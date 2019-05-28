@@ -32,7 +32,7 @@ public class EmailUtils {
         Email email_obj=new Email();
         
         //get emails for MT specific, SA specific and for MT-Option specific
-        log.debug("mt "+entry.getMessageType());
+        log.debug("mt "+entry.getMessageType() +" logbook "+entry.getLogbook());
         String MTemailRecipients=configurationDAO.getEmailrecipientsByMTName(entry.getMessageType());
         log.debug("getEmailrecipientsByMTName " +MTemailRecipients);
         String SAemailRecipients="";
@@ -59,17 +59,18 @@ public class EmailUtils {
         String allrecip="";
         if(MTemailRecipients!=null) allrecip=SAemailRecipients.concat(MTemailRecipients); else allrecip=SAemailRecipients;
         if(!presetEmailRecipients.isEmpty()) allrecip=allrecip.concat(", ").concat(presetEmailRecipients);
-        
         email_obj.setToRecipients(allrecip);
         email_obj.setMessageID(entry.getID());
         email_obj.setAuthor(entry.getAuthor());
         email_obj.setMessageType(entry.getMessageType());
         email_obj.setSubject(entry.getSubject());
         email_obj.setSystemAffected(entry.getSystemAffectedAsString());
-        email_obj.setStatus(entry.getStatus()); 
-        email_obj.setBody(utils.markdownUnescaping(entry.getBody()));
+        email_obj.setStatus(entry.getStatus());
+        if(entry.getBody()!=null) {
+            email_obj.setBody(utils.markdownUnescaping(entry.getBody()));
+        }
         if(entry.getHasAttachments()==1&&entry.getAttachments()!=null)
-            email_obj.setAttachmentList(entry.getAttachments());    
+            email_obj.setAttachmentList(entry.getAttachments());
         email_obj.setOptions(entry.getOptionalAttributes());
         email_obj.setLogbookName(configurationDAO.getLogbookName(entry.getLogbook()));
         //return email_obj;

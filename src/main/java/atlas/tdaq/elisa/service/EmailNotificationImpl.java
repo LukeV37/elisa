@@ -159,7 +159,7 @@ public class EmailNotificationImpl implements EmailNotification {
 			log.debug("hostname="+hostname);
 			log.debug("server hostip="+serverip);
 			String[] ToRecipientsArray = ToRecipients.toArray(new String[ToRecipients.size()]);
-			if(hostname.contains("vmk-atd-elisa-2")||hostname.contains("pcatd39")){
+			if(hostname.contains("vmk-atd-elisa")||hostname.contains("pcatd39")){
 				String[] recip= new String[] { "alina.radu@cern.ch"};
 				msg.setBcc(recip);
 				log.info("Test instance - email sent to: alina.radu@cern.ch");				
@@ -211,13 +211,15 @@ public class EmailNotificationImpl implements EmailNotification {
         		
         msg.setSubject(subject);
    
-        String body=em.getBody();  
         String mail_link = new String("");
         if (em.getLogbookName().equals("FTK")) {
         	mail_link = "http://ftkelisa.cern.ch:8080/elisa/";
         }
         else if (hostname.contains("vmk-atd-elisa-2")) {
         	mail_link = "https://pc-atd-elisa-2.cern.ch/elisa/";
+        }
+        else if (hostname.contains("vmk-atd-elisa-1")) {
+            mail_link = "https://pc-atd-elisa.cern.ch/elisa/";
         }
         else if (hostname.contains("pcatd39")) {
         	mail_link = "http://localhost:8090/elisa/";
@@ -231,8 +233,13 @@ public class EmailNotificationImpl implements EmailNotification {
         
         //log.debug("email text in markdown:"+body);
         //Simplify the url to be displayed in emails.
+        String body="";
+        if(em.getBody()!=null) {
+            body = em.getBody();
+        }
         String body_simplify_url=simplifyURL(body);
         log.debug("body_simplify_url: "+body_simplify_url);
+
         String text=
         	"------- WRITE YOUR REPLY ABOVE ------\r\n"+
         	"Author:            "+em.getAuthor()+"\r\n"+
