@@ -4,8 +4,6 @@ import java.io.Serializable;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import atlas.tdaq.elisa.model.Image;
-
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -27,7 +25,7 @@ public class Entry implements Serializable{
  
     private boolean hasAttachments;
 
-    private List<Attachments> attachmentData;
+    private List<Attachment> attachmentData;
     
     private String body;
     
@@ -104,10 +102,10 @@ public class Entry implements Serializable{
 		return hasAttachments;
 	}
 
-	public void setAttachmentData(List<Attachments> attach) {
+	public void setAttachmentData(List<Attachment> attach) {
 		this.attachmentData = attach;
 	}
-	public List<Attachments> getAttachmentData() {
+	public List<Attachment> getAttachmentData() {
 		return attachmentData;
 	}
 	

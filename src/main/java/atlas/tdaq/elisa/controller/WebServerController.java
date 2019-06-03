@@ -115,7 +115,8 @@ public class WebServerController {
 	
 	/*
 	 * method to insert entries in the database.
-	 * binded object NewEntry has some minimal validation checks on MT, Subject, Author 
+	 * binded object NewEntry has some minimal validation checks on MT, Subject, Author
+	 * binded object passed below has to have the same name as in jsp modelAttribute <form:form id="insertform" name="insert" action="insert" modelAttribute="ne" enctype="multipart/form-data">
 	 */
 	@RequestMapping(value="/insert", method = RequestMethod.POST)
 	public ModelAndView insert(HttpServletRequest request, HttpServletResponse response, @Valid NewEntry ne) 
@@ -1327,7 +1328,7 @@ public class WebServerController {
     	Entry entryDetails=(Entry)messageDAO.getDetailedEntry(this.configDAO.getInputLogbookID(),messID);
     	entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),messID,entryDetails.getBody()));
     	    	
-    	List<Attachments> images = entryDetails.getAttachmentData();
+    	List<Attachment> images = entryDetails.getAttachmentData();
     	//System.out.println("how many attachments: "+entryDetails.getAttachmentData().size());
     	Map<String,Object> detailsModel = new HashMap<String, Object>();
     	detailsModel.put("entry", entryDetails);

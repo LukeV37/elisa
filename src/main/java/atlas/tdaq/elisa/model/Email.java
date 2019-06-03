@@ -97,7 +97,7 @@ public class Email {
 		// TODO Auto-generated method stub
 		
 	}
-	public void setAttachmentData(List<Attachments> attachmentData) {
+	public void setAttachmentData(List<Attachment> attachmentData) {
 		// TODO Auto-generated method stub
 		
 	}

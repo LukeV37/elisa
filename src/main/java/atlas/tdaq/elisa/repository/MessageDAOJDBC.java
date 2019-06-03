@@ -49,7 +49,6 @@ import java.util.Iterator;
 
 import atlas.tdaq.elisa.model.Atl2Metadata;
 import atlas.tdaq.elisa.model.Image;
-import atlas.tdaq.elisa.model.Attachments;
 import atlas.tdaq.elisa.model.Entry;
 import atlas.tdaq.elisa.model.NewEntry;
 import java.util.List;
@@ -1856,7 +1855,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             for(Iterator<Entry> thit= (thread_list).iterator();thit.hasNext();) {
                 Entry thit_obj=thit.next();
 
-                List<Attachments> attach=getAttachmentsIDForEntry(logbookid,thit_obj.getId());
+                List<Attachment> attach=getAttachmentsMetadata(logbookid,thit_obj.getId());
                 thit_obj.setAttachmentData(attach);
 
                 if(attrib!=null) {
@@ -1965,7 +1964,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
             Entry entry = (Entry) namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters,new EntryMapper());
 
-            List<Attachments> attach=getAttachmentsIDForEntry(logbookid,id);
+            List<Attachment> attach=getAttachmentsMetadata(logbookid,id);
             entry.setAttachmentData(attach);
             if(attrib!=null) {
                 List<String> attrib_name_value = new ArrayList<String>();
@@ -2012,7 +2011,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
         public Entry getDetailedEntry(int logbookid,long id){
             Entry entr=(Entry)getBodyForEntry(logbookid,id);
-            List<Attachments> attach=getAttachmentsIDForEntry(logbookid,id);
+            //List<Attachments> attach=getAttachmentsIDForEntry(logbookid,id);
+            List<Attachment> attach=getAttachmentsMetadata(logbookid,id);
             entr.setAttachmentData(attach);
             //System.out.println(entr.getAttachmentData().size());
             return entr;
@@ -2058,7 +2058,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 return atr;
             }
         }
-        public List<Attachments> getAttachmentsIDForEntry(int logbookid,long id) {
+        /*public List<Attachment> getAttachmentsIDForEntry(int logbookid,long id) {
             log.info("Get attachments for message ID="+id);
             String detailSql=
                     "SELECT "+
@@ -2076,7 +2076,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
             SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
             try {
-                List<Attachments> attach=namedParameterJdbcTemplateMsg.query(detailSql,namedParameters, new AttachmentMapper());
+                List<Attachment> attach=namedParameterJdbcTemplateMsg.query(detailSql,namedParameters, new AttachmentMetadataMapper());
                 return attach;
             }catch(EmptyResultDataAccessException erDAE){
                 log.error(erDAE.getMessage());
@@ -2085,8 +2085,10 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 log.error(eDAE.getMessage());
                 throw eDAE;
             }
-        }
-        private static class AttachmentMapper implements RowMapper<Attachments> {
+        }*/
+
+
+        /*private static class AttachmentMapper implements RowMapper<Attachments> {
 
             public Attachments mapRow(ResultSet rs, int rowNum) throws SQLException {
                 Attachments att=new Attachments();
@@ -2098,9 +2100,9 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 			attachment = rs.getBlob(5);
 			attachmentData = attachment.getBytes(5,(int)attachment.length());
 			att.setAttach_Data(attachmentData);*/
-                return att;
-            }
-        }
+            //    return att;
+            //}
+        //}*/
 
         @Override
         public boolean saveEntry(int logbookid,long nextid, NewEntry ne) {
