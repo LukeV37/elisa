@@ -1091,7 +1091,6 @@ public class WebServerController {
         long start=System.currentTimeMillis();
     	for (Iterator<Entry> it=locallist.iterator(); it.hasNext( ); ) {
     		Entry one = (Entry) it.next();
-    		//System.out.println("from iterator "+one.getDateTime());
     		
     		one.setBody(utils.markdownUnescaping(one.getBody()));
     		String displayicons="<img class=\"imgdetail\" src=\"images/details_open.png\">";

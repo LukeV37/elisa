@@ -1,6 +1,8 @@
-package atlas.tdaq.elisa.model;
+package atlas.tdaq.elisa.model.hibernate;
 // Generated Sep 10, 2010 6:03:43 PM by Hibernate Tools 3.2.4.GA
 
+
+import atlas.tdaq.elisa.model.hibernate.Atl2Attachments;
 
 import javax.persistence.*;
 import java.sql.Blob;

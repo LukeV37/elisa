@@ -46,7 +46,7 @@ import java.util.Calendar;
 import java.util.Iterator;
 
 
-import atlas.tdaq.elisa.model.Atl2Metadata;
+import atlas.tdaq.elisa.model.hibernate.Atl2Metadata;
 import atlas.tdaq.elisa.model.Image;
 import atlas.tdaq.elisa.model.Entry;
 import atlas.tdaq.elisa.model.NewEntry;
@@ -1414,7 +1414,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         }
 
         private static class EntryMapper implements RowMapper<Entry> {
-
+            //LobHandler lobHandler = new DefaultLobHandler();
             public Entry mapRow(ResultSet rs, int rowNum) throws SQLException {
                 Entry atr=new Entry();
                 atr.setId(rs.getLong(1));					//MESS_ID
@@ -1435,6 +1435,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
+                //atr.setBody( lobHandler.getClobAsString(rs, 12));
                 if(priv_extra_cols.size()!=0){
                     for(String col : priv_extra_cols){
                         //log.info("extra col "+col);
@@ -1985,6 +1986,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         private static class BodyEntryMapper implements RowMapper<Entry> {
 
             public Entry mapRow(ResultSet rs, int rowNum) throws SQLException {
+                //LobHandler lobHandler = new DefaultLobHandler();
                 Entry atr=new Entry();
                 atr.setId(rs.getLong(1));//MESS_ID
                 Atl2Metadata meta = new Atl2Metadata();
@@ -1996,6 +1998,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
+                //atr.setBody( lobHandler.getClobAsString(rs, 2));
                 return atr;
             }
         }
