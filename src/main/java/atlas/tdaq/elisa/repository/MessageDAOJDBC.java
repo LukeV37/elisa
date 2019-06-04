@@ -30,7 +30,6 @@ import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.support.AbstractLobCreatingPreparedStatementCallback;
 import org.springframework.jdbc.core.support.AbstractLobStreamingResultSetExtractor;
 import org.springframework.jdbc.support.lob.DefaultLobHandler;
@@ -79,7 +78,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     private static final String DATE_FORMAT_Trim = "yyMMdd_HHmmss_";
     public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
 
-
+    //Methods used by the REST API
     /**
      * Return the message information for the specified ID.
      * 
@@ -842,31 +841,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         return new Attachment(attachmentID,fileName,ba);
 
     }
-    
-    /*@Override
-    public Attachment getAttachmentbyName(Long messageID, String attachmentName) {
-        
-        NamedParameterJdbcTemplate jdbc = new NamedParameterJdbcTemplate(dataSource);
-        
-        log.trace("Searching for attachment "+attachmentName+" for message "+messageID);
-        
-        Attachment attachment = jdbc.queryForObject("SELECT ATTACH_ID, FILENAME FROM ATL2_ATTACHMENTS WHERE MESS_ID = :MESS_ID AND FILENAME = :FILENAME", 
-                new MapSqlParameterSource().addValue("MESS_ID", messageID).addValue("FILENAME", attachmentName), new AttachmentMetadataMapper());
-        
-        String sql = " SELECT * FROM ATL2_BLOB  WHERE ATTACH_ID =  "+attachment.getID();
-        
-        //BE CAREFUL HANDINGLING STREAM! JDBC CLOSE THE CONNECTION JUST AFTER THE QUERY, SO TRANSFORMATIONS
-        // HAVE TO BE DONE INTO THE ROWMAPPER FUNCTION
 
-        jdbcTemplateMsg simplejdbc = new jdbcTemplateMsg();
-        byte[] ba  = simplejdbc.queryForObject(sql, new FileMapper());
-        
-        attachment.setByteArray(ba);
-        return attachment;
-    }*/
-
-    
-    
     @Override
     public String getMessageBody(int logbookid, Long messageID) {
         String sql = "SELECT BODY FROM ATL2_METADATA WHERE LOGBOOK=:LOGBOOKID AND MESS_ID=:MESS_ID";
@@ -1074,9 +1049,10 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         
     }
 
-
+    //MEthods used by the web interface
         /**
          * Main query with filters that have to be split up
+         * methods used by the web controller
          *
          *q0 			  SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT,
          ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES,
@@ -1627,41 +1603,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             return Lmimetype.get(0);
         }
 
-        public void createSequence(){
-            Statement stmt;
-            try {
-                stmt = jdbcTemplateMsg.getDataSource().getConnection().createStatement();
-                stmt.executeUpdate(
-                        "CREATE SEQUENCE   ATTACH_ID_SEQUENCE " +
-                                "START WITH 36000 " +
-                                "INCREMENT BY 1 ");
-                stmt.close();
-            } catch (SQLException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
-        }
-
-        public void printSequence() {
-            PreparedStatement pstmt;
-            try {
-                pstmt = jdbcTemplateMsg.getDataSource().getConnection().prepareStatement(
-                        // "SELECT ATTACH_ID FROM  ATL2_BLOB where rownum < 11 ORDER BY attach_id desc ");
-                        "select   ATTACH_ID_SEQUENCE.nextval from dual ");
-                ResultSet rs = pstmt.executeQuery();
-
-                while (rs.next())
-                {
-                    long empNo = rs.getLong(1);
-                    //System.out.println("    "+empNo);
-                }
-                rs.close();
-                pstmt.close();
-            } catch (SQLException e) {
-                // TODO Auto-generated catch block
-                e.printStackTrace();
-            }
-        }
         long attach_id;
         public long retrieveLastAttachId() {
             log.info("Getting last attach_id");
@@ -2058,51 +1999,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 return atr;
             }
         }
-        /*public List<Attachment> getAttachmentsIDForEntry(int logbookid,long id) {
-            log.info("Get attachments for message ID="+id);
-            String detailSql=
-                    "SELECT "+
-                            "ATL2_ATTCHMENTS_BLOB.MESS_ID, "+
-                            "DECODE(ATL2_METADATA.HAS_ATTACHMENTS,0,NULL,ATL2_ATTCHMENTS_BLOB.ATTACH_ID), "+
-                            "DECODE(ATL2_METADATA.HAS_ATTACHMENTS,0,NULL,ATL2_ATTCHMENTS_BLOB.FILENAME) " +
-                            "FROM "+
-                            "  ATL2_ATTCHMENTS_BLOB ATL2_ATTCHMENTS_BLOB, "+
-                            "  ATL2_METADATA ATL2_METADATA " +
-                            "WHERE "+
-                            "ATL2_ATTCHMENTS_BLOB.LOGBOOK =:LOGBOOK "+
-                            "AND ATL2_METADATA.LOGBOOK = ATL2_ATTCHMENTS_BLOB.LOGBOOK "+
-                            "AND ATL2_METADATA.MESS_ID = ATL2_ATTCHMENTS_BLOB.MESS_ID "+
-                            "AND ATL2_ATTCHMENTS_BLOB.MESS_ID= "+id;
-
-            SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-            try {
-                List<Attachment> attach=namedParameterJdbcTemplateMsg.query(detailSql,namedParameters, new AttachmentMetadataMapper());
-                return attach;
-            }catch(EmptyResultDataAccessException erDAE){
-                log.error(erDAE.getMessage());
-                throw erDAE;
-            }catch(DataAccessException eDAE){
-                log.error(eDAE.getMessage());
-                throw eDAE;
-            }
-        }*/
-
-
-        /*private static class AttachmentMapper implements RowMapper<Attachments> {
-
-            public Attachments mapRow(ResultSet rs, int rowNum) throws SQLException {
-                Attachments att=new Attachments();
-                att.setMess_ID(rs.getInt(1)); //MESS_ID
-                att.setAttach_ID(rs.getInt(2)); //ATTACH_ID
-                att.setFilename(rs.getString(3)); //FILENAME
-			/*byte[] attachmentData = new byte[rs.getInt(4)] ;
-			Blob attachment = null;
-			attachment = rs.getBlob(5);
-			attachmentData = attachment.getBytes(5,(int)attachment.length());
-			att.setAttach_Data(attachmentData);*/
-            //    return att;
-            //}
-        //}*/
 
         @Override
         public boolean saveEntry(int logbookid,long nextid, NewEntry ne) {

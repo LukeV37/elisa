@@ -18,7 +18,6 @@ public interface MessageDAO {
     public Attachment createAttachment(int logbookid, Long messageID, InputStream inputStream, long l, String originalFilename);
     public List<Attachment> getAttachmentsMetadata(int logbookid, Long messageID);
     public Attachment getAttachment(Long messageID, Long attachmentID);
-    //public Attachment getAttachmentbyName(Long messageID, String attachmentName);
     public void setHasReplies(int logbookid, long id);
 
     //from MetadataDAO
@@ -31,8 +30,6 @@ public interface MessageDAO {
     public void addFilter(String a,int x);
     public void addFilter(String a,String[] b);
     public Object getDetailedEntry(int logbookid,long id);
-    //public List<Attachments> getAttachmentsIDForEntry(int logbookid,long id);
-
     public Entry getEntry(int logbookid,long id, List<String> attrib);
     public String getEntryMT(int logbookid,long id);
     public int checkEncoding(int logbookid,long id);
