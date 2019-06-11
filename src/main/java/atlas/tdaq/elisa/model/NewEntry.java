@@ -12,7 +12,7 @@ import atlas.tdaq.elisa.model.Image;
 public class NewEntry {
 
 	/**
-	 * Class to map an entry given the user fields 
+	 * Class to map an entry given the user fields in the web interface
 	 * 
 	 * user fields are annotated using JSR-303 for data validation 
 	 * 

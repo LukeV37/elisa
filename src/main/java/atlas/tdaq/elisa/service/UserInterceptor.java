@@ -59,16 +59,22 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             log.debug("principal "+principal.toString());
             //SSO authentication
-            if(request.getHeader("x-forwarded-fullname")!=null ){
+            if(request.getHeader("x-forwarded-fullname")!=null ) {
                 log.debug("header found.");
-                if( principal instanceof UserDetails) {
-                displayName=request.getHeader("x-forwarded-fullname");
-                log.info("SSO authentication for: "+displayName);
-        	}}
+                if (principal instanceof UserDetails) {
+                    displayName = request.getHeader("x-forwarded-fullname");
+                    log.info("SSO authentication for: " + displayName);
+                }
+            }
             //LDAP authentication
             else if(principal instanceof InetOrgPerson) {
                 displayName=((InetOrgPerson)principal).getDisplayName();
                 log.info("LDAP authentication for: "+displayName);
+            }
+            //special API user authentication
+            else {
+                displayName = "Generic API user";
+                log.info("API User authentication for: " + displayName);
             }
         }
         

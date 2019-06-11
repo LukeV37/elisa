@@ -9,7 +9,7 @@ import java.util.List;
 
 public class Entry implements Serializable{
 	//this class should contain the displayed properties
-	//should be configurable from the form menu
+	//should be configurable from the form menu on web interface
 	
 	private static final Log log = LogFactory.getLog(Entry.class);
    

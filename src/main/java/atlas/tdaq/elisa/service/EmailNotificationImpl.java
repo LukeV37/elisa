@@ -9,7 +9,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import atlas.tdaq.elisa.model.Attachment;
-//import atlas.tdaq.elisa.model.Attachments;
 import atlas.tdaq.elisa.model.Email;
 import atlas.tdaq.elisa.model.Option;
 import org.apache.commons.logging.Log;

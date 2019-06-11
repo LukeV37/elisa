@@ -19,7 +19,7 @@ import org.hibernate.validator.constraints.NotEmpty;
 
 /**
  * This class represent the input information provided by the user 
- * to create a new message
+ * to create a new message via the REST API
  * <p>
  * The class is annotated with JSR 303 annotations for data validation.
  * 

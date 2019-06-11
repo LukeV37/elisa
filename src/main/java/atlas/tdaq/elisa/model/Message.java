@@ -44,7 +44,7 @@ import atlas.tdaq.elisa.service.Utils;
  * <p/>
  * Every field is mapped into a XML element with the same name.
  * XMLElement annotation is used to ovveride element name.
- *  
+ * Class used by the REST API
  * @author lucamag
  *
  */
