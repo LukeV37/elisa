@@ -284,7 +284,6 @@ public class APIRestController {
             int lid = this.configurationDAO.getLogbookID(logbookName);
         log.debug("lid:"+lid);
         List<String> mt =  this.configurationDAO.getMessageTypes(lid);
-        //model.addAttribute("mt", new MessageTypeList(mt));
         return new MessageTypeList(mt);
         } catch (NoSuchLogbookException e) {
             //log.warn("No such logbook name defined in the db.");
@@ -313,7 +312,6 @@ public class APIRestController {
 
         try {
             List<String> sa = configurationDAO.getSystemAffected(this.configurationDAO.getLogbookID(logbookName));
-            //model.addAttribute("sa", new SystemAffectedList(sa));
             return new SystemAffectedList(sa);
         } catch (NoSuchLogbookException e) {
         //log.warn("No such logbook name defined in the db.");
@@ -330,25 +328,25 @@ public class APIRestController {
      * @param limit the max number of messages returned, optional
      * @param startID, the message ID of the first message returned
      */
-    @RequestMapping(value="/mt/{messageType}/sa", method = RequestMethod.GET)
-    public Map<String,Object> getSystemsAffectedPerMessageType(HttpServletRequest request,
+    @RequestMapping(value={"/mt/{messageType}/sa","/{logbookName}/mt/{messageType}/sa"}, method = RequestMethod.GET)
+    public SystemAffectedList getSystemsAffectedPerMessageType(HttpServletRequest request,
             @PathVariable String messageType){
         
         log.info("Request handler: getSystemsAffected per message type: " +messageType);
-
+        String logbookName=DEFAULT_LOGBOOK_NAME;
+        Map<String, String> pathVariablesMap = (Map<String, String>) request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        if(pathVariablesMap != null){
+    	    if (pathVariablesMap.containsKey("logbookName")) {
+    		    logbookName=(String) pathVariablesMap.get("logbookName");
+            }
+        }
         try {
+            //this method does not use the logbook. Is looking into MT2SA table
             List<String> sa = configurationDAO.getSystemAffected(messageType);
             if(sa.isEmpty())
                 throw new EmptyResultDataAccessException(1);
-    
-            //model.addAttribute("sa", new SystemAffectedList(sa));
-            //model.addAttribute("mt", messageType);
-            
-            log.info("Returning system affected list per message type "+messageType+"to view resolver.");
-            Map<String,Object> returnmap = new HashMap<String, Object>();
-            returnmap.put("sa",new SystemAffectedList(sa));
-            returnmap.put("mt", messageType);
-            return returnmap;
+
+            return new SystemAffectedList(sa);
 
         } catch(EmptyResultDataAccessException erDAE){
             log.info("No system affected preset found for the message type: "+messageType);
@@ -369,25 +367,17 @@ public class APIRestController {
      * @param startID, the message ID of the first message returned
      */
     @RequestMapping(value="/mt/{messageType}/opt", method = RequestMethod.GET)
-    public Map<String,Object> getOptionsPerMessageType(HttpServletRequest request,
+    public OptionMetadataList getOptionsPerMessageType(HttpServletRequest request,
             @PathVariable String messageType){
         
         log.info("Request handler: getOptions per message type: " +messageType);
 
         try {
             List<OptionMetadata> opts = configurationDAO.getOptionsMetadata(messageType);
-            if(opts.isEmpty())
+            if (opts.isEmpty())
                 throw new EmptyResultDataAccessException(1);
-    
-            //model.addAttribute("opt", new OptionMetadataList(opts));
-            //model.addAttribute("mt", messageType);
-            Map<String,Object> returnmap = new HashMap<String, Object>();
-            returnmap.put("opt",new OptionMetadataList(opts));
-            returnmap.put("mt", messageType);
 
-            log.info("Returning option list for message type "+messageType+" to view resolver.");
-
-            return returnmap;
+            return new OptionMetadataList(opts);
             
         } catch(EmptyResultDataAccessException erDAE){
             log.info("No options found for the message type: "+messageType);
@@ -409,21 +399,14 @@ public class APIRestController {
      */
 
     @RequestMapping(value="/mt/{messageType}/opt/{optionName}", method = RequestMethod.GET)
-
-    public Map<String,Object> getOptionDetails(HttpServletRequest request,
+    public OptionMetadata getOptionDetails(HttpServletRequest request,
             @PathVariable String messageType, @PathVariable String optionName){
 
         log.info("Request handler: getOptionsDetails per message type: " +messageType+" per option: "+optionName);
 
         OptionMetadata opt = configurationDAO.getOptionMetadata(messageType, optionName);
 
-        //model.addAttribute("opt", opt);
-        //model.addAttribute("mt", messageType);
-        Map<String,Object> returnmap = new HashMap<String, Object>();
-        returnmap.put("opt",opt);
-        returnmap.put("mt", messageType);
-
-        return returnmap;
+        return opt;
 
     }
 
@@ -436,8 +419,7 @@ public class APIRestController {
      */
 
     @RequestMapping(value="/mt/{messageType}/opt/{optionName}/{value}", method = RequestMethod.GET)
-
-    public Map<String,Object> getOptionDetailsByValue(HttpServletRequest request,
+    public OptionMetadataList getOptionDetailsByValue(HttpServletRequest request,
             @PathVariable String messageType, 
             @PathVariable String optionName, 
             @PathVariable("value") String optionValue){
@@ -447,13 +429,7 @@ public class APIRestController {
 
         List<OptionMetadata> opt = configurationDAO.getSecondLevelOptionMetadata(messageType, optionName, optionValue);
 
-        //model.addAttribute("opt", opt);
-        //model.addAttribute("mt", messageType);
-        Map<String,Object> returnmap = new HashMap<String, Object>();
-        returnmap.put("opt",opt);
-        returnmap.put("mt", messageType);
-
-        return returnmap;
+        return new OptionMetadataList(opt);
 
     }
     
@@ -469,7 +445,7 @@ public class APIRestController {
      *  The regexp on the path enforce the input as numerical value. More validation can be done with JSR-303 annotation.
      */
     @RequestMapping(value={"/messages/{messageID:[0-9]+}/body","/{logbookName}/messages/{messageID:[0-9]+}/body"}, method = RequestMethod.GET)
-    public Map<String,Object> getMessageBody(HttpServletRequest request
+    public MessageBody getMessageBody(HttpServletRequest request
            /* @PathVariable Long messageID,@PathVariable String logbookName,*/) {
         
         log.info("Request handler: getMessageBody");
@@ -489,17 +465,10 @@ public class APIRestController {
         }
 
         try {
-            
             String text = messageDAO.getMessageBody(configurationDAO.getLogbookID(logbookName), messageID);
             MessageBody body = new MessageBody();
             body.setText(text);
-            log.debug("Returning body for ID "+messageID+" to view processor.");
-            //model.addAttribute("message_body", body);
-            //model.addAttribute("message_id", messageID);
-            Map<String,Object> returnmap = new HashMap<String, Object>();
-            returnmap.put("message_body",body);
-            returnmap.put("message_id",messageID);
-            return returnmap;
+            return body;
 
         } catch (DataAccessException e) {
             log.warn("Message with ID "+messageID+" not found.");
@@ -821,7 +790,7 @@ public class APIRestController {
     @RequestMapping(value={"/messages/{messageID:[0-9]+}/attachments","/{logbookName}/messages/{messageID:[0-9]+}/attachments"},
             method = RequestMethod.POST, consumes = {"multipart/form-data", "multipart/mixed"})
     @ResponseStatus( HttpStatus.CREATED )
-    public Map<String,Object> createAttachments(HttpServletRequest request,
+    public AttachmentList createAttachments(HttpServletRequest request,
             HttpServletResponse response
             /*@PathVariable Long messageID, @PathVariable String logbookName, */) {
         
@@ -845,13 +814,7 @@ public class APIRestController {
             log.info(as.size()+" attachment saved for message " +messageID +".");
             //Set Location if a single attachment is created, otherwise to generic attachments url
             response.setHeader("Location", request.getRequestURL()+(as.size()==1?("/"+as.get(0).getID()):""));
-            //model.addAttribute("message_id", messageID);
-            //model.addAttribute("attachments", new AttachmentList(as));
-
-            Map<String,Object> returnmap = new HashMap<String, Object>();
-            returnmap.put("attachments",new AttachmentList(as));
-            returnmap.put("message_id",messageID);
-            return returnmap;
+            return new AttachmentList(as);
 
 
         } catch (DataAccessException e) {
