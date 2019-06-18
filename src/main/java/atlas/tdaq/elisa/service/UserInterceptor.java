@@ -56,14 +56,22 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
     	String displayName="NOBODY"  ;
         if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
+            log.debug("getAuthentication is not null");
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             log.debug("principal "+principal.toString());
-            //SSO authentication
-            if(request.getHeader("x-forwarded-fullname")!=null ) {
-                log.debug("header found.");
-                if (principal instanceof UserDetails) {
-                    displayName = request.getHeader("x-forwarded-fullname");
-                    log.info("SSO authentication for: " + displayName);
+            if(principal instanceof org.springframework.security.core.userdetails.User) {
+                //SSO authentication
+                if (request.getHeader("x-forwarded-fullname") != null && !request.getHeader("x-forwarded-fullname").contains("(null)")) {
+                    log.debug("header found.");
+                    if (principal instanceof UserDetails) {
+                        displayName = request.getHeader("x-forwarded-fullname");
+                        log.info("SSO authentication for: " + displayName);
+                    }
+                }
+                //special API user authentication
+                else {
+                    displayName = "Generic API user";
+                    log.info("API User authentication for: " + displayName);
                 }
             }
             //LDAP authentication
@@ -71,11 +79,9 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                 displayName=((InetOrgPerson)principal).getDisplayName();
                 log.info("LDAP authentication for: "+displayName);
             }
-            //special API user authentication
-            else {
-                displayName = "Generic API user";
-                log.info("API User authentication for: " + displayName);
-            }
+        }
+        else {
+            log.debug("get authentication is NULL");
         }
         
         return displayName;

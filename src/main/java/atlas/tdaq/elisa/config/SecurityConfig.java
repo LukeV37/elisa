@@ -89,7 +89,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) throws Exception {
-    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**","login");
+    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**");
     }
 
     @Bean
@@ -101,6 +101,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
      http.addFilter(requestHeaderAuthenticationFilter())
          .authorizeRequests()
 //        .anyRequest().permitAll() //this is to test server without authentication; comment out anyRequest().fullyAuthenticated()
+         //.antMatchers("/login").permitAll()
          .antMatchers("/api/mt").permitAll()
          .antMatchers("/api/sa").permitAll()
          .antMatchers("/api/**/mt").permitAll()

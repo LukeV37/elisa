@@ -96,7 +96,7 @@ public class LdapUser extends InetOrgPersonContextMapper {
 				throw new UsernameNotFoundException("Invalid login credentials");
 			} 
 			else {
-				log.debug("login "+output.toString());	
+				log.debug("login "+output.toString());
 			    return super.mapUserFromContext(ctx, username, authorities);
 			}
 	}
