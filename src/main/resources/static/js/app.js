@@ -38,5 +38,11 @@ function wsdisconnect() {
 }*/
 
 function showNotification(message) {
-    $("#greetings").append("<span class=\"notificationspan\">" + message + "</span>");
+    if($("#greetings").text()==="New entry available!") {
+        $("#greetings").html("");
+        $("#greetings").append("<span class=\"notificationspan\">" + "New entries available!" + "</span>");
+    }
+    else if($("#greetings").text()==="") {
+        $("#greetings").append("<span class=\"notificationspan\">" + message + "</span>");
+    }
 }
