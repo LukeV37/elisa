@@ -11,18 +11,22 @@ import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 
-import org.apache.log4j.MDC;
+import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
 
 /**
  * Simple Servlet Filter that sets the Log4J MDC to the currently logged-in user.
  *
  */
+@Component
 public class MDCUserServletFilter implements Filter
 {
+    @Override
     public void init(FilterConfig arg0) throws ServletException
     {
     }
 
+    @Override
     public void doFilter(ServletRequest request, ServletResponse response,
             FilterChain chain) throws IOException, ServletException
     {
@@ -58,6 +62,7 @@ public class MDCUserServletFilter implements Filter
         }
     }
 
+    @Override
     public void destroy()
     {
     }
