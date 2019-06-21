@@ -89,7 +89,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) throws Exception {
-    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**");
+    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**", "/webjars/**");
     }
 
     @Bean
@@ -98,30 +98,31 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     }
     @Override
     protected void configure(HttpSecurity http) throws Exception {
-     http.addFilter(requestHeaderAuthenticationFilter())
-         .authorizeRequests()
-//        .anyRequest().permitAll() //this is to test server without authentication; comment out anyRequest().fullyAuthenticated()
-         //.antMatchers("/login").permitAll()
+
+        http.addFilter(requestHeaderAuthenticationFilter());
+        http.httpBasic().and().authorizeRequests()
+//        .anyRequest().permitAll() //this is to test server without authentication; comment out anyRequest().authenticated()
+         .antMatchers("/login").permitAll()
          .antMatchers("/api/mt").permitAll()
          .antMatchers("/api/sa").permitAll()
          .antMatchers("/api/**/mt").permitAll()
          .antMatchers("/api/**/sa").permitAll()
          .antMatchers("/api/**").hasRole("API_USER")
          .antMatchers("/api/**").authenticated()
-         .antMatchers("/**").authenticated()
-         //.anyRequest().authenticated()
-         .and()
-         .formLogin()
-            .loginPage("/login")
+         .antMatchers("/**").authenticated();
+        // http.exceptionHandling().authenticationEntryPoint(authenticationEntryPoint);
+
+         //http.formLogin().successHandler(authenticationSuccessHandler);
+         //http.formLogin().failureHandler(authenticationFailureHandler);
+         http.formLogin().loginPage("/login")
                 .defaultSuccessUrl("/index", true)
-                .failureUrl("/login?fail=true")
-         .and()
-         .logout()
+                .failureUrl("/login?fail=true");
+         http.logout()
                 .logoutSuccessUrl("/login")
             	.invalidateHttpSession(true)
             	.deleteCookies("JSESSIONID")
-            	.permitAll()
-        .and().sessionManagement().invalidSessionUrl("/login?timeout=true");
+            	.permitAll();
+        http.sessionManagement().invalidSessionUrl("/login?timeout=true");
         http.csrf().disable();
 
  }
