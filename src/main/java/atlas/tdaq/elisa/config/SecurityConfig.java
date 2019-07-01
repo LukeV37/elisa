@@ -107,6 +107,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          .antMatchers("/api/sa").permitAll()
          .antMatchers("/api/**/mt").permitAll()
          .antMatchers("/api/**/sa").permitAll()
+         .antMatchers("/api/mt/**").permitAll()
          .antMatchers("/api/**").hasRole("API_USER")
          .antMatchers("/api/**").authenticated()
          .antMatchers("/**").authenticated();
