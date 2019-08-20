@@ -14,6 +14,7 @@ import atlas.tdaq.elisa.service.NoSuchLogbookException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Repository;
 
 @SuppressWarnings("serial")
 @Repository
+@Profile({"test","prod","atlr"})
 public class ConfigDAOJDBC implements ConfigDAO{
 	private static final Log log = LogFactory.getLog(ConfigDAOJDBC.class);
 
@@ -678,6 +680,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	    	throw eDAE;
 	    }
 	}
+
 	@Override
 	public List<String> getMessageTypes() {
 		return getMT();
@@ -908,6 +911,16 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	    	log.error(eDAE.getMessage());	    	
 	    	throw eDAE;
 	    }
+	}
+
+	@Override
+	public int getMTbyID(String mt_type) {
+		return 0;
+	}
+
+	@Override
+	public int getSAbyID(String string) {
+		return 0;
 	}
 
 }

@@ -21,6 +21,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.LobRetrievalFailureException;
@@ -53,12 +54,13 @@ import atlas.tdaq.elisa.model.NewEntry;
 import java.util.List;
 
 @Repository
+@Profile({"test","prod","atlr"})
 public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
     private static final Log log = LogFactory.getLog(MessageDAOJDBC.class.getName());
 
     @Autowired
-    private ConfigDAO configDAO; //used for optional attributes retrieval
+    private ConfigDAOJDBC configDAO; //used for optional attributes retrieval
 
     @Autowired
 	private JdbcTemplate jdbcTemplateMsg;

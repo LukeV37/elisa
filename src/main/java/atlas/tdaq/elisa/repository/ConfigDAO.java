@@ -40,7 +40,8 @@ public interface ConfigDAO extends Serializable {
 	String getPresetText (String option_name);
 	List<String> getPresetSubOption (String option_name);
 	String getOptionDefaultValue(String option_name);
-
+    int getMTbyID(String mt_type);
+    int getSAbyID(String string);
 
     //from API ConfigurationDAO
 	public List<String> getMessageTypes();

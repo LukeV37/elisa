@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import javax.sql.DataSource;
 
 @Configuration
-@Profile({"test","atlr","prod"})
+@Profile({"test","atlr","prod","mysql"})
 public class DBConfig {
     @Bean
     @Primary
