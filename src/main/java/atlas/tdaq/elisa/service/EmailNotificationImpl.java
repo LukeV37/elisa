@@ -158,7 +158,7 @@ public class EmailNotificationImpl implements EmailNotification {
 			log.debug("hostname="+hostname);
 			log.debug("server hostip="+serverip);
 			String[] ToRecipientsArray = ToRecipients.toArray(new String[ToRecipients.size()]);
-			if(hostname.contains("vmk-atd-elisa")||hostname.contains("pcatd39")){
+			if(hostname.contains("atd-elisa")||hostname.contains("pcatd39")){
 				String[] recip= new String[] { "alina.radu@cern.ch"};
 				msg.setBcc(recip);
 				log.info("Test instance - email sent to: alina.radu@cern.ch");				
@@ -167,7 +167,13 @@ public class EmailNotificationImpl implements EmailNotification {
 				msg.setBcc(ToRecipientsArray);
 			}
 
-		msg.setReplyTo("atlas-tdaq-elisa-replyTo@cern.ch");
+			if(hostname.contains("atd-elisa")||hostname.contains("pcatd39")){
+                msg.setReplyTo("alina.radu@cern.ch");
+                log.info("Test instance - replyTo set: alina.radu@cern.ch");
+            }
+            else {
+                msg.setReplyTo("atlas-tdaq-elisa-replyTo@cern.ch");
+            }
 
 		String subject="";
         if(em.getAuthor()!=null){
