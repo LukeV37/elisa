@@ -1,4 +1,4 @@
-<%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><c:set var="replyToEntry" value="${replyToEntry}" scope="session"/><c:set var="additionalAttributesList" value="${additionalAttributesList}" scope="session"/>
+<%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><!DOCTYPE html><c:set var="replyToEntry" value="${replyToEntry}" scope="session"/><c:set var="additionalAttributesList" value="${additionalAttributesList}" scope="session"/>
 <link rel="shortcut icon" type="image/ico"
 	href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
 <link rel="stylesheet" type="text/css" 
@@ -10,7 +10,7 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
-<script type="text/javascript" src="<c:url value="/js/tiny_mce.js"></c:url>"></script> 
+<script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
 <script>	
 //call initialization of the TinyMCE editor
 initEditor();
@@ -158,10 +158,6 @@ $(window).load(function() {
 	});	
 });
 
-function addTimestampMan(){
-	$('#replytable iframe').contents().find('body').append(getTime()+"<br/>");
-	return false;
-}
 function fillExistingAttribValue(mt){
 	//pass the filled attribute name_val list from jsp to js
 	var num = "<c:out value="${replyToEntry.optattrlist}" />";
@@ -283,7 +279,6 @@ function CloseAndRefresh()
 	 	<input type="button" value="Cancel" onclick="self.close();" style="font-size: 11pt;"/>
 		</td><td>
 		<input type="image" src="<c:url value="/images/attachment-128x128.png" />" value="attachment" onclick="return addFile(this.parentNode.parentNode.parentNode.parentNode)" height="35" width="35" align="middle" title="Attach a file">
-		<input type="image" src="<c:url value="/images/timestamp.png" />" value="timestamp" onclick="return addTimestampMan()" height="35" width="35" align="middle" title="Insert a timestamp into the message text field">
 		<label id="error_upload_reply" class="NE-error" />
 		<input type="button" value="Home" onclick="location.href='<c:url value='/display'/>'" title="Go to ELisA main page" style="font-size: 11pt;display:inline;float:right"/>
 		</td></tr>

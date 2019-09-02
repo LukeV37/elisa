@@ -82,7 +82,7 @@
 <xsl:param name="h-style" select="'setex'"/>
 <xsl:param name="a-style" select="'markdown'"/>
 <xsl:param name="img-style" select="'markdown'"/>
-<xsl:param name="table-style" select="'break'"/>
+<xsl:param name="table-style" select="'default'"/>
 <xsl:param name="escape-npss" select="'no'"/>
 <xsl:param name="escape-out" select="'no'"/>
 <xsl:param name="unparseables" select="'strip'"/>

@@ -1,4 +1,4 @@
-<%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><%@ page import="java.util.List"%><%@ page import="atlas.tdaq.elisa.model.Entry"%><%@ page import="atlas.tdaq.elisa.model.Attachment"%><%@ page import="java.util.Arrays"%><%@ page import="java.util.Iterator"%><%@ page import="java.util.ArrayList"%><c:set var="editEntry" value="${editEntry}" scope="session"/>
+<%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><!DOCTYPE html><%@ page import="java.util.List"%><%@ page import="atlas.tdaq.elisa.model.Entry"%><%@ page import="atlas.tdaq.elisa.model.Attachment"%><%@ page import="java.util.Arrays"%><%@ page import="java.util.Iterator"%><%@ page import="java.util.ArrayList"%><c:set var="editEntry" value="${editEntry}" scope="session"/>
 <c:set var="editorUsername" value="${editorUsername}" scope="session"/>
 <c:set var="originalUsername" value="${editEntry.username}" scope="session"/>
 <c:set var="editorFullname" value="${editorFullname}" scope="session"/>
@@ -12,7 +12,7 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>	  
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
-<script type="text/javascript" src="<c:url value="/js/tiny_mce.js"></c:url>"></script>
+<script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
 <script>
 
 //call initialization of the TinyMCE editor
@@ -125,13 +125,6 @@ $(window).load(function() {
 		}
 	}
 
-	function addTimestampMan(){
-	    if(document.getElementById('insertAutomTimestamp').checked==true) {
-	    	alert("The timestamp will be inserted automatically when the entry is submitted.\n\n Please uncheck 'Insert automatically timestamp' box.");
-	    }
-		$('#editBody_ifr').contents().find('body').append(getTime()+"<br/>");
-		return false;
-	}
 </script>
 
 <title>ELisA: Edit entry</title>
@@ -157,7 +150,6 @@ $(window).load(function() {
 		<tr><td class="edittable-th-row"><label id="error_upload_update" class="NE-error" /></td>
 		<td>
 		<input type="image" src="<c:url value="/images/attachment-128x128.png" />" value="attachment" onclick="return addFile(this.parentNode.parentNode.parentNode.parentNode)" height="35" width="35" align="middle" title="Attach a file">
-		<input type="image" src="<c:url value="/images/timestamp.png" />" value="timestamp" onclick="return addTimestampMan()" height="35" width="35" align="middle" title="Insert a timestamp into the message text field">
 		<input type="checkbox" id="insertAutomTimestamp" name="insertAutomTimestamp" checked value="insertAutomTimestamp" title="Insert automatically the timestamp when changes are submitted">Insert automatically timestamp
 		</td></tr>		
 		<tr><td class="edittable-th-row">Email notification:</td>

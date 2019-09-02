@@ -408,18 +408,20 @@ function geOptionDefaultValue(option_name) {
     //console.log("defval "+defval);
     return defval;
 }
+/*
 function initEditor() {
     tinyMCE.init({
         // General options
-        mode : "textareas",
+        mode : "textarea",
         theme : "advanced",
 
         skin : "o2k7",
         skin_variant : "silver",
 
         plugins : "autolink,lists,preview,paste",
+
         // Theme options
-        theme_advanced_buttons1 : "bold,italic,formatselect,|,bullist,numlist,|,blockquote,|,undo,redo,|,preview,link,help",
+        theme_advanced_buttons1 : "bold,italic,formatselect,|,bullist,numlist,|,paste,edit,blockquote,|,undo,redo,|,preview,link,help",
         theme_advanced_resizing : true,
         theme_advanced_statusbar_location : "none",
         theme_advanced_blockformats : "h1,h2,h3,h4,h5,h6",
@@ -446,10 +448,49 @@ function initEditor() {
         entity_encoding: 'numeric',
         entities: '160, nbsp'
     });
-}
 
+   */
+function initEditor() {
+    tinymce.init({
+        selector: 'textarea',
+        height: 500,
+        width: "100%",
+        menubar: false,
+        plugins: [
+        'advlist autolink lists link charmap print preview autosave anchor',
+        'visualblocks insertdatetime table paste code help wordcount'
+        ],
+        toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help',
+        autosave_interval: "20s",
+        autosave_restore_when_empty: false,
+        autosave_retention: "60m",
+        setup: function (editor) {
+            var toTimeHtml = function (date) {
+                return '<time datetime="' +date.toLocaleString('en-GB') + '">[' + date.toLocaleString('en-GB') + ']</time>';
+            };
+            editor.ui.registry.addButton('customDateTime', {
+                icon: 'insert-time',
+                tooltip: 'Insert Current date and time',
+                disabled: true,
+                onAction: function (_) {
+                    editor.insertContent(toTimeHtml(new Date()));
+                },
+                onSetup: function (buttonApi) {
+                    var editorEventCallback = function (eventApi) {
+                        buttonApi.setDisabled(eventApi.element.nodeName.toLowerCase() === 'time');
+                    };
+                    editor.on('NodeChange', editorEventCallback);
+                    /* onSetup should always return the unbind handlers */
+                    return function (buttonApi) {
+                        editor.off('NodeChange', editorEventCallback);
+                    };
+                }
+            });
+        }
+    });
+}
 /*
- * displayThread.js 
+ * displayThread.js
  */
 function show_last()
 {

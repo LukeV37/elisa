@@ -91,7 +91,6 @@
 			    <td><input type="submit" value="Insert" ><label id="error_upload" class="NE-error" /></td>
 				<td>
 				<input type="image" src="<c:url value="/images/attachment-128x128.png"></c:url>" value="attachment" onclick="return addFile(this.parentNode.parentNode.parentNode.parentNode)" height="35" width="35" align="middle" title="Attach a file">
-				<input type="image" src="<c:url value="/images/timestamp.png"></c:url>" value="timestamp" onclick="return addTimestampMan()" height="35" width="35" align="middle" title="Insert a timestamp into the message text field">				
 				</td>
 			    </tr>			
 				</table>
@@ -250,15 +249,13 @@
   <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.dataTables.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
-<!-- variable to be used by the tinyMCE.init() path to custom_tinymce.css call in diverse.js -->
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
-<script type="text/javascript" src="<c:url value="/js/tiny_mce.js"></c:url>"></script>
+<script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
-
-	  <script src="webjars/sockjs-client/sockjs.min.js"></script>
-	  <script src="webjars/stomp-websocket/stomp.min.js"></script>
-	  <script src="js/app.js"></script>
+<script src="webjars/sockjs-client/sockjs.min.js"></script>
+<script src="webjars/stomp-websocket/stomp.min.js"></script>
+<script src="js/app.js"></script>
 
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
