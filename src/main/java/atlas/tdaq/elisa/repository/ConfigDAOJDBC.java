@@ -27,7 +27,7 @@ import org.springframework.stereotype.Repository;
 
 @SuppressWarnings("serial")
 @Repository
-@Profile({"test","prod","atlr"})
+@Profile({"test","prod","atlr","int8r"})
 public class ConfigDAOJDBC implements ConfigDAO{
 	private static final Log log = LogFactory.getLog(ConfigDAOJDBC.class);
 
