@@ -1,0 +1,23 @@
+ELisA logbook is installed in /var/local/ and is running under 'logbook' user.
+The log files are in /var/local/elisa/logs/
+
+As root:
+#create user 'logbook'
+useradd logbook
+#create dir elisa in your installation area
+cd /var/local/
+mkdir elisa
+cd elisa
+#copy needed files into the installed path: elisa.jar; jsp files in src/main/webapp/WEB_INF/jsp/ ; elisa.conf; elisa.service
+cp -pR /home/alina/elisamerge/target/elisa.jar .
+cp -pR /home/alina/elisamerge/src .
+cp /home/alina/elisamerge/elisa.conf .
+cp /home/alina/elisamerge/elisa.service .
+#change ownership for all files to logbook
+chown -R logbook:logbook *
+#copy elisa.service file
+cp elisa.service /etc/systemd/system/.
+#start elisa service
+systemctl start elisa
+
+

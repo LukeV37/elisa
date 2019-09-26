@@ -1,0 +1,13 @@
+[Unit]
+Description=ELisA logbook application (SpringBoot v2.1.4)
+After=syslog.target
+
+[Service]
+User=logbook
+ExecStart=/var/local/elisa/elisa.jar
+SuccessExitStatus=143
+Restart=always
+RestartSec=20
+
+[Install]
+WantedBy=multi-user.target
