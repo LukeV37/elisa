@@ -332,12 +332,8 @@ function fillPresetSubject(option_name, option_parent) {
     var presetSubject="";
     var selObj = document.getElementById('nmSubject');
     if(selObj==null) return;
-    var userSubject=document.getElementById('nmSubject').value;
-    if(option_name=="" && userSubject !=""){
-        selObj.value=userSubject;
-        return;
-    }
-    else if(option_name==""){
+    //do not keep what user typed in this case or the previous value. just remove
+    if(option_name==""){
         selObj.value="";
         return;
     }

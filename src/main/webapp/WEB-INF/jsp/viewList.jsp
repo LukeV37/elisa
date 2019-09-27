@@ -1447,7 +1447,10 @@ function initNewEntry() {
 		$("#insertSA").multiselect("enable");
 	    refreshSA4MT(mmt.value);
 	}
-	mmt.onchange=function() {	
+	mmt.onchange=function() {
+	//clear subject and text fields on change of MT
+	fillPresetSubject("",this.value);
+	tinyMCE.activeEditor.setContent("");
 	if(this.value=="No selection") {
 		$("#insertSA").multiselect("disable");
 		$('#netable tr[name=level1mt-row]').remove();
@@ -1467,8 +1470,6 @@ function initNewEntry() {
 		$("#statusopen").attr('checked',true);
 		$("#statusclosed").attr('checked',false);		
 	}
-	fillPresetSubject("",this.value);
-
 	if(this.value!="No selection") {
 		$('#netable tr[name=level1mt-row]').remove(); 
 		$('#netable tr[name=level2mt-row]').remove(); 
