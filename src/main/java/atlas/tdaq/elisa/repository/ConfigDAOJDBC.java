@@ -588,8 +588,8 @@ public class ConfigDAOJDBC implements ConfigDAO{
 			// "AND  OPTIONS.OPTION_PARENT_NAME=:OPTION_PARENT ";
 		
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-				.addValue("OPTION_NAME", option_name)
-				.addValue("OPTION_PARENT", option_parent);
+				.addValue("OPTION_NAME", option_name);
+				//.addValue("OPTION_PARENT", option_parent);
 		
 		try {			
 			return namedParameterJdbcTemplateConfig.queryForObject(sql, namedParameters, java.lang.String.class);
