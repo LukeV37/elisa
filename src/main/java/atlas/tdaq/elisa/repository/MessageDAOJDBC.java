@@ -825,7 +825,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         
         List<Attachment> attachments = this.namedParameterJdbcTemplateMsg.query("SELECT ATTACH_ID, FILENAME FROM ATL2_ATTACHMENTS WHERE MESS_ID = :MESS_ID AND LOGBOOK=:LOGBOOKID",
                 new MapSqlParameterSource().addValue("MESS_ID", messageID).addValue("LOGBOOKID", logbookid), new AttachmentMetadataMapper());
-      
+
         return attachments;
         
     }
