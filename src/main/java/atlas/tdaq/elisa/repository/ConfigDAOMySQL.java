@@ -396,7 +396,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		//	"(OPT_LEVEL='L1' AND OPTION_PARENT_NAME=:MT_NAME) ";
     	"SELECT MT2OPTIONS_VIEW.OPT_NAME FROM MT2OPTIONS_VIEW, options WHERE MT_NAME=:MTNAME AND options.id=MT2OPTIONS_VIEW.opt_id ";
 
-		SqlParameterSource namedParameters = new MapSqlParameterSource("MT_NAME", mt_type);
+		SqlParameterSource namedParameters = new MapSqlParameterSource("MTNAME", mt_type);
 	    try{
 			List attrib = namedParameterJdbcTemplateMsg.query(sql, namedParameters, new OneObjRowMapper());
 			//remove the additional square brackets []
