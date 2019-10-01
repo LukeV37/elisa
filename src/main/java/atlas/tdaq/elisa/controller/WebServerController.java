@@ -99,7 +99,7 @@ public class WebServerController {
                 	multipartFile.getSize()));
         	
             bean = new Image();
-            bean.setFilename(multipartFile.getOriginalFilename());
+            bean.setFilename(multipartFile.getOriginalFilename().replaceAll(" ","_"));
             bean.setSize(multipartFile.getSize());
             try {
 				bean.setFile(multipartFile.getInputStream());
@@ -231,28 +231,44 @@ public class WebServerController {
 		logger.error("Exception in Controller: "+eDAE.getMessage());
 		throw eDAE;
 	}
-	
+	long nextidavailable=0;
 	try{	
 
-		long nextidavailable=messageDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
+		nextidavailable=messageDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
 		logger.info("Next message id available is " + nextidavailable);
 		//update the ATL2_MID_SEQUENCE immediately after getting a next ID.
 		//long nextid=nextIdManager.saveNextId(this.configDAO.getInputLogbookID(),nextidavailable);
-		
-		if (messageDAO.saveEntry(configDAO.getInputLogbookID(),nextidavailable,ne) == true){
+    }catch(EmptyResultDataAccessException erDAE){
+        logger.error("Exception in Controller: "+erDAE.getMessage());
+        throw erDAE;
+    }catch(DataAccessException eDAE){
+        logger.error("Exception in Controller: "+eDAE.getMessage());
+        throw eDAE;
+    }
+
+    try{
+        if (messageDAO.saveEntry(configDAO.getInputLogbookID(),nextidavailable,ne) == true){
 			/*websockets notification sent*/
 			logger.info("I should send notification here");
 			notificationService.notify("New entry available!");
 		}
+    }catch(EmptyResultDataAccessException erDAE){
+        logger.error("Exception in Controller: "+erDAE.getMessage());
+        throw erDAE;
+    }catch(DataAccessException eDAE){
+        logger.error("Exception in Controller: "+eDAE.getMessage());
+        throw eDAE;
+    }
 
-    	String requestURL = request.getRequestURL().toString();
-        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
+    	/*String requestURL = request.getRequestURL().toString();
+        if(requestURL!=null) logger.debug("request.getRequestURL(): "+requestURL);
         String baseURL="";
         if(request.getServletPath()!=null) {
-        	logger.info("request.getServletPath(): "+request.getServletPath());      	
+        	//logger.debug("request.getServletPath(): "+request.getServletPath());
         	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
-        	logger.info("baseURL: "+baseURL);
-        }    	
+        	//logger.debug("baseURL: "+baseURL);
+        } */
+	try{
 		Message message=messageDAO.getMessage(configDAO.getInputLogbookID(), nextidavailable);
 		emailUtils.createEmail(message);
 
@@ -345,14 +361,14 @@ public class WebServerController {
 		try{	
 			messageDAO.updateEntry(configDAO.getInputLogbookID(),Long.parseLong(request.getParameter("messID")),entry);
 			logger.info("email: "+request.getParameter("sendEmailNotification"));
-	    	String requestURL = request.getRequestURL().toString();
+	    	/*String requestURL = request.getRequestURL().toString();
 	        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
 	        String baseURL="";
 	        if(request.getServletPath()!=null) {
 	        	logger.info("request.getServletPath(): "+request.getServletPath());      	
 	        	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
 	        	logger.info("baseURL: "+baseURL);
-	        }    	
+	        } */
 
 			if(request.getParameter("sendEmailNotification")!=null && request.getParameter("sendEmailNotification").equals("on")){
 				Message message=messageDAO.getMessage(configDAO.getInputLogbookID(), messID);
@@ -563,14 +579,14 @@ public class WebServerController {
 					notificationService.notify("New entry available!");
 				}
 
-				String requestURL = request.getRequestURL().toString();
+				/*String requestURL = request.getRequestURL().toString();
 		        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
 		        String baseURL="";
 		        if(request.getServletPath()!=null) {
 		        	logger.info("request.getServletPath(): "+request.getServletPath());      	
 		        	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
 		        	logger.info("baseURL: "+baseURL);
-		        }    	
+		        } */
 				Message message=messageDAO.getMessage(configDAO.getInputLogbookID(), nextidavailable);
 				emailUtils.createEmail(message);
 
@@ -612,6 +628,7 @@ public class WebServerController {
 
 	//for threadID=messageID get the MT type and list of attributes that it can have.
         String mt=messageDAO.getEntryMT(this.configDAO.getInputLogbookID(),threadID);
+        logger.debug("getEntryMT:"+mt);
     	//get L1 Options from MT2SA and L2 Options
         List<String> attrib=this.configDAO.getAllOptionsByMT(mt);
     	//remove duplicates of attributes
@@ -622,7 +639,7 @@ public class WebServerController {
 
     	for(Iterator it= (attrib).iterator();it.hasNext();) {
             String anattrib=it.next().toString();
-            //System.out.println("get an_attrib "+anattrib);
+            logger.debug("get an_attrib "+anattrib);
         }
     	long startTime=System.currentTimeMillis();
     	List<Entry> thread_list=messageDAO.getThreadID(this.configDAO.getInputLogbookID(),threadID, attrib);
@@ -964,14 +981,14 @@ public class WebServerController {
     	}  	
     	
     	//just for info purpose print baseURL; will be passed to Email object in insert, update and replyTo methods
-    	String requestURL = request.getRequestURL().toString();
-        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
+    	/*String requestURL = request.getRequestURL().toString();
+        if(requestURL!=null) logger.debug("request.getRequestURL(): "+requestURL);
         String baseURL="";
         if(request.getServletPath()!=null) {
-        	logger.info("request.getServletPath(): "+request.getServletPath());      	
+        	//logger.debug("request.getServletPath(): "+request.getServletPath());
         	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
-        	logger.info("baseURL: "+baseURL);
-        }    	
+        	//logger.debug("baseURL: "+baseURL);
+        } */
 
     	//user information is set by the UserInterceptor running before any request handler. 
     	String username = (String)request.getAttribute("username");
