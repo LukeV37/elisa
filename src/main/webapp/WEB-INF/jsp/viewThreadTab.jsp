@@ -132,19 +132,19 @@ function loadPrev(th) {
 
 			     			<c:forEach items="${displayEntry.attachmentData}" var="attachmentObj">
 								<c:choose>
-									<c:when test="${fn:indexOf(attachmentObj.filename,'.')!=-1}">
-										<c:set var="fileExtension" value="${fn:substringAfter(attachmentObj.filename,'.')}"></c:set>
+									<c:when test="${fn:indexOf(attachmentObj.fileName,'.')!=-1}">
+										<c:set var="fileExtension" value="${fn:substringAfter(attachmentObj.fileName,'.')}"></c:set>
 									</c:when>	
 									<c:otherwise>
 										<c:set var="fileExtension" value="null"></c:set></c:otherwise>
  								</c:choose>
  								<c:choose>
  									<c:when test="${fileExtension=='docx'||fileExtension=='doc'||fileExtension=='xls'||fileExtension=='ppt'||fileExtension=='pptx'|| fileExtension=='ps' || fileExtension=='eps' || fileExtension=='pdf' || fileExtension=='tiff' || fileExtension=='tif' || fileExtension=='txt' || fileExtension=='err' || fileExtension=='out' || fileExtension=='null'}">
-  			    						<c:set var="linkURL" value="${pageContext.request.contextPath}/attachment?name=${attachmentObj.filename}&fileID=${attachmentObj.attach_ID}"></c:set>
-							 			<a href="${linkURL}" title="Display in another window" target="_blank">${fn:substring(attachmentObj.filename,14,-1)}</a>
+  			    						<c:set var="linkURL" value="${pageContext.request.contextPath}/attachment?name=${attachmentObj.fileName}&fileID=${attachmentObj.attach_ID}"></c:set>
+							 			<a href="${linkURL}" title="Display in another window" target="_blank">${fn:substring(attachmentObj.fileName,14,-1)}</a>
  									</c:when>
 									<c:otherwise>
-										<a href='${pageContext.request.contextPath}/attachment?name=${attachmentObj.filename}&fileID=${attachmentObj.attach_ID}' target="_blank"><img src="${pageContext.request.contextPath}/attachment?name=${attachmentObj.filename}&fileID=${attachmentObj.attach_ID}" title="${fn:substring(attachmentObj.filename,14,-1)}" width="100%"/></a>
+										<a href='${pageContext.request.contextPath}/attachment?name=${attachmentObj.fileName}&fileID=${attachmentObj.ID}' target="_blank"><img src="${pageContext.request.contextPath}/attachment?name=${attachmentObj.fileName}&fileID=${attachmentObj.ID}" title="${fn:substring(attachmentObj.fileName,14,-1)}" width="100%"/></a>
 									</c:otherwise>
 								</c:choose>
 							</c:forEach>
