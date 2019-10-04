@@ -1573,39 +1573,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     });
         }
 
-        @SuppressWarnings("unchecked")
-        @Transactional(readOnly=true)
-        public String getAttachMimeType(final String fileID) throws DataAccessException {
-            final List<String> Lmimetype=new ArrayList<String>();
-            jdbcTemplateMsg.query(
-                    "SELECT ATL2_BLOB.DATA FROM   ATL2_BLOB ATL2_BLOB WHERE ATL2_BLOB.ATTACH_ID=?", new Object[] {fileID},
-                    new AbstractLobStreamingResultSetExtractor() {
-                        protected void handleNoRowFound() throws LobRetrievalFailureException {
-                            throw new EmptyResultDataAccessException(
-                                    "Image with name '" + fileID + "' not found in database", 1);
-                        }
-                        public void streamData(ResultSet rs) throws SQLException, IOException {
-                            try {
-                                String type = Magic.getMagicMatch(lobHandler.getBlobAsBytes(rs, 1), false).getMimeType();
-                                log.debug("Content type (JavaMagic) "+type);
-                                Lmimetype.add(type);
-                            } catch (MagicParseException e) {
-                                // TODO Auto-generated catch block
-                                e.printStackTrace();
-                            } catch (MagicMatchNotFoundException e) {
-                                // TODO Auto-generated catch block
-                                e.printStackTrace();
-                            } catch (MagicException e) {
-                                // TODO Auto-generated catch block
-                                e.printStackTrace();
-                            }
-
-                        }
-                    }
-            );
-            return Lmimetype.get(0);
-        }
-
         long attach_id;
         public long retrieveLastAttachId() {
             log.info("Getting last attach_id");
@@ -1671,16 +1638,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
             //System.out.println("inserted key is "+attach_id);
             return attach_id;
-        }
-
-        public void checkImages() {
-            // Could implement consistency check here...
-            log.info("Checking images: not implemented but invoked by scheduling");
-        }
-
-        @Transactional
-        public void clearDatabase() throws DataAccessException {
-            jdbcTemplateMsg.update("DELETE FROM imagedb");
         }
 
         public int checkEncoding(int logbookid,long id) {
