@@ -13,10 +13,4 @@ public interface ImageDatabase {
 
 	long storeImage(Image image) throws DataAccessException, IOException;
 
-	void checkImages() throws DataAccessException;
-
-	void clearDatabase() throws DataAccessException;
-	
-	String getAttachMimeType(String fileID) throws DataAccessException;
-
 }
