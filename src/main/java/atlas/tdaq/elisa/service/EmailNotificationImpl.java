@@ -127,7 +127,7 @@ public class EmailNotificationImpl implements EmailNotification {
         return send_to_list;
     }
 
-    public String simplifyURL(String text){    		    	
+    public String simplifyURL(String text){
     	    //find and remove the first part [] of the URL in markdown [http:](http:)
     	    Pattern p = Pattern.compile("(\\[)(http[s]?://[a-zA-Z0-9+&@#/%?=~_|!:.;\\\\-]+)(\\])");
     		Matcher m = p.matcher(text);
@@ -158,7 +158,7 @@ public class EmailNotificationImpl implements EmailNotification {
 			log.debug("hostname="+hostname);
 			log.debug("server hostip="+serverip);
 			String[] ToRecipientsArray = ToRecipients.toArray(new String[ToRecipients.size()]);
-			if(hostname.contains("atd-elisa")||hostname.contains("pcatd39")){
+			if(hostname.contains("atd-elisa")||hostname.contains("pcatd")){
 				String[] recip= new String[] { "alina.radu@cern.ch"};
 				msg.setBcc(recip);
 				log.info("Test instance - email sent to: alina.radu@cern.ch");				
@@ -167,7 +167,7 @@ public class EmailNotificationImpl implements EmailNotification {
 				msg.setBcc(ToRecipientsArray);
 			}
 
-			if(hostname.contains("atd-elisa")||hostname.contains("pcatd39")){
+			if(hostname.contains("atd-elisa")||hostname.contains("pcatd")){
                 msg.setReplyTo("alina.radu@cern.ch");
                 log.info("Test instance - replyTo set: alina.radu@cern.ch");
             }
@@ -190,6 +190,7 @@ public class EmailNotificationImpl implements EmailNotification {
   					  subject=subject.concat("[").concat(nvsplit[1]).concat("] ");
   				  }
     			}*/
+    			log.debug("get options"+em.getOptions());
     			for(Option o:em.getOptions().getList()) {
                                   if(o.getName().equals("DQ_Type")){
                                           subject=subject.concat("[").concat(o.getValue()).concat("] ");
@@ -226,7 +227,7 @@ public class EmailNotificationImpl implements EmailNotification {
         else if (hostname.contains("vmk-atd-elisa-1")) {
             mail_link = "https://pc-atd-elisa.cern.ch/elisa/";
         }
-        else if (hostname.contains("pcatd39")) {
+        else if (hostname.contains("pcatd")) {
         	mail_link = "http://localhost:8090/elisa/";
         }
         else if (em.getLogbookName().equals("DQshift")) {
