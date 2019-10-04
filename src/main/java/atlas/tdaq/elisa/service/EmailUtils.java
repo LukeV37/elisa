@@ -50,7 +50,7 @@ public class EmailUtils {
         
         if(entry.getOptionalAttributes()!=null){
         for(Option o:entry.getOptionalAttributes().getList()) {
-            System.out.println("o.getName() "+o.getName()+" o.getValue() "+o.getValue());
+            log.debug("o.getName() "+o.getName()+" o.getValue() "+o.getValue());
             presetEmailRecipients=presetEmailRecipients.concat(configurationDAO.getPresetEmailrecipients(o.getName(),o.getValue(),entry.getMessageType()));
             presetEmailRecipients=presetEmailRecipients.concat(", ");                        
         }
