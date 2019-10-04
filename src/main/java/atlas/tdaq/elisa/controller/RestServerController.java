@@ -357,9 +357,9 @@ public class RestServerController {
     throws IOException {
     	ServletContext servletContext = request.getSession().getServletContext();
     	String mimetype = servletContext.getMimeType(name);
-    	if(mimetype==null){
+    	/*if(mimetype==null){
     		mimetype=imageDatabase.getAttachMimeType(fileID);
-    	}
+    	}*/
     	logger.debug("mimetype is "+mimetype);
 		response.setContentType(mimetype);
     	imageDatabase.streamImage(fileID, response.getOutputStream());
