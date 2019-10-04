@@ -256,11 +256,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		//first try query with mt_type and opt_value
 		//if it returns more than one result use as well the parent_name argument
 		asql =
-			"SELECT OPT_NAME from   OPTIONS "+
-			"WHERE OPT_VALUES LIKE :OPT_VALUE AND ( "+
-			"(OPT_LEVEL='L2' AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
-			"OR "+
-			"(OPT_LEVEL='L1' AND OPTION_PARENT_NAME=:MT_NAME) ) ";
+			"SELECT OPTIONS.OPT_NAME from OPTIONS, MT2OPTIONS_VIEW "+
+			"WHERE OPTIONS.OPT_VALUES LIKE :OPT_VALUE AND MT2OPTIONS_VIEW.MT_NAME=:MT_NAME "+
+			"AND  MT2OPTIONS_VIEW.OPT_ID=OPTIONS.ID";
+
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 		.addValue("MT_NAME", mt_type)
 		.addValue("OPT_VALUE",opt_value_ext);
@@ -326,13 +325,15 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	 */
 	public List<String> getAdditionalOptions(String parent, String mt_type) {
 		String sql =
-			"SELECT OPT_NAME FROM   OPTIONS "+
-			"WHERE OPT_LEVEL='L2' AND OPTION_PARENT_NAME=:OPT_PARENT "+
-			"AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )";
-			//SqlParameterSource namedParameters = new MapSqlParameterSource("OPT_PARENT", parent);
+			//"SELECT OPT_NAME FROM   OPTIONS "+
+			//"WHERE OPT_LEVEL='L2' AND OPTION_PARENT_NAME=:OPT_PARENT "+
+			//"AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )";
+		    "select options.opt_name from options,mt2options_view where options.opt_level='L2' "+
+			"and options.option_parent_id=mt2options_view.opt_id and mt2options_view.mt_name=:MT_NAME ";
+
 			MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-			.addValue("MT_NAME", mt_type)
-			.addValue("OPT_PARENT",parent);
+			.addValue("MT_NAME", mt_type);
+			//.addValue("OPT_PARENT",parent);
     try{
 		List opt_attr_name = namedParameterJdbcTemplateMsg.query(sql, namedParameters, new OneObjRowMapper());
 		//remove the additional square brackets []
@@ -591,20 +592,20 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		log.info("Get preset opt SA for option_name:"+option_name+"; option_parent: "+option_parent);
 		final String sql =
 			 "SELECT SA_NAME FROM   PRESET_OPTION2SA_VIEW "+
-			 "WHERE OPT_NAME=:OPTION_NAME AND OPTION_PARENT_NAME= :OPTION_PARENT "+
+			 "WHERE OPT_NAME=:OPTION_NAME "+ /*AND OPTION_PARENT_NAME= :OPTION_PARENT "+ */
 			 "ORDER BY SA_ID ";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-				.addValue("OPTION_NAME", option_name)
-				.addValue("OPTION_PARENT", option_parent);
+				.addValue("OPTION_NAME", option_name);
+				//.addValue("OPTION_PARENT", option_parent);
 		try {
 			List salist = namedParameterJdbcTemplateMsg.query(sql, namedParameters,new OneObjRowMapper());
 			//remove the additional square brackets []
 			List<String> clean_list=removeBrackets(salist);
 			return clean_list;
 	    }catch(EmptyResultDataAccessException erDAE){
-	    	log.error(erDAE.getMessage());
-	    	throw erDAE;
+	    	//do not report empty preset
+			return Collections.EMPTY_LIST;
 	    }catch(DataAccessException eDAE){
 	    	log.error(eDAE.getMessage());
 	    	throw eDAE;
@@ -663,8 +664,6 @@ public class ConfigDAOMySQL implements ConfigDAO{
 			return namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	//don't report if there is no preset subject
-	    	//log.info(erDAE.getMessage());
-	    	//throw erDAE;
 	    	return "";
 	    }catch(DataAccessException eDAE){
 	    	log.error(eDAE.getMessage());	    	
