@@ -1,8 +1,8 @@
--- MySQL dump 10.14  Distrib 5.5.60-MariaDB, for Linux (x86_64)
+-- MySQL dump 10.14  Distrib 5.5.64-MariaDB, for Linux (x86_64)
 --
 -- Host: localhost    Database: elisa_example
 -- ------------------------------------------------------
--- Server version	5.5.60-MariaDB
+-- Server version	5.5.64-MariaDB
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -53,7 +53,7 @@ DROP TABLE IF EXISTS `d_messages`;
 CREATE TABLE `d_messages` (
   `logbook_id` bigint(20) DEFAULT NULL,
   `message_id` bigint(20) DEFAULT NULL,
-  `date_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `date_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `mt` bigint(20) DEFAULT NULL,
   `author` varchar(500) DEFAULT NULL,
   `username` varchar(100) DEFAULT NULL,
@@ -567,4 +567,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2019-09-30 10:38:56
+-- Dump completed on 2019-10-08 17:31:30
