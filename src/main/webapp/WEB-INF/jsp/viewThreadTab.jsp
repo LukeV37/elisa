@@ -95,7 +95,16 @@ function loadPrev(th) {
 			     		<div class="pre_attach"><c:if test="${displayEntry.hasAttachments}"><img src="<c:url value="/images/attachment.png"></c:url>"></c:if></div>
 			     		<div class="pre_subj">${displayEntry.subject}</div> 
 						<div class="pre_text" id="ptx${status.index}">${displayEntry.body}</div>
-						<div class="pre_date">${displayEntry.dateTime}</div>
+						<div class="pre_date" id="ptd${status.index}"></div>
+					<script>
+						var sValue = "${displayEntry.dateTime}";
+						var aDate = sValue.substr(0, sValue.lastIndexOf(" "));
+						var aTime = sValue.substr(sValue.lastIndexOf(" "),sValue.length);
+						var aDateF = aDate.split('-');
+						var formatDate = aDateF[2] + "-" + aDateF[1] + "-" + aDateF[0] +" "+aTime;
+						alert(formatDate);
+						var el=document.getElementById("ptd${status.index}");el.innerHTML = formatDate;
+					</script>
 				</div>		   
 			   
 			   <div id="inf${status.index}" class="info ui-widget ui-corner-all" onclick="change_info('${status.index}')">

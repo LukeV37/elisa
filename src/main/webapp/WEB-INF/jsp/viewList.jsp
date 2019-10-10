@@ -632,8 +632,12 @@ function tab_optimizeSize()
 			     //Date&Time
 			     { "sWidth": "10%", "sClass": "tdDate","aTargets": [ 5 ] },			     
 			     { "fnRender": function ( o, val ) {
-			          //call the method with threadID param which is in col 0 
-			          return "<a href=\"display/"+o.aData[4]+"\" target=\"_blank\">"+o.aData[5]+"</a>";
+			     	  	var sValue = o.aData[5].toString();
+			     	  	var aDate = sValue.substr(0, sValue.lastIndexOf(" "));
+			     	  	var aTime = sValue.substr(sValue.lastIndexOf(" "),sValue.length);
+						var aDateF = aDate.split('-');
+						var formatDate = aDateF[2] + "-" + aDateF[1] + "-" + aDateF[0] +" "+aTime;
+			          return "<a href=\"display/"+o.aData[4]+"\" target=\"_blank\">"+formatDate+"</a>";
 			     }, "bUseRendered": false, "aTargets": [ 5 ]},
 			     //status
 			     { "sWidth": "5%", "aTargets": [ 6 ] },
@@ -773,7 +777,12 @@ function tab_optimizeSize()
 			     //Subject
 			     { "sWidth": "15%", "sClass": "tdSbj nowrap", "aTargets": [ 8 ] },
 			     { "fnRender": function ( o, val ) {
-			           return "<a href=\"display/"+o.aData[4]+"\" target=\"_blank\">"+o.aData[5]+"</a>"
+			     	  	var sValue = o.aData[5].toString();
+			     	  	var aDate = sValue.substr(0, sValue.lastIndexOf(" "));
+			     	  	var aTime = sValue.substr(sValue.lastIndexOf(" "),sValue.length);
+						var aDateF = aDate.split('-');
+						var formatDate = aDateF[2] + "-" + aDateF[1] + "-" + aDateF[0] +" "+aTime;
+			           return "<a href=\"display/"+o.aData[4]+"\" target=\"_blank\">"+formatDate+"</a>"
 			     }, "bUseRendered": false, "aTargets": [ 5 ]},
 			     //Message Type
 			     { "sWidth": "10%", "aTargets": [ 9] },		     
@@ -1366,11 +1375,6 @@ $(function() {
 		}
 	});
  });
-
-function addTimestampMan(){
-		$('#netable iframe').contents().find('body').append(getTime()+"<br/>");
-		return false;  //if you don't put this, the function call will trigger the submit form
-}
 
 function refreshSA4MT (mt)
 {
