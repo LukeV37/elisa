@@ -347,7 +347,7 @@ public class WebServerController {
 			String addBody=request.getParameter("editBody");
 			if(request.getParameter("insertAutomTimestamp")!=null){
 				Calendar cal = Calendar.getInstance();
-				SimpleDateFormat sdf = new SimpleDateFormat("[HH:mm:ss]");
+				SimpleDateFormat sdf = new SimpleDateFormat("[dd-MM-YYYY HH:mm:ss]");
 				addBody=sdf.format(cal.getTime())+"<br/>"+addBody;
 			}
 			String origBody=utils.markdown2html(entry.getBody());
