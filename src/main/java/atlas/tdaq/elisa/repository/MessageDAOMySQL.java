@@ -38,6 +38,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.sql.*;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.*;
@@ -66,8 +67,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     private static final int DEFAULT_NUMBER_MESSAGES = 100;
     private static final String DEFAULT_LOGBOOK_NAME = "ATLAS";
     private static final int DEFAULT_LOGBOOK_ID = 70;
-    private static final String DATE_FORMAT_Trim = "yyMMdd_HHmmss_";
-    public static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
+    private static final String DATE_FORMAT_Trim = "ddMMyy_HHmmss_";
+    public static final String DATE_FORMAT = "dd-MM-yyyy HH:mm:ss";
 
     //METHODS USED BY THE REST API
 
@@ -1011,254 +1012,121 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     //METHODS  USED BY THE WEB INTERFACE
 
+//		  "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
+//		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
+//		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY "+
+//          "FROM d_messages,d_sa4message, system_affected,message_type "+
+//          "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
+//          "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
+//          "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) group by d_messages.MESSAGE_ID LIMIT "+rowlimit;
+
     private String mainQuery = "";
     private static String query0 =
-            "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
-                    "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES," +
-                    "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, MESSAGE.BODY ";
-
+          "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
+		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
+		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY ";
+    private static String query01=
+          "FROM d_messages,d_sa4message, system_affected,message_type ";
     private static String query1 =
-            "FROM  " +
-                    "(SELECT  ATL2_METADATA.MESS_ID, " +
-                    "ATL2_METADATA.DATE_TIME, " +
-                    "ATL2_METADATA.THREAD_HEAD, " +
-                    "ATL2_METADATA.HAS_REPLIES, " +
-                    "ATL2_METADATA.REPLY_TO, " +
-                    "ATL2_METADATA.HAS_ATTACHMENTS, " +
-                    "ATL2_METADATA.BODY " +
-                    "FROM 	   ATL2_METADATA ATL2_METADATA " +
-                    "WHERE  ATL2_METADATA.LOGBOOK = :LOGBOOK ";
+          "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
+          "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id ";
 
-    private static String query21 =
-            "ORDER by ATL2_METADATA.MESS_ID DESC) MESSAGE " +
-                    "INNER JOIN (SELECT M.MESS_ID, " +
-                    "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 7, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS AUTHOR, " +
-                    "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 23, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS SUBJECT, " +
-                    "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS, " +
-                    "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , ', ') " +
-                    "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED, " +
-                    "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE ";
+     private static String query2 = "group by d_messages.MESSAGE_ID ";
 
-    private static String query22 =
-            "FROM 	" +
-                    "(SELECT  ATL2_METADATA.MESS_ID, ATL2_METADATA.LOGBOOK " +
-                    "FROM   ATL2_METADATA ATL2_METADATA " +
-                    "WHERE ATL2_METADATA.LOGBOOK = :LOGBOOK ";
-
-    private static String query3 =
-            "ORDER by ATL2_METADATA.MESS_ID DESC)  m, " +
-                    "  ATL2_ATTRIBUTES, " +
-                    "  ATL2_STRING2ID_ATTR_OPT ";
-
-    private static String query31 =
-            "WHERE ATL2_ATTRIBUTES.LOGBOOK = M.LOGBOOK " +
-                    "AND M.MESS_ID=ATL2_ATTRIBUTES.MESS_ID " +
-                    "AND ATL2_ATTRIBUTES.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID ";
-
-    private static String query4 =
-            "GROUP BY M.MESS_ID " +
-                    "ORDER by M.MESS_ID DESC) ATTRIBUTES " +
-                    "ON MESSAGE.MESS_ID = ATTRIBUTES.MESS_ID ";
 
     String query0_tmp = query0;
+    String query01_tmp = query01;
     String query1_tmp = query1;
-    String query21_tmp = query21;
-    String query22_tmp = query22;
-    String query3_tmp = query3;
-    String query31_tmp = query31;
-    String query4_tmp = query4;
-    boolean firstFilter = true;
+    String query2_tmp = query2;
 
     private String buildQuery() {
-        mainQuery = query0_tmp.concat(query1_tmp).concat(query21_tmp).concat(query22_tmp).concat(query3_tmp).concat(query31_tmp).concat(query4_tmp);
+        mainQuery = query0_tmp.concat(query01_tmp).concat(query1_tmp).concat(query2_tmp);
         query0_tmp = query0;
+        query01_tmp = query01;
         query1_tmp = query1;
-        query21_tmp = query21;
-        query22_tmp = query22;
-        query3_tmp = query3;
-        query31_tmp = query31;
-        query4_tmp = query4;
-        firstFilter = true;
+        query2_tmp = query2;
         return mainQuery;
     }
 
     public void addFilter(String filter_type, int interval) {
-        log.info("Add int filter " + filter_type + " = " + interval);
-        query1_tmp = query1.concat("AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") ");
-        query22_tmp = query22.concat("AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") ");
+        log.debug("Add interval filter " + filter_type + " = " + interval);
+        query1_tmp = query1_tmp.concat(" and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) " );
     }
 
     public void addFilter(String filter_type, String[] valarray) {
         if (valarray.length == 1) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND ");
-            }
-            firstFilter = false;
+                query1_tmp = query1_tmp.concat("AND ");
         } else {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE ( ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND ( ");
-            }
-            firstFilter = false;
+                query1_tmp = query1_tmp.concat("AND ( ");
         }
         if (filter_type.equals("messType")) {
             for (int i = 0; i < valarray.length; i++) {
-                log.info("Add MT filter " + filter_type + " = " + valarray[i]);
-                query4_tmp = query4_tmp.concat("ATTRIBUTES.MESSAGE_TYPE = '" + valarray[i] + "' ");
-                if (i < valarray.length - 1) query4_tmp = query4_tmp.concat(" OR ");
+                log.debug("Add MT filter " + filter_type + " = " + valarray[i]);
+                query1_tmp = query1_tmp.concat("mt_name = '" + valarray[i] + "' ");
+                if (i < valarray.length - 1) query1_tmp = query1_tmp.concat(" OR ");
             }
         } else if (filter_type.equals("sysAff")) {
             for (int i = 0; i < valarray.length; i++) {
-                //valarray[i]=valarray[i].substring(1, valarray[i].length()-1);
-
-                log.info("Add SA filter " + filter_type + " = " + valarray[i]);
-                query4_tmp = query4_tmp.concat("ATTRIBUTES.SYSTEM_AFFECTED LIKE '%" + valarray[i] + "%' ");
-                if (i < valarray.length - 1) query4_tmp = query4_tmp.concat(" OR ");
+                log.debug("Add SA filter " + filter_type + " = " + valarray[i]);
+                query1_tmp = query1_tmp.concat("system_affected.sa_name= '"+valarray[i]+"' ");
+                if (i < valarray.length - 1) query1_tmp = query1_tmp.concat(" OR ");
             }
         }
         if (valarray.length > 1) {
-            query4_tmp = query4_tmp.concat(" )");
+            query1_tmp = query1_tmp.concat(" )");
         }
     }
 
     public void addFilter(String filter_type, String filter) {
-        log.info("Add string filter " + filter_type + " = " + filter);
-
+        log.debug("Add string filter " + filter_type + " = " + filter);
         if (filter_type.equals("author")) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.AUTHOR) LIKE upper('%" + filter + "%') ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.AUTHOR) LIKE upper('%" + filter + "%') ");
-            }
-            firstFilter = false;
-            //log.info(query4_tmp);
-        } else if (filter_type.equals("user")) {
-            query0_tmp = query0_tmp.concat(", ATTRIBUTES.USERNAME ");
-            query21_tmp = query21_tmp.concat(", max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERNAME ");
-            if (firstFilter == true) {//first occurence of final WHERE key
-                if (filter.compareTo("*") == 0) {
-                    query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.USERNAME) IS NOT NULL ");
-                } else {
-                    query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.USERNAME) LIKE upper('%" + filter + "%') ");
-                }
-            } else {
-                if (filter.compareTo("*") == 0) {
-                    query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.USERNAME) IS NOT NULL ");
-                } else {
-                    query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.USERNAME) LIKE upper('%" + filter + "%') ");
-                }
-            }
-            firstFilter = false;
-            //log.info(query1_tmp);
-            //log.info(query4_tmp);
+            query1_tmp = query1_tmp.concat("AND d_messages.AUTHOR like '%" + filter + "%' ");
+        }
+        else if (filter_type.equals("user")) {
+            query0_tmp = query0_tmp.concat(", d_messages.username ");
+            query1_tmp = query1_tmp.concat("AND d_messages.username LIKE '%" + filter + "%' ");
         }
         //if filter type is status, add corresponding condition to the query
         else if (filter_type.equals("status")) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES.STATUS ='" + filter + "' ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND ATTRIBUTES.STATUS = '" + filter + "' ");
-            }
-            firstFilter = false;
-            //log.info(query1_tmp);
-            //log.info(query4_tmp);
+            query1_tmp = query1_tmp.concat("AND d_messages.status = '" + filter + "' ");
         }
         //if filter type is subject, add corresponding filter to the query
         else if (filter_type.equals("subject")) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.SUBJECT) LIKE upper('%" + filter + "%') ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.SUBJECT) LIKE upper('%" + filter + "%') ");
-            }
-            firstFilter = false;
-            //log.info(query4_tmp);
+            query1_tmp = query1_tmp.concat("AND d_messages.SUBJECT LIKE '%" + filter + "%' ");
         }
         //if filter type is free text search, add condition
         else if (filter_type.equals("filterbody")) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE lower(MESSAGE.BODY) LIKE lower('%" + filter + "%') ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND lower(MESSAGE.BODY) LIKE lower('%" + filter + "%') ");
-            }
-            firstFilter = false;
-            //log.info(query4_tmp);
-        } else if (filter_type.equals("opt_attr")) {
+            query1_tmp = query1_tmp.concat("AND lower(d_messages.BODY) LIKE lower('%" + filter + "%') ");
+        }
+        else if (filter_type.equals("opt_attr") || filter_type.equals("opt_attr_txt")) {
             String[] splitting = filter.split("=");
-            log.info(splitting[0].toUpperCase() + " and the value " + splitting[1]);
+            log.debug(splitting[0] + " and the value " + splitting[1]);
 
-            if (!query0_tmp.contains(splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_"))) {
-                query0_tmp = query0_tmp.concat(", ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " ");
-                //query21_tmp = query21_tmp.concat(", wm_concat(decode(ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME_STR,'"+splitting[0].toUpperCase()+"',ATL2_STRING2ID_ATTR_OPT.STR, NULL )) AS "+splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_")+" ");
-                query21_tmp = query21_tmp.concat(", LISTAGG(decode(ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME_STR,'" + splitting[0].toUpperCase() + "',ATL2_STRING2ID_ATTR_OPT.STR, NULL) , ', ') WITHIN GROUP (ORDER BY M.MESS_ID) AS " + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " ");
+            if (!query0_tmp.contains(splitting[0])) {
+                query0_tmp = query0_tmp.concat(", d_option4message.option_value AS " + splitting[0] +" ");
+                query01_tmp=query01_tmp.concat(", options, d_option4message ");
             }
-            if (!query3_tmp.contains("  ATL2_ATTRIBUTES_VERBOSE")) {
-                query3_tmp = query3_tmp.concat(",   ATL2_ATTRIBUTES_VERBOSE ");
-                query31_tmp = query31_tmp.concat("AND ATL2_ATTRIBUTES_VERBOSE.MESS_ID=ATL2_ATTRIBUTES.MESS_ID AND ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME=ATL2_ATTRIBUTES.ATTR_NAME AND ATL2_ATTRIBUTES_VERBOSE.LOGBOOK=ATL2_ATTRIBUTES.LOGBOOK AND ATL2_ATTRIBUTES_VERBOSE.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID ");
+            if (splitting[1].compareTo("*") == 0) {
+                query1_tmp = query1_tmp.concat("and d_option4message.option_id=options.id and d_option4message.message_id=d_messages.MESSAGE_ID and options.opt_name='"+splitting[0] +"' and d_option4message.option_value IS NOT NULL ");
             }
-            if (firstFilter == true) {//first occurence of final WHERE key
-                if (splitting[1].compareTo("*") == 0) {
-                    query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " IS NOT NULL ");
-                } else {
-                    query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + ") LIKE upper('%" + splitting[1] + "%') ");
-                }
-            } else {
-                if (splitting[1].compareTo("*") == 0) {
-                    query4_tmp = query4_tmp.concat("AND ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " IS NOT NULL ");
-                } else {
-                    if (!query4_tmp.contains(splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_"))) {
-                        query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + ") LIKE upper('%" + splitting[1] + "%') ");
-                    } else
-                        query4_tmp = query4_tmp.concat("OR upper(ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + ") LIKE upper('%" + splitting[1] + "%') ");
-                }
+            else {
+                query1_tmp = query1_tmp.concat("AND d_option4message.option_id=options.id and d_option4message.message_id=d_messages.MESSAGE_ID and options.opt_name='" + splitting[0] + "' and d_option4message.option_value LIKE '%" + splitting[1] + "%' ");
             }
-            firstFilter = false;
-        } else if (filter_type.equals("opt_attr_txt")) {
-            String[] splitting = filter.split("=");
-            log.info(splitting[0].toUpperCase() + " and the value " + splitting[1]);
-
-            if (!query0_tmp.contains(splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_"))) {
-                query0_tmp = query0_tmp.concat(", ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " ");
-                query21_tmp = query21_tmp.concat(", LISTAGG(decode(ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME_STR,'" + splitting[0].toUpperCase() + "',ATL2_ATTRIBUTES_VERBOSE.ATTR_VALUE, NULL) , ', ') WITHIN GROUP (ORDER BY M.MESS_ID) AS " + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " ");
-            }
-            if (!query3_tmp.contains("  ATL2_ATTRIBUTES_VERBOSE")) {
-                query3_tmp = query3_tmp.concat(",   ATL2_ATTRIBUTES_VERBOSE ");
-                query31_tmp = query31_tmp.concat("AND ATL2_ATTRIBUTES_VERBOSE.MESS_ID=ATL2_ATTRIBUTES.MESS_ID AND ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME=ATL2_ATTRIBUTES.ATTR_NAME AND ATL2_ATTRIBUTES_VERBOSE.LOGBOOK=ATL2_ATTRIBUTES.LOGBOOK AND ATL2_ATTRIBUTES_VERBOSE.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID ");
-            }
-            if (firstFilter == true) {//first occurence of final WHERE key
-                if (splitting[1].compareTo("*") == 0) {
-                    query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " IS NOT NULL ");
-                } else {
-                    query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + ") LIKE upper('%" + splitting[1] + "%') ");
-                }
-            } else {
-                if (splitting[1].compareTo("*") == 0) {
-                    query4_tmp = query4_tmp.concat("AND ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " IS NOT NULL ");
-                } else {
-                    if (!query4_tmp.contains(splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_"))) {
-                        query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + ") LIKE upper('%" + splitting[1] + "%') ");
-                    } else
-                        query4_tmp = query4_tmp.concat("OR upper(ATTRIBUTES." + splitting[0].toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + ") LIKE upper('%" + splitting[1] + "%') ");
-                }
-            }
-            firstFilter = false;
-        } else {
+        }
+        else {
             String from = filter_type;
             String to = filter;
-            log.info("Add time limits filter " + from + " " + to);
+            log.debug("Add time limits filter " + from + " " + to);
             // the query is done between DATE1 00:00:00 and DATE2 00:00:00, therefore the last day is actually not included
             // to include the DATE2 as well we add 1 day.
-            query1_tmp = query1_tmp.concat("AND ATL2_METADATA.DATE_TIME BETWEEN TO_DATE('" + from + "','yyyy-mm-dd HH:mi:ss') AND TO_DATE('" + to + "','yyyy-mm-dd HH:mi:ss')+1 ");
-            query22_tmp = query22_tmp.concat("AND ATL2_METADATA.DATE_TIME BETWEEN TO_DATE('" + from + "','yyyy-mm-dd HH:mi:ss') AND TO_DATE('" + to + "','yyyy-mm-dd HH:mi:ss')+1 ");
+            query1_tmp = query1_tmp.concat("and d_messages.date_time BETWEEN STR_TO_DATE('" + from + "','%Y-%m-%d %H:%i:%s') AND STR_TO_DATE('" + to + "','%Y-%m-%d %H:%i:%s')+1 ");
         }
     }
 
     public List<Entry> getEntriesWithFilter(int logbookid, List<String> extra_cols) {
         mainQuery = buildQuery();
         log.info("mainQuery= " + mainQuery);
-        if (mainQuery.contains("AND ATL2_METADATA.DATE_TIME") == false) {
+        if (mainQuery.contains("and d_messages.date_time") == false) {
             log.error("No time filter in the query. Stop it.");
             throw new EmptyResultDataAccessException("No time filter in this query. Specify correctly the time interval.", 1);
         }
@@ -1332,51 +1200,18 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
           "FROM d_messages,d_sa4message, system_affected,message_type "+
           "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
           "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
-          "group by d_messages.MESSAGE_ID ";
-
+          "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) group by d_messages.MESSAGE_ID LIMIT "+rowlimit;
         }
-       /* if (rowlimit == 0) {
+        if (rowlimit == 0) {
             metadataSql =
-                    "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
-                            "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
-                            "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, MESSAGE.BODY " +
-                            "FROM  " +
-                            "(SELECT  ATL2_METADATA.MESS_ID, " +
-                            "ATL2_METADATA.DATE_TIME, " +
-                            "ATL2_METADATA.THREAD_HEAD, " +
-                            "ATL2_METADATA.HAS_REPLIES, " +
-                            "ATL2_METADATA.REPLY_TO, " +
-                            "ATL2_METADATA.HAS_ATTACHMENTS, " +
-                            "ATL2_METADATA.BODY " +
-                            "FROM 	   ATL2_METADATA ATL2_METADATA " +
-                            "WHERE  ATL2_METADATA.LOGBOOK = :LOGBOOK " +
-                            "AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") " +
-                            "ORDER by ATL2_METADATA.MESS_ID DESC) MESSAGE " +
-                            "INNER JOIN " +
-                            "(SELECT M.MESS_ID, " +
-                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 7, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS AUTHOR, " +
-                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 23, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS SUBJECT, " +
-                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS, " +
-                            "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , ', ') " +
-                            "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED, " +
-                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE " +
-                            "FROM 		" +
-                            "(SELECT  ATL2_METADATA.MESS_ID, ATL2_METADATA.LOGBOOK " +
-                            "FROM   ATL2_METADATA ATL2_METADATA " +
-                            "WHERE ATL2_METADATA.LOGBOOK = :LOGBOOK " +
-                            "AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") " +
-                            "ORDER by ATL2_METADATA.MESS_ID DESC)  m, " +
-                            "  ATL2_ATTRIBUTES, " +
-                            "  ATL2_STRING2ID_ATTR_OPT " +
-                            "WHERE ATL2_ATTRIBUTES.LOGBOOK = M.LOGBOOK " +
-                            "AND M.MESS_ID=ATL2_ATTRIBUTES.MESS_ID " +
-                            "AND ATL2_ATTRIBUTES.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID " +
-                            "GROUP BY M.MESS_ID " +
-                            "ORDER by M.MESS_ID DESC) ATTRIBUTES " +
-                            "ON MESSAGE.MESS_ID = ATTRIBUTES.MESS_ID";
-
-        }*/
-
+		  "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
+		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
+		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY "+
+          "FROM d_messages,d_sa4message, system_affected,message_type "+
+          "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
+          "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
+          "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) group by d_messages.MESSAGE_ID ";
+        }
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         priv_extra_cols.clear();
         try {
@@ -1645,7 +1480,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         String insert_metadata =
                 "insert into d_messages(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body ) " +
       "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
-
+        //DATE_TIME column is of type TIMESTAMP DEFAULT CURRENT_TIMESTAMP, so it gets inserted automatically.
         try {
             int count = namedParameterJdbcTemplateMsg.update(insert_metadata, new MapSqlParameterSource()
 	  		.addValue("LOGBOOKID",logbookid)
@@ -1700,16 +1535,16 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
             String insert_optattr =
             "insert into d_option4message(message_id,logbook_id,option_id,option_value) "+
-            "select :MESS_ID, :LOGBOOKID, options.id, :ATTR_OPT_STR "+
+            "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_NAME "+
             "from options "+
-            "where options.opt_name=:ATTR_NAME_STR ";
+            "where options.opt_name=:OPTION_VALUE ";
 
             try {
                 int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
                         .addValue("LOGBOOKID", logbookid)
                         .addValue("MESS_ID", nextid)
-                        .addValue("ATTR_NAME_STR", optsplit[0])
-                        .addValue("ATTR_OPT_STR", optsplit[1]));
+                        .addValue("OPTION_NAME", optsplit[0])
+                        .addValue("OPTION_VALUE", optsplit[1]));
 
                 return_value = true;
             } catch (EmptyResultDataAccessException erDAE) {
@@ -1751,31 +1586,11 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Override
     public boolean updateEntry(int logbookid, long id, Entry e) {
         boolean return_value = false;
-        Atl2Metadata at = new Atl2Metadata();
-        at.setDateTime(now());
-        //System.out.println("has attach? "+e.getHasAttachments());
-        //System.out.println("attach_id ? "+attach_id);
-
-        //we update the date&time field and the hasAttachments field only if it's 0.
-        String update_metadata_datetime =
-                "UPDATE   ATL2_METADATA " +
-                        "SET DATE_TIME = :DATE_TIME " +
-                        "WHERE LOGBOOK = :LOGBOOK AND MESS_ID = :MESS_ID ";
-        try {
-            int count = namedParameterJdbcTemplateMsg.update(update_metadata_datetime, new MapSqlParameterSource()
-                    .addValue("LOGBOOK", logbookid)
-                    .addValue("MESS_ID", id)
-                    .addValue("DATE_TIME", at.getDateTime(), Types.TIMESTAMP));
-            return_value = true;
-        } catch (EmptyResultDataAccessException erDAE) {
-            log.error(erDAE.getMessage());//throw erDAE;
-        } catch (DataAccessException eDAE) {
-            log.error(eDAE.getMessage());//throw eDAE;
-        }
+        //no need to update manually DATE_TIME as it is on type TIMESTAMP DEFAULT CURRENT_TIMESTAMP so it gets inserted automatically at INSERT and UPDATE
+        //update has_attachments if it is 0
         String update_metadata_hasattach =
-                "UPDATE   ATL2_METADATA " +
-                        "SET HAS_ATTACHMENTS = :HAS_ATTACHMENTS " +
-                        "WHERE LOGBOOK = :LOGBOOK AND MESS_ID = :MESS_ID AND HAS_ATTACHMENTS=0 ";
+                "update d_messages set has_attachments=:HAS_ATTACHMENTS " +
+                "where logbook_id=:LOGBOOK and message_id=:MESS_ID and has_attachments=0 ";
         try {
             int count = namedParameterJdbcTemplateMsg.update(update_metadata_hasattach, new MapSqlParameterSource()
                     .addValue("LOGBOOK", logbookid)
@@ -1788,15 +1603,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             log.error(eDAE.getMessage());//throw eDAE;
         }
         String update_metadata_body =
-                "UPDATE   ATL2_METADATA " +
-                        "SET BODY = :BODY " +
-                        "WHERE LOGBOOK = :LOGBOOK AND MESS_ID = :MESS_ID ";
+                "UPDATE d_messages " +
+                "SET BODY = :BODY " +
+                "WHERE logbook_id = :LOGBOOK AND message_id = :MESS_ID ";
         try {
             int count = namedParameterJdbcTemplateMsg.update(update_metadata_body, new MapSqlParameterSource()
                     .addValue("LOGBOOK", logbookid)
                     .addValue("MESS_ID", id)
-                    .addValue("BODY", e.getBody(), Types.CLOB));
-
+                    .addValue("BODY", e.getBody()));
             return_value = true;
         } catch (EmptyResultDataAccessException erDAE) {
             log.error(erDAE.getMessage());
@@ -1807,37 +1621,19 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         if (e.getImagelist().isEmpty() == false) {
             for (Iterator<Image> i = e.getImagelist().iterator(); i.hasNext(); ) {
                 Image img = (Image) i.next();
-                //System.out.println(img.getFilename());
+                log.debug(img.getFilename());
                 if (img.getFilename() != "") {
-                    try {
-                        //attach_id=storeImage(ne.getAttachment_path());
-                        attach_id = storeImage(img);
-                        return_value = true;
-                    } catch (EmptyResultDataAccessException erDAE) {
-                        log.info(erDAE.getMessage());
-                    } catch (DataAccessException eDAE) {
-                        log.info(eDAE.getMessage());
-                    } catch (FileNotFoundException ex) {
-                        // TODO Auto-generated catch block
-                        ex.printStackTrace();
-                    } catch (IOException ex) {
-                        // TODO Auto-generated catch block
-                        ex.printStackTrace();
-                    }
-                    //System.out.println("returned attach_id = "+attach_id);
-                    if (attach_id != 0) {
                         String filename_unique = nowTrimmed().concat(img.getFilename());
                         String insert_attach =
-                                "INSERT INTO " +
-                                        "  ATL2_ATTACHMENTS (LOGBOOK, MESS_ID, ATTACH_ID, FILENAME, \"SIZE\" ) " +
-                                        "VALUES (:LOGBOOK, :MESS_ID, :ATTACH_ID, :FILENAME, :SIZE ) ";
-                        try {
+                                "insert into d_attach4message(message_id,logbook_id,filename,content) " +
+        		 " values(:MESS_ID, :LOGBOOKID, :FILENAME, :CONTENT) ";
+
+                       try {
                             int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
-                                    .addValue("LOGBOOK", logbookid)
-                                    .addValue("MESS_ID", id)
-                                    .addValue("ATTACH_ID", attach_id)
-                                    .addValue("FILENAME", filename_unique)
-                                    .addValue("SIZE", img.getSize()));
+         	  		.addValue("LOGBOOKID",logbookid)
+         	  		.addValue("MESS_ID",id)
+         	  		.addValue("FILENAME",filename_unique)
+         	  		.addValue("CONTENT", img.getFile()));
 
                             return_value = true;
                         } catch (EmptyResultDataAccessException erDAE) {
@@ -1845,13 +1641,10 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                         } catch (DataAccessException eDAE) {
                             log.error(eDAE.getMessage());
                         }
-                    }
                 }
             }
         }
-
         return return_value;
-
     }
 
     @Override
