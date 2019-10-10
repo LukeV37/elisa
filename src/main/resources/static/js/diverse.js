@@ -34,7 +34,6 @@ function getTime() {
     var time_short = time1.toString().substr(0, time1.toString().lastIndexOf(" "));
     time_short="[".concat(time_short).concat("]");
     return time_short;
-    //return (time + d.toLocaleTimeString().substr(d.toLocaleTimeString().lastIndexOf(" ")));
 }
 
 var rowCount = 0;
@@ -104,11 +103,6 @@ function resetFilters() {
     $("#selectboxSA").multiselect("uncheckAll");
     //selObj = document.getElementById('userinput');
     //selObj.value="";
-}
-
-function pausecomp(ms) {
-    ms += new Date().getTime();
-    while (new Date() < ms){}
 }
 
 //level is not used as the fucntion is used always to get the L1 options.
@@ -404,48 +398,7 @@ function geOptionDefaultValue(option_name) {
     //console.log("defval "+defval);
     return defval;
 }
-/*
-function initEditor() {
-    tinyMCE.init({
-        // General options
-        mode : "textarea",
-        theme : "advanced",
 
-        skin : "o2k7",
-        skin_variant : "silver",
-
-        plugins : "autolink,lists,preview,paste",
-
-        // Theme options
-        theme_advanced_buttons1 : "bold,italic,formatselect,|,bullist,numlist,|,paste,edit,blockquote,|,undo,redo,|,preview,link,help",
-        theme_advanced_resizing : true,
-        theme_advanced_statusbar_location : "none",
-        theme_advanced_blockformats : "h1,h2,h3,h4,h5,h6",
-        height : "400",
-        width : "100%",
-        //content_css : "css/custom_tinymce.css?" + new Date().getTime(),
-        content_css : contextPath+"/css/custom_tinymce.css",
-        paste_auto_cleanup_on_paste : true,
-        paste_text_sticky: true,
-        paste_text_linebreaktype: "<br>",
-        //If you set this option to false it will never produce P tags on enter or automatically.
-        forced_root_block : false,
-        //This function is forcing the pasted text not to be
-        //rendered in the editor, and considered as plain text
-        setup : function(ed) {
-            ed.onInit.add(function(ed) {
-                ed.pasteAsPlainText = true;
-            });
-        },
-
-        //This two lines are fundamental to
-        //properly clean the space-formatting
-        // of text pasted from plain text email, text edtiors, etc.
-        entity_encoding: 'numeric',
-        entities: '160, nbsp'
-    });
-
-   */
 function initEditor() {
     tinymce.init({
         selector: 'textarea',
