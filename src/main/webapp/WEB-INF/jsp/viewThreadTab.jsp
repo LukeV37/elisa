@@ -102,7 +102,7 @@ function loadPrev(th) {
 						var aTime = sValue.substr(sValue.lastIndexOf(" "),sValue.length);
 						var aDateF = aDate.split('-');
 						var formatDate = aDateF[2] + "-" + aDateF[1] + "-" + aDateF[0] +" "+aTime;
-						alert(formatDate);
+						//alert(formatDate);
 						var el=document.getElementById("ptd${status.index}");el.innerHTML = formatDate;
 					</script>
 				</div>		   
