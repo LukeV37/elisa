@@ -53,7 +53,7 @@ DROP TABLE IF EXISTS `d_messages`;
 CREATE TABLE `d_messages` (
   `logbook_id` bigint(20) DEFAULT NULL,
   `message_id` bigint(20) DEFAULT NULL,
-  `date_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `date_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `mt` bigint(20) DEFAULT NULL,
   `author` varchar(500) DEFAULT NULL,
   `username` varchar(100) DEFAULT NULL,
@@ -567,4 +567,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2019-10-08 17:31:30
+-- Dump completed on 2019-10-11 15:21:07
