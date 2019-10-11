@@ -572,13 +572,11 @@ public class WebServerController {
 				logger.debug("which status now before reply "+entry.getStatus());
 				long nextidavailable=messageDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
 				//update the ATL2_MID_SEQUENCE immediately after getting a next ID.
-				logger.info("Next message id available is " + nextidavailable); 
+				logger.info("Next message id available is " + nextidavailable);
 				if (messageDAO.replyToEntry(configDAO.getInputLogbookID(),replytoID,nextidavailable,entry) == true){
 					/*websockets notification sent*/
 					logger.info("I should send notification here");
 					notificationService.notify("New entry available!");
-				}
-
 				/*String requestURL = request.getRequestURL().toString();
 		        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
 		        String baseURL="";
@@ -587,9 +585,9 @@ public class WebServerController {
 		        	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
 		        	logger.info("baseURL: "+baseURL);
 		        } */
-				Message message=messageDAO.getMessage(configDAO.getInputLogbookID(), nextidavailable);
-				emailUtils.createEmail(message);
-
+					Message message=messageDAO.getMessage(configDAO.getInputLogbookID(), nextidavailable);
+					emailUtils.createEmail(message);
+				}
 			}catch(EmptyResultDataAccessException erDAE){
 				logger.error("Exception in Controller: "+erDAE.getMessage());
 				//throw erDAE;
