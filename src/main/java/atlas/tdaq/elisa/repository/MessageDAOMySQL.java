@@ -92,7 +92,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         "FROM d_messages,d_sa4message, system_affected,message_type "+
         "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
         "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
-        "AND d_messages.MESSAGE_ID=:MESSAGE_ID";
+        "AND d_messages.MESSAGE_ID=:MESSAGE_ID group by d_messages.MESSAGE_ID ";
 
         Message m = namedParameterJdbcTemplateMsg.queryForObject(sql,
                 new MapSqlParameterSource().addValue("MESSAGE_ID", ID).addValue("LOGBOOK", logbookID),
@@ -111,14 +111,12 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             m.setAttachmentList(new AttachmentList(attachments));
 
         //Get optional attributes
-       /* List<Option> options = getOptions(m);
+        List<Option> options = getOptions(m);
         if (options != null && !options.isEmpty()) {
             m.setOptionalAttributes(options);
-        }*/
-        //log.debug("Message with ID "+ID +"from logbook "+m.getLogbook()+" successfully retrieved from DB with "+(options==null?"0":options.size())+" optional paramters.");
+        }
+        log.debug("Message with ID "+ID +"from logbook "+m.getLogbook()+" successfully retrieved from DB with "+(options==null?"0":options.size())+" optional paramters.");
         return m;
-
-
     }
 
     @Override
@@ -872,7 +870,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     }
 
     /**
-     * SELECT ATTR_NAME_STR, ATTR_OPT, ATTR_OPT_STR, ATTR_VALUE ...
+     * SELECT options.opt_name, d_option4message.option_value
      *
      * @author lucamag
      */
@@ -882,12 +880,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
             Option option = new Option();
             option.setName(rs.getString(1));
-            Long option_attr_id = rs.getLong(2);
-            if (option_attr_id == 0) //Means its a FREETEXT
-                option.setValue(rs.getString(4));
-            else
-                option.setValue(rs.getString(3));
-
+            option.setValue(rs.getString(2));
             return option;
         }
     }
@@ -897,47 +890,40 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         log.trace("Retrieving from DB additional attributes for message ID: " + m.getID());
 
-        /**
-         * This requires a lot of gymnastic:
-         * - get list of optional attributes names per message type from configuration
-         * - translate the names in IDS from the tl2string2is_attr_name table
-         * - get the list of attributes  from the attributes table for the certain message ID
-         */
-
-        // GET LIST OF OPTIONAL ATTRIBUTE NAMES PER MESSAGE TYPE FROM CONFIGURATION (WTF???)
+        // GET LIST OF OPTION NAMES PER MESSAGE TYPE FROM CONFIGURATION
         List<OptionMetadata> optionsMetadata = configDAO.getOptionsMetadata(m.getMessageType());
         if (optionsMetadata.isEmpty())
             return null;
         else
             log.debug(optionsMetadata.size() + " options found from configuration for message type " + m.getMessageType());
 
-        // GET LIST OF ATTR_NAME IDS from atl2string2is_attr_name for the list of names above
         List<String> optionNames = new LinkedList<String>();
-        for (OptionMetadata o : optionsMetadata)
-            optionNames.add(o.getName().toUpperCase()); //REMEMBER THE UPPERCASE!!!
+        List<Option> options = new LinkedList<>();
 
+        for (OptionMetadata o : optionsMetadata)
+            optionNames.add(o.getName());
         log.debug("Option names: " + StringUtils.join(optionNames, ", "));
 
         if (optionNames.isEmpty())
             return null;
 
-        List<Long> optionNameIDs = namedParameterJdbcTemplateMsg.queryForList("SELECT ID FROM ATL2_STRING2ID_ATTR_NAME WHERE STR IN (:names)",
-                new MapSqlParameterSource().addValue("names", optionNames),
-                Long.class);
+            String bsql =
+                    "select options.opt_name, d_option4message.option_value from d_option4message, options where d_option4message.message_id = :MESSAGE_ID " +
+                            "and d_option4message.logbook_id=:LOGBOOK and d_option4message.option_id=options.id and options.opt_name IN (:names) ";
+            try {
+                options = namedParameterJdbcTemplateMsg.query(bsql, new MapSqlParameterSource()
+                        .addValue("names", optionNames)
+                        .addValue("LOGBOOK", m.getLogbook())
+                        .addValue("MESSAGE_ID",m.getID()),
+                        new OptionMapper());
 
-        if (optionNameIDs.isEmpty())
-            return null;
-        log.debug("Option ids: " + StringUtils.join(optionNameIDs, ", "));
+            } catch (EmptyResultDataAccessException erDAE) {
+                log.info("No additional attributes filled for this entry.");
+            } catch (DataAccessException eDAE) {
+                log.error(eDAE.getMessage());
+            }
 
-
-        // GET from ATL2ATTRIBUTES THE LIST OF ATTRIBUTES options FOR MESS_ID MATCHING IDs above
-        List<Option> options = namedParameterJdbcTemplateMsg.query("SELECT ATTR_NAME_STR, ATTR_OPT, ATTR_OPT_STR, ATTR_VALUE " +
-                        "FROM ATL2_ATTRIBUTES_VERBOSE WHERE LOGBOOK=:logbook AND MESS_ID =:mess_id AND  ATTR_NAME IN (:nameIDs) ",
-                new MapSqlParameterSource().addValue("logbook", m.getLogbook()).addValue("mess_id", m.getID()).addValue("nameIDs", optionNameIDs),
-                new OptionMapper());
-
-
-        log.debug("Evaluating inner options.");
+         log.debug("Evaluating inner options.");
 
         //For every Option search for innerOpions
         for (Option opt : options) {
@@ -949,26 +935,31 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             else
                 log.debug(innerOptionsMetadata.size() + " inner options found from configuration for option " + opt.getName());
 
-            // GET LIST OF ATTR_NAME IDS from atl2string2is_attr_name for the list of names above
             List<String> innerOptionNames = new LinkedList<String>();
+            List<Option> innerOptions = new LinkedList<>();
             for (OptionMetadata o : innerOptionsMetadata)
-                innerOptionNames.add(o.getName().toUpperCase()); //REMEMBER THE UPPERCASE!!!
+                innerOptionNames.add(o.getName());
             log.debug("Inner Option names: " + StringUtils.join(innerOptionNames, ", "));
 
             if (innerOptionNames.isEmpty())
                 return null;
-            List<Long> innerOptionNameIDs = namedParameterJdbcTemplateMsg.queryForList("SELECT ID FROM ATL2_STRING2ID_ATTR_NAME WHERE STR IN (:names)",
-                    new MapSqlParameterSource().addValue("names", innerOptionNames),
-                    Long.class);
-            log.debug("Inner Option ids: " + StringUtils.join(innerOptionNameIDs, ", "));
 
-            if (innerOptionNameIDs.isEmpty())
-                return null;
-            // GET from ATL2ATTRIBUTES THE LIST OF ATTRIBUTES options FOR MESS_ID MATCHING IDs above
-            List<Option> innerOptions = namedParameterJdbcTemplateMsg.query("SELECT ATTR_NAME_STR, ATTR_OPT, ATTR_OPT_STR, ATTR_VALUE " +
-                            "FROM ATL2_ATTRIBUTES_VERBOSE WHERE LOGBOOK=:logbook AND MESS_ID =:mess_id AND  ATTR_NAME IN (:nameIDs) ",
-                    new MapSqlParameterSource().addValue("logbook", m.getLogbook()).addValue("mess_id", m.getID()).addValue("nameIDs", innerOptionNameIDs),
-                    new OptionMapper());
+            String osql =
+                    "select options.opt_name, d_option4message.option_value from d_option4message, options where d_option4message.message_id = :MESSAGE_ID " +
+                            "and d_option4message.logbook_id=:LOGBOOK and d_option4message.option_id=options.id and options.opt_name IN (:names) ";
+            try {
+                innerOptions = namedParameterJdbcTemplateMsg.query(osql, new MapSqlParameterSource()
+                        .addValue("names", innerOptionNames)
+                        .addValue("LOGBOOK", m.getLogbook())
+                        .addValue("MESSAGE_ID",m.getID()),
+                        new OptionMapper());
+
+            } catch (EmptyResultDataAccessException erDAE) {
+                log.info("No additional attributes filled for this entry.");
+            } catch (DataAccessException eDAE) {
+                log.error(eDAE.getMessage());
+            }
+
             log.debug("Inner Option values: " + StringUtils.join(innerOptions, ", "));
 
             /**
@@ -982,19 +973,9 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                         continue;
                     }
 
-            if (!innerOptionNameIDs.isEmpty())
+            if (!innerOptionNames.isEmpty())
                 opt.setOptions(new OptionList(innerOptions));
         }
-
-        /**
-         * Ugly Workaround for uppercase option name
-         */
-        for (Option o : options)
-            for (OptionMetadata om : optionsMetadata)
-                if (om.getName().toUpperCase().equals(o.getName())) {
-                    o.setName(om.getName());
-                    continue;
-                }
         return options;
 
     }
@@ -1242,25 +1223,10 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 });
     }
 
-    long attach_id;
-
     @Transactional
-    public long storeImage(final Image image)
-            throws DataAccessException, IOException {
-
-        try {
-            String sql = "INSERT INTO   ATL2_BLOB ( ATTACH_ID,DATA ) VALUES (?, ?) ";
-            //String generatedColumns[] = {"ATTACH_ID"};
-            PreparedStatement stmt = jdbcTemplateMsg.getDataSource().getConnection().prepareStatement(sql);
-            stmt.setLong(1, attach_id);
-            stmt.setBlob(2, image.getFile());
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-        //System.out.println("inserted key is "+attach_id);
-        return attach_id;
+    public long storeImage(final Image image) throws DataAccessException, IOException {
+        //not used in MySQL
+        return 0;
     }
 
     //not needed for MySQL
@@ -1391,7 +1357,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         "FROM d_messages,d_sa4message, system_affected,message_type "+
         "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
         "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
-        "AND d_messages.MESSAGE_ID=:MESSAGE_ID ";
+        "AND d_messages.MESSAGE_ID=:MESSAGE_ID group by d_messages.MESSAGE_ID ";
 
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid).addValue("MESSAGE_ID",id);
         Entry entry = (Entry) namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, new EntryMapper());

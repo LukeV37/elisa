@@ -277,10 +277,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	    		if(parent_name!=null){
 		    		asql =
 		    			"SELECT OPT_NAME from   OPTIONS "+
-		    			"WHERE OPT_VALUES LIKE :OPT_VALUE AND OPTION_PARENT_NAME=:OPT_PARENT AND ( "+
-		    			"(OPT_LEVEL='L2' AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
+		    			"WHERE OPT_VALUES LIKE :OPT_VALUE AND opt_parent_value=:OPT_PARENT AND ( "+
+		    			"(OPT_LEVEL='L2' AND opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
 		    			"OR "+
-		    			"(OPT_LEVEL='L1' AND OPTION_PARENT_NAME=:MT_NAME) ) ";
+		    			"(OPT_LEVEL='L1' AND opt_parent_value=:MT_NAME) ) ";
 		    		namedParameters = new MapSqlParameterSource()
 		    			.addValue("MT_NAME", mt_type)
 		    			.addValue("OPT_VALUE",opt_value_ext )
@@ -290,7 +290,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		    		asql =
 			    			"SELECT OPT_NAME from   OPTIONS "+
 			    			"WHERE OPT_VALUES LIKE :OPT_VALUE AND "+
-			    			"(OPT_LEVEL='L1' AND OPTION_PARENT_NAME=:MT_NAME) ";
+			    			"(OPT_LEVEL='L1' AND opt_parent_value=:MT_NAME) ";
 			    		namedParameters = new MapSqlParameterSource()
 			    			.addValue("MT_NAME", mt_type)
 			    			.addValue("OPT_VALUE",opt_value_ext );
@@ -325,15 +325,12 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	 */
 	public List<String> getAdditionalOptions(String parent, String mt_type) {
 		String sql =
-			//"SELECT OPT_NAME FROM   OPTIONS "+
-			//"WHERE OPT_LEVEL='L2' AND OPTION_PARENT_NAME=:OPT_PARENT "+
-			//"AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )";
 		    "select options.opt_name from options,mt2options_view where options.opt_level='L2' "+
-			"and options.option_parent_id=mt2options_view.opt_id and mt2options_view.mt_name=:MT_NAME ";
+			"and options.opt_parent_id=mt2options_view.opt_id and mt2options_view.mt_name=:MT_NAME and options.opt_parent_value=:OPT_PARENT_VALUE ";
 
 			MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-			.addValue("MT_NAME", mt_type);
-			//.addValue("OPT_PARENT",parent);
+			.addValue("MT_NAME", mt_type)
+			.addValue("OPT_PARENT_VALUE",parent);
     try{
 		List opt_attr_name = namedParameterJdbcTemplateMsg.query(sql, namedParameters, new OneObjRowMapper());
 		//remove the additional square brackets []
@@ -392,9 +389,9 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		String sql=
 		//	"SELECT OPT_NAME from   OPTIONS "+
 		//	"WHERE "+
-		//	"(OPT_LEVEL='L2' AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
+		//	"(OPT_LEVEL='L2' AND opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
 		//	"OR "+
-		//	"(OPT_LEVEL='L1' AND OPTION_PARENT_NAME=:MT_NAME) ";
+		//	"(OPT_LEVEL='L1' AND opt_parent_value=:MT_NAME) ";
     	"SELECT MT2OPTIONS_VIEW.OPT_NAME FROM MT2OPTIONS_VIEW, options WHERE MT_NAME=:MTNAME AND options.id=MT2OPTIONS_VIEW.opt_id ";
 
 		SqlParameterSource namedParameters = new MapSqlParameterSource("MTNAME", mt_type);
@@ -440,18 +437,14 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	    log.info("Get Option values for option :"+attrib_name+" and mt_name: "+mt_name);
 	    String vals;
 		try{
-			String sql = "select opt_values from options where opt_name=:OPT_NAME ";
-			MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-					.addValue("OPT_NAME",attrib_name );
-            vals = namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
-	    	/*if(opt_parent==null){
+	    	if(opt_parent==null){
 			String sql =
-	    		"SELECT OPT_VALUES from   OPTIONS "+
-	    		"WHERE OPT_NAME=:OPT_NAME AND ( "+
-	    		"(OPT_LEVEL='L2' AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
-	    		"OR "+
-	    		"(OPT_LEVEL='L1' AND OPTION_PARENT_NAME=:MT_NAME)) ";
-
+	    		//"SELECT OPT_VALUES from   OPTIONS "+
+	    		//"WHERE OPT_NAME=:OPT_NAME AND ( "+
+	    		//"(OPT_LEVEL='L2' AND opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
+	    		//"OR "+
+	    		//"(OPT_LEVEL='L1' AND opt_parent_value=:MT_NAME)) ";
+                "select opt_values from options where opt_name=:OPT_NAME ";
 			MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("OPT_NAME",attrib_name )
 				.addValue("MT_NAME",mt_name);
@@ -460,11 +453,12 @@ public class ConfigDAOMySQL implements ConfigDAO{
 			}
 	    	else{
 				String sql =
-		    		"SELECT OPT_VALUES from   OPTIONS "+
-		    		"WHERE OPT_NAME=:OPT_NAME AND OPTION_PARENT_NAME=:OPT_PARENT AND ( "+
-		    		"(OPT_LEVEL='L2' AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
-		    		"OR "+
-		    		"(OPT_LEVEL='L1' AND OPTION_PARENT_NAME=:MT_NAME)) ";
+		    		//"SELECT OPT_VALUES from   OPTIONS "+
+		    		//"WHERE OPT_NAME=:OPT_NAME AND opt_parent_value=:OPT_PARENT AND ( "+
+		    		//"(OPT_LEVEL='L2' AND opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
+		    		//"OR "+
+		    		//"(OPT_LEVEL='L1' AND opt_parent_value=:MT_NAME)) ";
+                "select opt_values from options where opt_name=:OPT_NAME AND opt_parent_value=:OPT_PARENT ";
 
 				MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 					.addValue("OPT_NAME",attrib_name )
@@ -472,7 +466,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 					.addValue("OPT_PARENT",opt_parent);
 
 				vals = namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
-	    	}*/
+	    	}
 			return vals;
 		}catch(EmptyResultDataAccessException erDAE){
 	    	log.error(erDAE.getMessage());
@@ -488,18 +482,18 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	 * @see elisa.config.ConfigDAO#getOptionType(java.lang.String, java.lang.String, java.lang.String)
 	 * Method to get the option element type
 	 * attrib_name: OPTIONS.OPT_NAME (the name of the option)
-	 * option_parent_name: not used
+	 * opt_parent_value: not used
 	 */
-	public String getOptionType(String attrib_name,String option_parent_name) {
+	public String getOptionType(String attrib_name,String opt_parent_value) {
 	    try{
 	    	String sql =
 	    		"SELECT OPT_TYPE FROM   OPTIONS "+
-	    		//"WHERE OPT_TYPE!='preset' AND OPT_NAME=:OPT_NAME AND OPTION_PARENT_NAME=:OPTION_PARENT_NAME";
-	    		"WHERE OPT_TYPE!='preset' AND OPT_NAME=:OPT_NAME ";
+	    		"WHERE OPT_TYPE!='preset' AND OPT_NAME=:OPT_NAME AND (opt_parent_value is null OR opt_parent_value=:opt_parent_value) ";
+	    		//"WHERE OPT_TYPE!='preset' AND OPT_NAME=:OPT_NAME ";
 
 			MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-				.addValue("OPT_NAME",attrib_name );
-				//.addValue("OPTION_PARENT_NAME",option_parent_name);
+				.addValue("OPT_NAME",attrib_name)
+				.addValue("opt_parent_value",opt_parent_value);
 
 			return namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
 		}catch(EmptyResultDataAccessException erDAE){
@@ -560,10 +554,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		String sql =
 			"SELECT PRESET_EMAIL from   OPTIONS, PRESET_OPTION "+
 			"where  OPT_LEVEL='L3' "+
-			"AND ((OPTION_PARENT_ID IN (SELECt ID from   OPTIONS "+
-			"      WHERE (OPT_LEVEL='L2' AND OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )))) "+
+			"AND ((opt_parent_id IN (SELECt ID from   OPTIONS "+
+			"      WHERE (OPT_LEVEL='L2' AND opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )))) "+
 			"OR "+
-			" (OPTION_PARENT_ID IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME ))) "+
+			" (opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME ))) "+
 			"AND ID=OPTION_ID "+
 			"AND OPTION_NAME=:OPTION_NAME ";
 
@@ -592,7 +586,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		log.info("Get preset opt SA for option_name:"+option_name+"; option_parent: "+option_parent);
 		final String sql =
 			 "SELECT SA_NAME FROM   PRESET_OPTION2SA_VIEW "+
-			 "WHERE OPT_NAME=:OPTION_NAME "+ /*AND OPTION_PARENT_NAME= :OPTION_PARENT "+ */
+			 "WHERE OPT_NAME=:OPTION_NAME /*AND opt_parent_value= :OPTION_PARENT*/ "+
 			 "ORDER BY SA_ID ";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
@@ -622,14 +616,14 @@ public class ConfigDAOMySQL implements ConfigDAO{
 			 "FROM   PRESET_OPTION,   OPTIONS "+
 			 //"WHERE PRESET_OPTION.OPTION_NAME=OPTIONS.OPT_NAME AND PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
 			 //"AND PRESET_OPTION.OPTION_NAME=:OPTION_NAME "+
-			 //"AND  OPTIONS.OPTION_PARENT_NAME=:OPTION_PARENT ";
+			 //"AND  OPTIONS.opt_parent_value=:OPTION_PARENT ";
 			"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
-		    "AND OPTIONS.OPT_NAME=:OPTION_NAME";
+		    "AND OPTIONS.OPT_NAME=:OPTION_NAME AND OPTIONS.opt_parent_value=:OPTION_PARENT";
 
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-				.addValue("OPTION_NAME", option_name);
-			//	.addValue("OPTION_PARENT", option_parent);
+				.addValue("OPTION_NAME", option_name)
+				.addValue("OPTION_PARENT", option_parent);
 
 		try {
 			return namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
@@ -654,7 +648,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 			 "FROM   PRESET_OPTION,   OPTIONS "+
 			 "WHERE PRESET_OPTION.OPTION_NAME=OPTIONS.OPT_NAME AND PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
 			 "AND PRESET_OPTION.OPTION_NAME=:OPTION_NAME ";
-			// "AND  OPTIONS.OPTION_PARENT_NAME=:OPTION_PARENT ";
+			 //"AND  OPTIONS.opt_parent_value=:OPTION_PARENT ";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("OPTION_NAME", option_name);
@@ -749,7 +743,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
         log.trace("Retrieving from DB the list of additional attributes metadata per message type: "+messageType);
         List<OptionMetadata> options = namedParameterJdbcTemplateMsg.query("SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
                 "FROM OPTIONS JOIN MT2OPTIONS_VIEW ON MT2OPTIONS_VIEW.OPT_ID = OPTIONS.ID "+
-                "WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name",
+                "WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name and options.opt_level='L1' ",
                 new MapSqlParameterSource().addValue("mt_name", messageType),
                 new OptionMetadataMapper());
 
@@ -792,7 +786,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
      */
     private List<OptionMetadata> getInnerOptionsMetadata(Long ID) {
         return namedParameterJdbcTemplateMsg.query( "SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
-                    "FROM OPTIONS WHERE OPTIONS.OPTION_PARENT_ID = :opt_id AND OPTIONS.OPT_TYPE != 'preset'",
+                    "FROM OPTIONS WHERE OPTIONS.opt_parent_id = :opt_id AND OPTIONS.OPT_TYPE != 'preset'",
                     new MapSqlParameterSource().addValue("opt_id", ID),
                     new OptionMetadataMapper());
 
@@ -815,10 +809,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 
         return namedParameterJdbcTemplateMsg.query(
                 "SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
-                        "FROM OPTIONS WHERE OPTIONS.OPTION_PARENT_ID IN " +
+                        "FROM OPTIONS WHERE OPTIONS.opt_parent_id IN " +
                         "(SELECT OPTIONS.ID FROM OPTIONS JOIN MT2OPTIONS_VIEW ON MT2OPTIONS_VIEW.OPT_ID = OPTIONS.ID "+
                         " WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name AND OPTIONS.OPT_NAME=:opt_name) "+
-                        " AND OPTIONS.OPTION_PARENT_NAME=:opt_value",
+                        " AND OPTIONS.opt_parent_value=:opt_value",
                         new MapSqlParameterSource().addValue("mt_name", messageType).
                         addValue("opt_name", parentOptionName).
                         addValue("opt_value", parentOptionValue),
@@ -829,9 +823,8 @@ public class ConfigDAOMySQL implements ConfigDAO{
     public List<OptionMetadata> getSecondLevelOptionsMetadata(String messageType, String optionName) {
 
         String sql=
-                "SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
-                        "FROM OPTIONS WHERE OPTIONS.OPT_LEVEL != 'L3' and OPTIONS.OPTION_PARENT_ID IN" +
-                        " (SELECT OPTIONS.ID FROM OPTIONS WHERE upper(OPTIONS.OPT_NAME)=:optName AND OPTIONS.OPTION_PARENT_NAME=:messType)";
+        "SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID FROM OPTIONS,mt2options_view  " +
+		"WHERE OPTIONS.opt_parent_id IN (select id from options where opt_name=:optName) AND OPTIONS.OPT_LEVEL='L2' and mt2options_view.MT_NAME=:messType group by id ";
 
         MapSqlParameterSource namedParameters = new MapSqlParameterSource("messType", messageType).addValue("optName", optionName);
 
