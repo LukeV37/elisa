@@ -141,7 +141,6 @@ public class APIRestController {
             //Augment message information with attachment links, relative to request URL
             setAttachmentLinks(message, request);
             log.debug("Returning "+messageID+".");
-            setAttachmentLinks(message, request);
             return message;
         } catch (DataAccessException e) {
             log.warn("Message with ID "+messageID+" not found.");
