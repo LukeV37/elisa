@@ -420,74 +420,21 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         if (logbookID == null)
             logbookID = DEFAULT_LOGBOOK_ID;
-
-        String sql = "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
-                "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
-                "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERN," +
-                " MESSAGE.BODYCLOB " +
-                "FROM " +
-                "(SELECT * FROM " +
-                "(SELECT  ATL2_METADATA.MESS_ID," +
-                "ATL2_METADATA.DATE_TIME," +
-                "ATL2_METADATA.THREAD_HEAD," +
-                "ATL2_METADATA.HAS_REPLIES," +
-                "ATL2_METADATA.REPLY_TO," +
-                "ATL2_METADATA.HAS_ATTACHMENTS," +
-                "ATL2_METADATA.BODY AS BODYCLOB " +
-                "FROM   ATL2_METADATA ATL2_METADATA " +
-                "WHERE  ATL2_METADATA.LOGBOOK = " + logbookID +
-                (timeinterval != null ? " AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + timeinterval + " ) " : " ") +
-                (page != null && page > 1 ? " AND ATL2_METADATA.MESS_ID <= :last_id " : " ") +
-                "ORDER by ATL2_METADATA.MESS_ID DESC)" +
-                "WHERE ROWNUM <=:num_of_rows ) MESSAGE " +
-                "INNER JOIN " +
-                "(SELECT M.MESS_ID," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 7, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS AUTHOR," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERN," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 23, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS SUBJECT," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS," +
-                "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , \';\') " +
-                "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE " +
-                " FROM " +
-                "(SELECT * FROM " +
-                "(SELECT  ATL2_METADATA.MESS_ID, ATL2_METADATA.LOGBOOK " +
-                " FROM ATL2_METADATA ATL2_METADATA " +
-                " WHERE ATL2_METADATA.LOGBOOK = " + logbookID +
-                (timeinterval != null ? " AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + timeinterval + " ) " : " ") +
-                (page != null && page > 1 ? " AND ATL2_METADATA.MESS_ID <= :last_id " : " ") +
-                "ORDER by ATL2_METADATA.MESS_ID DESC) " +
-                "WHERE ROWNUM <=:num_of_rows) m," +
-                "ATL2_ATTRIBUTES, " +
-                "ATL2_STRING2ID_ATTR_OPT " +
-                "WHERE ATL2_ATTRIBUTES.LOGBOOK = M.LOGBOOK " +
-                "AND M.MESS_ID=ATL2_ATTRIBUTES.MESS_ID " +
-                "AND ATL2_ATTRIBUTES.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID " +
-                "GROUP BY M.MESS_ID " +
-                "ORDER by M.MESS_ID DESC) ATTRIBUTES " +
-                "ON MESSAGE.MESS_ID = ATTRIBUTES.MESS_ID";
+		String sql = "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
+		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
+		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.username, d_messages.BODY "+
+          "FROM d_messages,d_sa4message, system_affected,message_type "+
+          "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
+          "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
+          "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+timeinterval+" month) group by d_messages.MESSAGE_ID LIMIT :num_of_rows ";
 
         log.info(sql);
 
         try {
-
-
             //Define parameters
             Map<String, Object> parameters = new HashMap<String, Object>();
-
             parameters.put("num_of_rows", numberOfMessages);
-
-            //Compute first message ID for the desired page
-            if (page != null && page > 1) {
-
-                //Note, this is the next ID, the last one is -1
-                int lastMessageID = (int) namedParameterJdbcTemplateMsg.queryForObject("select next_id from ATL2_MID_SEQUENCE where LOGBOOK= " + logbookID, new HashMap<String, Object>(), Integer.class);
-                lastMessageID = lastMessageID - 1;
-
-                //int lastMessageID= jdbcTemplate.queryForInt("select * from ( select MESS_ID from ATL2_METADATA  " +
-                //        " where ATL2_METADATA.LOGBOOK = 70 ORDER BY MESS_ID DESC) where ROWNUM<=1" , new HashMap<String, Object>());
-                parameters.put("last_id", lastMessageID - (page - 1) * numberOfMessages);
-            }
+            parameters.put("LOGBOOK",logbookID);
 
             long start = System.currentTimeMillis();
             List<Message> atls = namedParameterJdbcTemplateMsg.query(sql, parameters, new MessageMapper());
@@ -512,7 +459,6 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             log.error(eDAE.getMessage());
             throw eDAE;
         }
-
     }
 
     private List<Message> getMessagesWithFiltering(QueryParams qp) {
@@ -535,19 +481,19 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
             //GET LIST OF CRITERIA
             if (qp.getAuthor() != null)
-                criteria.add(" LOWER(ATTRIBUTES.AUTHOR) LIKE LOWER('%" + qp.getAuthor() + "%') ");
+                criteria.add(" LOWER(d_messages.AUTHOR) LIKE LOWER('%" + qp.getAuthor() + "%') ");
             if (qp.getUsername() != null)
-                criteria.add("ATTRIBUTES.USERN='" + qp.getUsername() + "'");
+                criteria.add("d_messages.USERN='" + qp.getUsername() + "'");
             if (qp.getSystemAffected() != null)
-                criteria.add("REGEXP_LIKE(ATTRIBUTES.SYSTEM_AFFECTED, '.*" + qp.getSystemAffected() + ".*')");
+                criteria.add("REGEXP_LIKE(system_affected.SYSTEM_AFFECTED, '.*" + qp.getSystemAffected() + ".*')");
             if (qp.getMessageType() != null)
                 criteria.add("MESSAGE_TYPE='" + qp.getMessageType() + "'");
             if (qp.getSubject() != null)
-                criteria.add(" LOWER(ATTRIBUTES.SUBJECT) LIKE LOWER('%" + qp.getSubject() + "%') ");
+                criteria.add(" LOWER(d_messages.SUBJECT) LIKE LOWER('%" + qp.getSubject() + "%') ");
             if (qp.getText() != null)
-                criteria.add(" LOWER(MESSAGE.BODYCLOB) LIKE LOWER('%" + qp.getText() + "%') ");
-            if (qp.getRunNumber() != null)
-                criteria.add(" MESSAGE_TYPE='DQSummary' AND upper(ATTRIBUTES.RUNNUMBER) LIKE '%" + qp.getRunNumber() + "%'");
+                criteria.add(" LOWER(d_messages.body) LIKE LOWER('%" + qp.getText() + "%') ");
+            //if (qp.getRunNumber() != null)
+            //    criteria.add(" MESSAGE_TYPE='DQSummary' AND upper(d_messages.RUNNUMBER) LIKE '%" + qp.getRunNumber() + "%'");
 
             //Please note the data interval is handled directly in the SQL query below
             //BUG fix for default months interval that is filled in anyway
@@ -558,7 +504,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
                 //BUILD SQL CONCATENATION
                 StringBuilder sb = new StringBuilder();
-                sb.append(" WHERE ");
+                sb.append(" AND ");
                 for (int i = 0; i < criteria.size(); i++) {
                     sb.append(criteria.get(i));
                     if (!(i + 1 == criteria.size()))
@@ -568,79 +514,24 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             }
 
         }
-
-        String sql = "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
-                "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
-                "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERN, " +
-                " MESSAGE.BODYCLOB " +
-                "FROM " +
-                "(SELECT  ATL2_METADATA.MESS_ID," +
-                "ATL2_METADATA.DATE_TIME," +
-                "ATL2_METADATA.THREAD_HEAD," +
-                "ATL2_METADATA.HAS_REPLIES," +
-                "ATL2_METADATA.REPLY_TO," +
-                "ATL2_METADATA.HAS_ATTACHMENTS," +
-                "ATL2_METADATA.BODY AS BODYCLOB " +
-                "FROM   ATL2_METADATA ATL2_METADATA " +
-                "WHERE  ATL2_METADATA.LOGBOOK = " + logbookID +
-                (defaultNumberOfMonthsToQuery != null ? " AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + defaultNumberOfMonthsToQuery + " ) " : "") +
-                (qp.getStartDate() != null ? " AND  ATL2_METADATA.DATE_TIME >= '" + qp.getStartDate() + "' " : "") +
-                (qp.getEndDate() != null ? " AND  ATL2_METADATA.DATE_TIME < '" + qp.getEndDate() + "' " : "") +
-                //(qp.getLastID()!=null?" AND ATL2_METADATA.MESS_ID<"+qp.getLastID()+" ":"")+
-                //(qp.getFirstID()!=null?" AND ATL2_METADATA.MESS_ID>"+qp.getFirstID()+" ":"")+
-
-                "ORDER by ATL2_METADATA.MESS_ID DESC) MESSAGE " +
-                "INNER JOIN " +
-                "(SELECT M.MESS_ID," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 7, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS AUTHOR," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERN," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 23, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS SUBJECT," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS," +
-                "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , \';\') " +
-                "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED," +
-                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE " +
-                (qp.getRunNumber() != null ? ", LISTAGG(decode(ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME_STR,'RUNNUMBER',ATL2_ATTRIBUTES_VERBOSE.ATTR_VALUE, NULL) , ', ') WITHIN GROUP (ORDER BY M.MESS_ID) AS RUNNUMBER " : "") +
-
-                " FROM " +
-                "(SELECT  ATL2_METADATA.MESS_ID, ATL2_METADATA.LOGBOOK " +
-                " FROM ATL2_METADATA ATL2_METADATA " +
-                " WHERE ATL2_METADATA.LOGBOOK = " + logbookID +
-                (defaultNumberOfMonthsToQuery != null ? " AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + defaultNumberOfMonthsToQuery + " ) " : "") +
-                (qp.getStartDate() != null ? " AND  ATL2_METADATA.DATE_TIME >= '" + qp.getStartDate() + "' " : "") +
-                (qp.getEndDate() != null ? " AND  ATL2_METADATA.DATE_TIME < '" + qp.getEndDate() + "' " : "") +
-                //(qp.getLastID()!=null?" AND ATL2_METADATA.MESS_ID<"+qp.getLastID()+" ":"")+
-                //(qp.getFirstID()!=null?" AND ATL2_METADATA.MESS_ID>"+qp.getFirstID()+" ":"")+
-                "ORDER by ATL2_METADATA.MESS_ID DESC)  m," +
-                "ATL2_ATTRIBUTES, " +
-                "ATL2_STRING2ID_ATTR_OPT " +
-                (qp.getRunNumber() != null ? ", ATL2_ATTRIBUTES_VERBOSE " : "") +
-                "WHERE ATL2_ATTRIBUTES.LOGBOOK = M.LOGBOOK " +
-                "AND M.MESS_ID=ATL2_ATTRIBUTES.MESS_ID " +
-                "AND ATL2_ATTRIBUTES.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID " +
-                (qp.getRunNumber() != null ? " AND ATL2_ATTRIBUTES_VERBOSE.MESS_ID=ATL2_ATTRIBUTES.MESS_ID AND ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME=ATL2_ATTRIBUTES.ATTR_NAME AND ATL2_ATTRIBUTES_VERBOSE.LOGBOOK=ATL2_ATTRIBUTES.LOGBOOK AND ATL2_ATTRIBUTES_VERBOSE.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID " : "") +
-                "GROUP BY M.MESS_ID " +
-                "ORDER by M.MESS_ID DESC) ATTRIBUTES " +
-                "ON MESSAGE.MESS_ID = ATTRIBUTES.MESS_ID " +
-                criteria_query +
-                (criteria_query.equals("") ? " WHERE ROWNUM <= :num_of_rows" : " AND ROWNUM <= :num_of_rows");
+        String sql = "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, " +
+        "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.username, d_messages.BODY " +
+        "FROM d_messages,d_sa4message, system_affected,message_type " +
+        "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id " +
+        "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id  "+
+        (defaultNumberOfMonthsToQuery != null ? "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+defaultNumberOfMonthsToQuery+" month) " :"") +
+        (qp.getStartDate() != null ? " AND  d_messages.DATE_TIME >= '" + qp.getStartDate() + "' " : "") +
+        (qp.getEndDate() != null ? " AND  d_messages.DATE_TIME < '" + qp.getEndDate() + "' " : "") +
+         criteria_query +
+         " group by d_messages.MESSAGE_ID LIMIT :num_of_rows ";
 
         log.info(sql);
 
         try {
-
-
             //Define parameters
             Map<String, Object> parameters = new HashMap<String, Object>();
             parameters.put("num_of_rows", numberOfMessages);
-
-            //Compute first message ID for the desired page
-            //int firstIDPerPage = lastMessageID - (page==1?0:((page-1))*limit);
-            //parameters.put("last_id", firstIDPerPage);
-            //Page cannot be null
-            //parameters.put("begin_pagination", page==1?0:((page-1)*numberOfMessages));
-            //parameters.put("end_pagination", (page*numberOfMessages));
-            //log.trace("begin " +parameters.get("begin_pagination")+ "end "+parameters.get("end_pagination"));
-
+            parameters.put("LOGBOOK",logbookID);
 
             long start = System.currentTimeMillis();
             List<Message> atls = namedParameterJdbcTemplateMsg.query(sql, parameters, new MessageMapper());
@@ -654,8 +545,6 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             log.error(eDAE.getMessage());
             throw eDAE;
         }
-
-
     }
 
 
@@ -795,11 +684,11 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Override
     public Attachment getAttachment(Long messageID, Long attachmentID) {
 
-        String sql = " SELECT * FROM ATL2_BLOB  WHERE ATTACH_ID =  " + attachmentID;
+        String sql = "select CONTENT from d_attach4message where attach_id = "+attachmentID;
         //BE CAREFUL HANDINGLING STREAM! JDBC CLOSE THE CONNECTION JUST AFTER THE QUERY, SO TRANSFORMATIONS
         // HAVE TO BE DONE INTO THE ROWMAPPER FUNCTION
-        byte[] ba = jdbcTemplateMsg.queryForObject(sql, new FileMapper());
-        String sqlForName = " SELECT FILENAME FROM ATL2_ATTACHMENTS  WHERE MESS_ID = " + messageID + " AND ATTACH_ID=" + attachmentID;
+        byte[] ba =jdbcTemplateMsg.queryForObject(sql, new FileMapper());
+        String sqlForName = " SELECT FILENAME FROM  d_attach4message WHERE message_id = " + messageID + " AND attach_id=" + attachmentID;
         String fileName = jdbcTemplateMsg.queryForObject(sqlForName, String.class);
         return new Attachment(attachmentID, fileName, ba);
 
@@ -815,8 +704,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     private static class FileMapper implements RowMapper<byte[]> {
         public byte[] mapRow(ResultSet rs, int rowNum) throws SQLException {
-            try {
-                return IOUtils.toByteArray(rs.getBinaryStream(2));
+             try {
+                 return IOUtils.toByteArray(rs.getBinaryStream(1));
             } catch (IOException e) {
                 // TODO Auto-generated catch block
                 e.printStackTrace();
@@ -826,10 +715,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     }
 
     private static class MessageMapper implements RowMapper<Message> {
-
         LobHandler lobHandler = new DefaultLobHandler();
-
-
         public Message mapRow(ResultSet rs, int rowNum) throws SQLException {
 
             Message message = new Message();
@@ -980,15 +866,13 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     }
 
-
     @Override
     public void setHasReplies(int logbookid, long id) {
         /**
          * Update HAS_REPLIES field of the message
          */
-        namedParameterJdbcTemplateMsg.update("UPDATE ATL2_METADATA SET HAS_REPLIES = 1 WHERE MESS_ID = :MESS_ID AND LOGBOOK=:LOGBOOKID",
-                new MapSqlParameterSource().addValue("MESS_ID", id).addValue("LOGBOOKID", logbookid));
-
+        namedParameterJdbcTemplateMsg.update("update d_messages set has_replies=1 where logbook_id=:LOGBOOKID and message_id=:REPLY_ID ",
+                new MapSqlParameterSource().addValue("REPLY_ID", id).addValue("LOGBOOKID", logbookid));
     }
 
     //METHODS  USED BY THE WEB INTERFACE
@@ -1207,6 +1091,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             log.error(eDAE.getMessage());
             throw eDAE;
         }
+
     }
 
     private LobHandler lobHandler = new DefaultLobHandler();
@@ -1214,6 +1099,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @SuppressWarnings("unchecked")
     @Transactional(readOnly = true)
     public void streamImage(final String fileID, final OutputStream contentStream) throws DataAccessException {
+        log.debug("Get image with attachment ID:"+fileID);
         jdbcTemplateMsg.query(
                 "select CONTENT from d_attach4message where attach_id=?", new Object[] {fileID},
                 new AbstractLobStreamingResultSetExtractor() {
@@ -1493,32 +1379,55 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             }
         }
 
-        for (Iterator<String> i = ne.getOptattrlist().iterator(); i.hasNext(); ) {
-            String optnameval = (String) i.next();
-            String[] optsplit = optnameval.split("=");
-            log.info(optsplit[0] + " and the value " + optsplit[1]);
+        if(ne.getOptions()!=null && !ne.getOptions().getList().isEmpty()) {
+            for (Option opt : ne.getOptions().getList()) {
+                log.debug("Opt: " + opt.getName() + " " + opt.getValue());
+                String insert_optattr =
+                        "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                "from options " +
+                                "where options.opt_name=:OPTION_NAME ";
 
-            String insert_optattr =
-            "insert into d_option4message(message_id,logbook_id,option_id,option_value) "+
-            "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_NAME "+
-            "from options "+
-            "where options.opt_name=:OPTION_VALUE ";
+                try {
+                    int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
+                            .addValue("LOGBOOKID", logbookid)
+                            .addValue("MESS_ID", nextid)
+                            .addValue("OPTION_NAME", opt.getName())
+                            .addValue("OPTION_VALUE", opt.getValue()));
 
-            try {
-                int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
-                        .addValue("LOGBOOKID", logbookid)
-                        .addValue("MESS_ID", nextid)
-                        .addValue("OPTION_NAME", optsplit[0])
-                        .addValue("OPTION_VALUE", optsplit[1]));
+                    return_value = true;
+                } catch (EmptyResultDataAccessException erDAE) {
+                    log.error(erDAE.getMessage());//throw erDAE;
+                } catch (DataAccessException eDAE) {
+                    log.error(eDAE.getMessage());//throw eDAE;
+                }
+                if(opt.getOptions()!=null && !opt.getOptions().getList().isEmpty()) {
+                for (Option inn : opt.getOptions().getList()) {
+                    log.debug("Inner opt: " + inn.getName() + " " + inn.getValue());
 
-                return_value = true;
-            } catch (EmptyResultDataAccessException erDAE) {
-                log.error(erDAE.getMessage());//throw erDAE;
-            } catch (DataAccessException eDAE) {
-                log.error(eDAE.getMessage());//throw eDAE;
+                    String insert_inneroptattr =
+                            "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                    "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                    "from options " +
+                                    "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
+
+                    try {
+                        int count = namedParameterJdbcTemplateMsg.update(insert_inneroptattr, new MapSqlParameterSource()
+                                .addValue("LOGBOOKID", logbookid)
+                                .addValue("MESS_ID", nextid)
+                                .addValue("OPTION_NAME", inn.getName())
+                                .addValue("OPTION_VALUE", inn.getValue())
+                                .addValue("PARENT_VALUE", opt.getValue()));
+                        return_value = true;
+                    } catch (EmptyResultDataAccessException erDAE) {
+                        log.error(erDAE.getMessage());//throw erDAE;
+                    } catch (DataAccessException eDAE) {
+                        log.error(eDAE.getMessage());//throw eDAE;
+                    }
+                }
+                }
             }
         }
-
         if (ne.getImagelist().isEmpty() == false) {
             for (Iterator<Image> i = ne.getImagelist().iterator(); i.hasNext(); ) {
                 Image img = (Image) i.next();
@@ -1692,31 +1601,53 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             }
         }
 
-        for (Iterator<String> i = e.getOptattrlist().iterator(); i.hasNext(); ) {
-            String optnameval = (String) i.next();
-            String[] optsplit = optnameval.split("=");
-            log.info(optsplit[0] + " and the value " + optsplit[1]);
+        if(e.getOptions()!=null && !e.getOptions().getList().isEmpty()) {
+            for (Option opt : e.getOptions().getList()) {
+                log.debug("Opt: " + opt.getName() + " " + opt.getValue());
+                String insert_optattr =
+                        "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                "from options " +
+                                "where options.opt_name=:OPTION_NAME ";
 
-            String insert_optattr =
-            "insert into d_option4message(message_id,logbook_id,option_id,option_value) "+
-            "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_NAME "+
-            "from options "+
-            "where options.opt_name=:OPTION_VALUE ";
+                try {
+                    int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
+                            .addValue("LOGBOOKID", logbookid)
+                            .addValue("MESS_ID", newid)
+                            .addValue("OPTION_NAME", opt.getName())
+                            .addValue("OPTION_VALUE", opt.getValue()));
 
-            try {
-                int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
-                        .addValue("LOGBOOKID", logbookid)
-                        .addValue("MESS_ID", newid)
-                        .addValue("OPTION_NAME", optsplit[0])
-                        .addValue("OPTION_VALUE", optsplit[1]));
+                    return_value = true;
+                } catch (EmptyResultDataAccessException erDAE) {
+                    log.error(erDAE.getMessage());//throw erDAE;
+                } catch (DataAccessException eDAE) {
+                    log.error(eDAE.getMessage());//throw eDAE;
+                }
+                if(opt.getOptions()!=null && !opt.getOptions().getList().isEmpty()) {
+                    for (Option inn : opt.getOptions().getList()) {
+                        log.debug("Inner opt: " + inn.getName() + " " + inn.getValue());
 
-                return_value = true;
-            } catch (EmptyResultDataAccessException erDAE) {
-                return_value=false;
-                log.error(erDAE.getMessage());//throw erDAE;
-            } catch (DataAccessException eDAE) {
-                return_value=false;
-                log.error(eDAE.getMessage());//throw eDAE;
+                        String insert_inneroptattr =
+                                "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                        "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                        "from options " +
+                                        "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
+
+                        try {
+                            int count = namedParameterJdbcTemplateMsg.update(insert_inneroptattr, new MapSqlParameterSource()
+                                    .addValue("LOGBOOKID", logbookid)
+                                    .addValue("MESS_ID", newid)
+                                    .addValue("OPTION_NAME", inn.getName())
+                                    .addValue("OPTION_VALUE", inn.getValue())
+                                    .addValue("PARENT_VALUE", opt.getValue()));
+                            return_value = true;
+                        } catch (EmptyResultDataAccessException erDAE) {
+                            log.error(erDAE.getMessage());//throw erDAE;
+                        } catch (DataAccessException eDAE) {
+                            log.error(eDAE.getMessage());//throw eDAE;
+                        }
+                    }
+                }
             }
         }
 
