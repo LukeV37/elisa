@@ -559,10 +559,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 			"OR "+
 			" (opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME ))) "+
 			"AND ID=OPTION_ID "+
-			"AND OPTION_NAME=:OPTION_NAME ";
+			"AND OPT_NAME=:OPTION_VALUE ";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-			.addValue("OPTION_NAME", option_value)
+			.addValue("OPTION_VALUE", option_value)
 			.addValue("MT_NAME", mt_name);
 
 		try{
