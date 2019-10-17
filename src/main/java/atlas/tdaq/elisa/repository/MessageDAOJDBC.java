@@ -2042,50 +2042,59 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     log.error(eDAE.getMessage());//throw eDAE;
                 }
             }
-
-            for (Iterator<String> i=ne.getOptattrlist().iterator();i.hasNext();){
-                String optnameval=(String)i.next();
-                //System.out.println("each opt in collection "+optnameval);
-                String[] optsplit=optnameval.split("=");
-                log.info(optsplit[0].toUpperCase()+" and the value "+optsplit[1]);
-		        /*SELECT 70, 132810, ATL2_STRING2ID_ATTR_NAME.ID,
-		        decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR='Muon Run Summary'),0,0, ATL2_STRING2ID_ATTR_OPT.ID),
-		        decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR='Muon Run Summary'),0,'Muon Run Summary',NULL)
-		        FROM  ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME
-		        WHERE ATL2_STRING2ID_ATTR_NAME.STR='DQ_TYPE' AND (ATL2_STRING2ID_ATTR_OPT.STR='Muon Run Summary' OR NOT EXISTS(SELECT * from ATL2_STRING2ID_ATTR_OPT where ATL2_STRING2ID_ATTR_OPT.STR='Muon Run Summary'))
-		        AND ROWNUM=1
-
-		        SELECT 70, 132810, ATL2_STRING2ID_ATTR_NAME.ID,
-		        decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR='1234'),0,0, ATL2_STRING2ID_ATTR_OPT.ID),
-		        decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR='1234'),0,'1234',NULL)
-		        FROM  ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME
-		        WHERE ATL2_STRING2ID_ATTR_NAME.STR='RS_RUNNUMBER' AND (ATL2_STRING2ID_ATTR_OPT.STR='1234' OR NOT EXISTS(SELECT * from ATL2_STRING2ID_ATTR_OPT where ATL2_STRING2ID_ATTR_OPT.STR='1234'))
-		        AND ROWNUM=1
-				*/
-
+            if(ne.getOptions()!=null && !ne.getOptions().getList().isEmpty()) {
+            for (Option opt : ne.getOptions().getList()) {
+                log.debug("Opt: " + opt.getName().toUpperCase() + " " + opt.getValue()); //ORACLE uses upper case ATTR names
                 String insert_optattr =
-                        "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )"+
-                                "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, "+
-                                "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,0, ATL2_STRING2ID_ATTR_OPT.ID), "+
-                                "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,:ATTR_OPT_STR,NULL) "+
-                                "FROM   ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME "+
+                        "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                                "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, " +
+                                "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,0, ATL2_STRING2ID_ATTR_OPT.ID), " +
+                                "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,:ATTR_OPT_STR,NULL) " +
+                                "FROM   ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME " +
                                 "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:ATTR_NAME_STR " +
-                                "AND (ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR OR NOT EXISTS(SELECT * from ATL2_STRING2ID_ATTR_OPT where ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR)) "+
+                                "AND (ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR OR NOT EXISTS(SELECT * from ATL2_STRING2ID_ATTR_OPT where ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR)) " +
                                 "AND ROWNUM=1 ";
 
                 try {
                     int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
-                            .addValue("LOGBOOK",logbookid)
-                            .addValue("MESS_ID",nextid)
-                            .addValue("ATTR_NAME_STR",optsplit[0].toUpperCase())
-                            .addValue("ATTR_OPT_STR",optsplit[1]));
+                            .addValue("LOGBOOK", logbookid)
+                            .addValue("MESS_ID", nextid)
+                            .addValue("ATTR_NAME_STR", opt.getName().toUpperCase())
+                            .addValue("ATTR_OPT_STR", opt.getValue()));
 
-                    return_value=true;
-                }catch(EmptyResultDataAccessException erDAE){
+                    return_value = true;
+                } catch (EmptyResultDataAccessException erDAE) {
                     log.error(erDAE.getMessage());//throw erDAE;
-                }catch(DataAccessException eDAE){
+                } catch (DataAccessException eDAE) {
                     log.error(eDAE.getMessage());//throw eDAE;
                 }
+                if (opt.getOptions() != null && !opt.getOptions().getList().isEmpty()) {
+                    for (Option inn : opt.getOptions().getList()) {
+                        log.debug("Inner opt: " + inn.getName() + " " + inn.getValue());
+
+                        String insert_inneroptattr =
+                                "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                        "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                        "from options " +
+                                        "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
+
+                        try {
+                            int count = namedParameterJdbcTemplateMsg.update(insert_inneroptattr, new MapSqlParameterSource()
+                                    .addValue("LOGBOOKID", logbookid)
+                                    .addValue("MESS_ID", nextid)
+                                    .addValue("OPTION_NAME", inn.getName())
+                                    .addValue("OPTION_VALUE", inn.getValue())
+                                    .addValue("PARENT_VALUE", opt.getValue()));
+                            return_value = true;
+                        } catch (EmptyResultDataAccessException erDAE) {
+                            log.error(erDAE.getMessage());//throw erDAE;
+                        } catch (DataAccessException eDAE) {
+                            log.error(eDAE.getMessage());//throw eDAE;
+                        }
+                    }
+                }
+            }
+
             }
 
             if(ne.getImagelist().isEmpty()==false){
@@ -2428,44 +2437,61 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     log.error(eDAE.getMessage());
                 }
             }
-            for (Iterator<String> i=e.getOptattrlist().iterator();i.hasNext();){
-                String optnameval=(String)i.next();
-                //System.out.println("each opt in collection "+optnameval);
-                String[] optsplit=optnameval.split("=");
-                log.info(optsplit[0].toUpperCase()+" and the value "+optsplit[1]);
 
-        	  /*String insert_optattr =
-    		  "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )"+
-    		  "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, ATL2_STRING2ID_ATTR_OPT.ID, NULL "+
-    		  "FROM   ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME "+
-    		  "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:ATTR_NAME_STR AND ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR ";
-				*/
 
+            if(e.getOptions()!=null && !e.getOptions().getList().isEmpty()) {
+            for (Option opt : e.getOptions().getList()) {
+                log.debug("Opt: " + opt.getName().toUpperCase() + " " + opt.getValue());
                 String insert_optattr =
-                        "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )"+
-                                "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, "+
-                                "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,0, ATL2_STRING2ID_ATTR_OPT.ID), "+
-                                "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,:ATTR_OPT_STR,NULL) "+
-                                "FROM   ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME "+
+                        "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                                "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, " +
+                                "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,0, ATL2_STRING2ID_ATTR_OPT.ID), " +
+                                "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,:ATTR_OPT_STR,NULL) " +
+                                "FROM   ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME " +
                                 "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:ATTR_NAME_STR " +
-                                "AND (ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR OR NOT EXISTS(SELECT * from ATL2_STRING2ID_ATTR_OPT where ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR)) "+
+                                "AND (ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR OR NOT EXISTS(SELECT * from ATL2_STRING2ID_ATTR_OPT where ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR)) " +
                                 "AND ROWNUM=1 ";
-
 
 
                 try {
                     int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
-                            .addValue("LOGBOOK",logbookid)
-                            .addValue("MESS_ID",newid)
-                            .addValue("ATTR_NAME_STR",optsplit[0].toUpperCase())
-                            .addValue("ATTR_OPT_STR",optsplit[1]));
+                            .addValue("LOGBOOK", logbookid)
+                            .addValue("MESS_ID", newid)
+                            .addValue("ATTR_NAME_STR", opt.getName().toUpperCase())
+                            .addValue("ATTR_OPT_STR", opt.getValue()));
 
-                    return_value=true;
-                }catch(EmptyResultDataAccessException erDAE){
+                    return_value = true;
+                } catch (EmptyResultDataAccessException erDAE) {
                     log.error(erDAE.getMessage());
-                }catch(DataAccessException eDAE){
+                } catch (DataAccessException eDAE) {
                     log.error(eDAE.getMessage());
                 }
+                if (opt.getOptions() != null && !opt.getOptions().getList().isEmpty()) {
+                    for (Option inn : opt.getOptions().getList()) {
+                        log.debug("Inner opt: " + inn.getName() + " " + inn.getValue());
+
+                        String insert_inneroptattr =
+                                "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                        "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                        "from options " +
+                                        "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
+
+                        try {
+                            int count = namedParameterJdbcTemplateMsg.update(insert_inneroptattr, new MapSqlParameterSource()
+                                    .addValue("LOGBOOKID", logbookid)
+                                    .addValue("MESS_ID", newid)
+                                    .addValue("OPTION_NAME", inn.getName())
+                                    .addValue("OPTION_VALUE", inn.getValue())
+                                    .addValue("PARENT_VALUE", opt.getValue()));
+                            return_value = true;
+                        } catch (EmptyResultDataAccessException erDAE) {
+                            log.error(erDAE.getMessage());//throw erDAE;
+                        } catch (DataAccessException eDAE) {
+                            log.error(eDAE.getMessage());//throw eDAE;
+                        }
+                    }
+                }
+            }
             }
 
             if(e.getImagelist().isEmpty()==false){
