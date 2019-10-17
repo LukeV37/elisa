@@ -1041,6 +1041,16 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     }
 
 
+    @Override
+    public void setHasReplies(int logbookid, long id) {
+        /**
+         * Update HAS_REPLIES field of the message
+         */
+        namedParameterJdbcTemplateMsg.update("UPDATE ATL2_METADATA SET HAS_REPLIES = 1 WHERE MESS_ID = :MESS_ID AND LOGBOOK=:LOGBOOKID",
+                new MapSqlParameterSource().addValue("MESS_ID", id).addValue("LOGBOOKID", logbookid));
+
+    }
+
     //MEthods used by the web interface
         /**
          * Main query with filters that have to be split up
