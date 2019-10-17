@@ -49,7 +49,8 @@ public class Entry implements Serializable{
     private String attachment_path;
     
     private List<String> optattrlist;
-    
+    private OptionList options;
+
     private String toRecipients;
 
     private Image image;
@@ -201,6 +202,16 @@ public class Entry implements Serializable{
 
 	public List<String> getOptattrlist() {
 		return optattrlist;
+	}
+
+	public OptionList getOptions() {
+		return options;
+	}
+
+	public void setOptions(OptionList optattrlist) {
+	    if(this.options==null)
+	        this.options = new OptionList();
+		this.options = optattrlist;
 	}
 
 	public void setImage(Image image) {

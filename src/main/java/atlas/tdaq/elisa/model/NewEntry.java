@@ -31,23 +31,16 @@ public class NewEntry {
     private String host_ip;
     @NotNull
     private String status;
-    private String prefilled;
     @NotNull
     private String subject;
     private String body;
-    private String optAttr;
-    private String[] optArr;
-    private int hasReplies;
     private long replyTo;
     private boolean hasAttach;
-    private String attachment_path;
     private List<String> optattrlist;
+    private OptionList options;
     private Image image;
     private List<Image> imagelist;
-    //private String[] toRecipients;
-    private String toRecipients;
-    private String sendEmailNotification;
-    
+
 	public void setMt_type(String mt_type) {
 		this.mt_type = mt_type;
 	}
@@ -117,14 +110,6 @@ public class NewEntry {
 		return status;
 	}
 
-	public void setPrefilled(String prefilled) {
-		this.prefilled = prefilled;
-	}
-
-	public String getPrefilled() {
-		return prefilled;
-	}
-
 	public void setSubject(String subject) {
 		this.subject = subject;
 	}
@@ -139,22 +124,6 @@ public class NewEntry {
 
 	public String getBody() {
 		return body;
-	}
-
-	public void setOptAttr(String optAttr) {
-		this.optAttr = optAttr;
-	}
-
-	public String getOptAttr() {
-		return optAttr;
-	}
-
-	public void setHasReplies(int hasReplies) {
-		this.hasReplies = hasReplies;
-	}
-
-	public int getHasReplies() {
-		return hasReplies;
 	}
 
 	public void setReplyTo(long replyTo) {
@@ -173,30 +142,22 @@ public class NewEntry {
 		return hasAttach;
 	}
 
-	public void setAttachment_path(String attachment_path) {
-		this.attachment_path = attachment_path;
-		if((attachment_path.equals("") || attachment_path==null)==true) this.setHasAttach(false);
-		else this.setHasAttach(true);
-	}
-
-	public String getAttachment_path() {
-		return attachment_path;
-	}
-
-	public void setOptArr(String[] optArr) {
-		this.optArr = optArr;
-	}
-
-	public String[] getOptArr() {
-		return optArr;
-	}
-
 	public void setOptattrlist(List<String> optattrlist) {
 		this.optattrlist = optattrlist;
 	}
 
 	public List<String> getOptattrlist() {
 		return optattrlist;
+	}
+
+	public OptionList getOptions() {
+		return options;
+	}
+
+	public void setOptions(OptionList optattrlist) {
+	    if(this.options==null)
+	        this.options = new OptionList();
+		this.options = optattrlist;
 	}
 
 	public void setImage(Image image) {
@@ -216,20 +177,25 @@ public class NewEntry {
 	public List<Image> getImagelist() {
 		return imagelist;
 	}
+	@Override
+	public String toString() {
+	    StringBuilder sb = new StringBuilder();
+	    sb.append("subject: "+subject+" -- ");
+	    sb.append("author: "+author+" -- ");
+	    sb.append("body: "+body+" -- ");
+	    sb.append("message_type: "+mt_type+" -- ");
+	    //sb.append("systems_affected: "+systemsAffected.getListString()+" -- ");
+	    if(options!=null&&!options.getList().isEmpty()){
+	        sb.append("options: ");
+	        for(Option o:options.getList()) {
+	            sb.append("[ ");
+	            sb.append(o);
+	            sb.append( "] ");
+	        }
+	    }
 
-	public void setToRecipients(String toRecipients) {
-		this.toRecipients = toRecipients;
+	    return sb.toString();
+
 	}
 
-	public String getToRecipients() {
-		return toRecipients;
-	}
-
-	public void setSendEmailNotification(String sendEmailNotification) {
-		this.sendEmailNotification = sendEmailNotification;
-	}
-
-	public String getSendEmailNotification() {
-		return sendEmailNotification;
-	}
 }
