@@ -343,26 +343,4 @@ public class RestServerController {
         //notificationModel.put("emailrecipients",egroupslist);
         return egroupslist;
     }
-
-     /**
-     * Attachment viewer
-     * @param name: filename as appears in the database
-     * @param fileID: the attachment ID as retrieved from the database
-     * @param request: needed to get the attachment mimetype
-     * @param response
-     * @throws IOException
-     */
-    @GetMapping("attachment")
-    public void viewAttachment(@RequestParam("name") String name, @RequestParam("fileID") String fileID, HttpServletRequest request, HttpServletResponse response)
-    throws IOException {
-    	ServletContext servletContext = request.getSession().getServletContext();
-    	String mimetype = servletContext.getMimeType(name);
-    	/*if(mimetype==null){
-    		mimetype=imageDatabase.getAttachMimeType(fileID);
-    	}*/
-    	logger.debug("mimetype is "+mimetype);
-		response.setContentType(mimetype);
-    	imageDatabase.streamImage(fileID, response.getOutputStream());
-    }
-
 }
