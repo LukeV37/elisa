@@ -269,20 +269,11 @@ public class EmailNotificationImpl implements EmailNotification {
             	"Display:           " +mail_link+"display/"+em.getMessageID()+"\r\n"+
             	"Reply to:          " +mail_link+"replyTo/" +em.getMessageID()+"\r\n"+
             	"Edit:              " +mail_link+"edit/"+em.getMessageID()+"\r\n";
-            	/*List<Attachments> ll=em.getAttachmentData();
-		        if(ll!=null && ll.size()!=0){
-		        	text+="Attachments:       ";
-		        	for (Iterator<Attachments> it=ll.iterator();it.hasNext(); ){
-		        		Attachments a=(Attachments)it.next();
-		        		text+=mail_link+"attachment?name="+a.getFilename()+"&fileID="+a.getAttach_ID()+" \r\n";        			
-		        		if(it.hasNext()==true) text+="                   ";
-		        	}
-		        }*/
 		        if(em.getAttachments()!=null){
                         text+="Attachments:       ";
                         for(Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext();){
                                 Attachment a=(Attachment)it.next();
-                                text+=mail_link+"attachment?name="+a.getFileName()+"&fileID="+a.getID()+" \r\n";
+                                text+=mail_link+"api/messages/"+em.getMessageID()+"/attachments/"+a.getID()+" \r\n";
                                 if(it.hasNext()==true) text+="                   ";
                         }
                 }
@@ -292,20 +283,11 @@ public class EmailNotificationImpl implements EmailNotification {
 	        	"Display:           " +mail_link+"display/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n"+
 				"Reply to:          " +mail_link+"replyTo/" +em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n"+
 	     	    "Edit:              " +mail_link+"edit/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n";
-		        /*List<Attachments> ll=em.getAttachmentData();
-		        if(ll!=null && ll.size()!=0){
-		        	text+="Attachments:       ";
-		        	for (Iterator<Attachments> it=ll.iterator();it.hasNext(); ){
-		        		Attachments a=(Attachments)it.next();
-		        		text+=mail_link+"attachment?name="+a.getFilename()+"&fileID="+a.getAttach_ID()+"?logbook="+em.getLogbookName()+" \r\n";        			
-		        		if(it.hasNext()==true) text+="                   ";
-		        	}
-		        }*/
 		        if(em.getAttachments()!=null){
                         text+="Attachments:       ";
                         for(Iterator<Attachment> it=em.getAttachments().getList().iterator();it.hasNext();){
                                 Attachment a=(Attachment)it.next();
-                                text+=mail_link+"attachment?name="+a.getFileName()+"&fileID="+a.getID()+"?logbook="+em.getLogbookName()+" \r\n";
+                                text+=mail_link+"api/"+em.getLogbookName()+"messages/"+em.getMessageID()+"/attachments/"+a.getID()+" \r\n";
                             if(it.hasNext()==true) text+="                   ";
                     }
                 }
