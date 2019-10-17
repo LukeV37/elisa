@@ -2,6 +2,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@page import="java.util.*" %>
 <c:set var="jspEntrList" value="${entries}" scope="session"/>
 <c:set var="cols" value="${addCols}" scope="session"/>
+<c:set var="logbookName" value="${logbookName}" scope="session"/>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><!DOCTYPE html>
 <html>
   <head>
@@ -331,10 +332,10 @@ function tab_optimizeSize()
 		var txt="";
 		var filename="";
 		var attach_ID="";
+		var logbookName="${logbookName}";
 		//tell the post to be syncronous with the rest
 		$.ajaxSetup({async: false});
 		$.post("detailEntry.htm", { messID: aData[4]}, function(data) {
-   			//alert("Data Loaded: " + data.body); 
    			//txt=data.aaData;
    			txt=data.body;
    			filename=data.attach_filename;
@@ -377,15 +378,14 @@ function tab_optimizeSize()
                }
                //alert(filenameOnly);
                //need to set fileID as request attribute not to be passed in clear in the request  
- 			   var linkURL = "<c:url value='/attachment?name="+filenameOnly+"&fileID="+splitAttachIdsArr[i]+"'/>"
+ 			   var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+aData[4]+"/attachments/"+splitAttachIdsArr[i]+"'/>"
 				
  			   //var linkURL = "<c:url value='attachment/"+filenameOnly+"'/>";
  			   //console.log(splitAttachIdsArr[i]);		   
  			   //console.log(fileExtension);
  			   if(fileExtension=="png"||fileExtension=="jpg"||fileExtension=="jpeg"||fileExtension=="img"||fileExtension=="bmp"
         		   ||fileExtension=="gif"|| fileExtension=="ico"){
-					sOut +="<a href="+linkURL+" target=\"_blank\"><img src=\"attachment?name="+filenameOnly+"&fileID="+splitAttachIdsArr[i]+"\" title=\""+filenameOnly+"\" width=\"100%\"></a>";
-					//sOut +="<a href="+linkURL+" target=\"_blank\"><img src=\"attachment/"+filenameOnly+"\" title=\""+filenameOnly+"\" width=\"100%\"></a>";
+					sOut +="<a href="+linkURL+" target=\"_blank\"><img src=\"api/"+logbookName+"/messages/"+aData[4]+"/attachments/"+splitAttachIdsArr[i]+"\" title=\""+filenameOnly+"\" width=\"100%\"></a>";
          		}else{
 					sOut+=" <a href="+linkURL+" title=\"Display in another window\" target=\"_blank\">"+filenameOnly+"</a> ";
 		   		}

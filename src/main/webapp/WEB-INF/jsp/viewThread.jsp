@@ -1,6 +1,7 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <c:set var="threadList" value="${threadList}" scope="session"/>
 <c:set var="Ddisplay" value="${target}" scope="session"/>
+<c:set var="logbookName" value="${logbookName}" scope="session"/>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <!DOCTYPE html>
 <html>

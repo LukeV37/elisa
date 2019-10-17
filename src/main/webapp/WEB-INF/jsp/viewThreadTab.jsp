@@ -149,11 +149,11 @@ function loadPrev(th) {
  								</c:choose>
  								<c:choose>
  									<c:when test="${fileExtension=='docx'||fileExtension=='doc'||fileExtension=='xls'||fileExtension=='ppt'||fileExtension=='pptx'|| fileExtension=='ps' || fileExtension=='eps' || fileExtension=='pdf' || fileExtension=='tiff' || fileExtension=='tif' || fileExtension=='txt' || fileExtension=='err' || fileExtension=='out' || fileExtension=='null'}">
-  			    						<c:set var="linkURL" value="${pageContext.request.contextPath}/attachment?name=${attachmentObj.fileName}&fileID=${attachmentObj.attach_ID}"></c:set>
+  			    						<c:set var="linkURL" value="${pageContext.request.contextPath}/api/${logbookName}/messages/${displayEntry.id}/attachments/${attachmentObj.attach_ID}"></c:set>
 							 			<a href="${linkURL}" title="Display in another window" target="_blank">${fn:substring(attachmentObj.fileName,14,-1)}</a>
  									</c:when>
 									<c:otherwise>
-										<a href='${pageContext.request.contextPath}/attachment?name=${attachmentObj.fileName}&fileID=${attachmentObj.ID}' target="_blank"><img src="${pageContext.request.contextPath}/attachment?name=${attachmentObj.fileName}&fileID=${attachmentObj.ID}" title="${fn:substring(attachmentObj.fileName,14,-1)}" width="100%"/></a>
+										<a href='${pageContext.request.contextPath}/api/${logbookName}/messages/${displayEntry.id}/attachments/${attachmentObj.ID}' target="_blank"><img src="${pageContext.request.contextPath}/api/messages/${displayEntry.id}/attachments/${attachmentObj.ID}" title="${fn:substring(attachmentObj.fileName,14,-1)}" width="100%"/></a>
 									</c:otherwise>
 								</c:choose>
 							</c:forEach>
