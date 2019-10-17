@@ -1910,58 +1910,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             return entry;
         }
 
-        public Entry getDetailedEntry(int logbookid,long id){
-            Entry entr=(Entry)getBodyForEntry(logbookid,id);
-            //List<Attachments> attach=getAttachmentsIDForEntry(logbookid,id);
-            List<Attachment> attach=getAttachmentsMetadata(logbookid,id);
-            entr.setAttachmentData(attach);
-            //System.out.println(entr.getAttachmentData().size());
-            return entr;
-        }
-
-        private Entry getBodyForEntry(int logbookid,long id) {
-            log.info("Run the query here for message ID="+id);
-            String detailSql=
-                    "SELECT "+
-                            "ATL2_METADATA.MESS_ID, "+
-                            "ATL2_METADATA.BODY "+
-                            "FROM "+
-                            "  ATL2_METADATA ATL2_METADATA " +
-                            "WHERE "+
-                            "ATL2_METADATA.LOGBOOK =:LOGBOOK "+
-                            "AND ATL2_METADATA.MESS_ID= "+id;
-            SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-            try {
-                Entry entry=namedParameterJdbcTemplateMsg.queryForObject(detailSql,namedParameters, new BodyEntryMapper());
-                return entry;
-            }catch(EmptyResultDataAccessException erDAE){
-                log.error(erDAE.getMessage());
-                throw erDAE;
-            }catch(DataAccessException eDAE){
-                log.error(eDAE.getMessage());
-                throw eDAE;
-            }
-        }
-        private static class BodyEntryMapper implements RowMapper<Entry> {
-
-            public Entry mapRow(ResultSet rs, int rowNum) throws SQLException {
-                //LobHandler lobHandler = new DefaultLobHandler();
-                Entry atr=new Entry();
-                atr.setId(rs.getLong(1));//MESS_ID
-                Atl2Metadata meta = new Atl2Metadata();
-                try {
-                    meta.setBodystr(rs.getClob(2));//BODY
-                    atr.setBody(meta.getBodystr());
-                    //here I get correct formatting.
-                    //System.out.println(atr.getBody());
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-                //atr.setBody( lobHandler.getClobAsString(rs, 2));
-                return atr;
-            }
-        }
-
         @Override
         public boolean saveEntry(int logbookid,long nextid, NewEntry ne) {
             boolean return_value=false;

@@ -1338,7 +1338,7 @@ public class WebServerController {
     public ModelAndView detailEntry(@RequestParam("messID") long messID) 
 	throws ServletException, IOException {
     	logger.info("Post html request for details for message: "+messID);
-    	Entry entryDetails=(Entry)messageDAO.getDetailedEntry(this.configDAO.getInputLogbookID(),messID);
+    	Entry entryDetails=(Entry)messageDAO.getEntry(this.configDAO.getInputLogbookID(),messID,null);
     	entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(),messID,entryDetails.getBody()));
     	    	
     	List<Attachment> images = entryDetails.getAttachmentData();

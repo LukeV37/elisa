@@ -696,9 +696,10 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     @Override
     public String getMessageBody(int logbookid, Long messageID) {
-        String sql = "SELECT BODY FROM ATL2_METADATA WHERE LOGBOOK=:LOGBOOKID AND MESS_ID=:MESS_ID";
-        return namedParameterJdbcTemplateMsg.queryForObject(sql, new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESS_ID", messageID), String.class);
-
+        String sql =
+                "SELECT d_messages.BODY FROM d_messages "+
+		        "WHERE d_messages.logbook_id=:LOGBOOKID AND d_messages.MESSAGE_ID=:MESSAGE_ID ";
+        return namedParameterJdbcTemplateMsg.queryForObject(sql, new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESSAGE_ID", messageID), String.class);
     }
 
 
@@ -1099,14 +1100,15 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @SuppressWarnings("unchecked")
     @Transactional(readOnly = true)
     public void streamImage(final String fileID, final OutputStream contentStream) throws DataAccessException {
-        log.debug("Get image with attachment ID:"+fileID);
+        //use REST API getAttachment
+        /*log.debug("Get image with attachment ID:"+fileID);
         jdbcTemplateMsg.query(
                 "select CONTENT from d_attach4message where attach_id=?", new Object[] {fileID},
                 new AbstractLobStreamingResultSetExtractor() {
                     protected void streamData(ResultSet rs) throws SQLException, IOException {
                         FileCopyUtils.copy(lobHandler.getBlobAsBinaryStream(rs, 1), contentStream);
                     }
-                });
+                });*/
     }
 
     @Transactional
@@ -1279,50 +1281,6 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         }
 
         return entry;
-    }
-
-    public Entry getDetailedEntry(int logbookid, long id) {
-        Entry entr = (Entry) getBodyForEntry(logbookid, id);
-        List<Attachment> attach = getAttachmentsMetadata(logbookid, id);
-        entr.setAttachmentData(attach);
-        return entr;
-    }
-
-    private Entry getBodyForEntry(int logbookid, long id) {
-        log.info("Run the query here for logbookid = "+logbookid+" and message ID=" + id);
-        String detailSql =
-                "SELECT d_messages.MESSAGE_ID,d_messages.BODY "+
-		        "FROM d_messages "+
-		        "WHERE d_messages.logbook_id=:LOGBOOK AND d_messages.MESSAGE_ID= "+id;
-
-        SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-        try {
-            Entry entry = namedParameterJdbcTemplateMsg.queryForObject(detailSql, namedParameters, new BodyEntryMapper());
-            return entry;
-        } catch (EmptyResultDataAccessException erDAE) {
-            log.error(erDAE.getMessage());
-            throw erDAE;
-        } catch (DataAccessException eDAE) {
-            log.error(eDAE.getMessage());
-            throw eDAE;
-        }
-    }
-
-    private static class BodyEntryMapper implements RowMapper<Entry> {
-
-        public Entry mapRow(ResultSet rs, int rowNum) throws SQLException {
-            //LobHandler lobHandler = new DefaultLobHandler();
-            Entry atr = new Entry();
-            atr.setId(rs.getLong(1));//MESS_ID
-            Atl2Metadata meta = new Atl2Metadata();
-            try {
-                meta.setBodystr(rs.getClob(2));//BODY
-                atr.setBody(meta.getBodystr());
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            return atr;
-        }
     }
 
     @Override
