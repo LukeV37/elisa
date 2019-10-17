@@ -3,6 +3,7 @@ package atlas.tdaq.elisa.controller;
 import atlas.tdaq.elisa.model.*;
 import atlas.tdaq.elisa.repository.*;
 import atlas.tdaq.elisa.service.*;
+import net.bytebuddy.dynamic.scaffold.MethodGraph;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -27,19 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.Calendar;
+import java.util.*;
 
 @Controller
 //@RequestMapping("/")
@@ -53,6 +42,7 @@ public class WebServerController {
     //private List<Entry> entrList;
     private List<String> mtlist,salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
+
 	private List<String> extra_columns = new ArrayList<String>();
 	private String def_logbook;
 	private Integer target=1;
@@ -166,18 +156,22 @@ public class WebServerController {
 				ne.setSaArr(sas);	
 		}
 	try{	
-		List<String> myCollection = new ArrayList<String>();		
+		List<String> myCollection = new ArrayList<String>();
+		List<Option> options =new LinkedList<>();
 		
 		String[] opt1_list=request.getParameterValues("level1mt");
 		if(opt1_list!=null){
 			for(int i=0;i<opt1_list.length;i++){
+				Option l1o=new Option();
 				String opt1=opt1_list[i];
 				logger.info("opt1: "+opt1);
 		        if(opt1 != null && !opt1.equals("Choose one")) {
 		        	String tmp=this.configDAO.getOptionAttrName(ne.getMt_type(), opt1,null);
 		        	logger.info(tmp);
 		        	myCollection.add(tmp+"="+opt1);
+		        	l1o.setName(tmp);l1o.setValue(opt1);
 		        }
+
 		        /*else {
 		        	List attrlist=this.configDAO.getL1OptionsByMT(ne.getMt_type());
 		        	for (Iterator it=attrlist.iterator();it.hasNext();){
@@ -192,37 +186,47 @@ public class WebServerController {
 		        }*/
 		String[] opt2_list=request.getParameterValues("level2mt");
 		if(opt2_list!=null){
+			List<Option> inneroptions =new LinkedList<>();
 			for(int j=0;j<opt2_list.length;j++){
+				Option l2o = new Option();
 				String opt2=opt2_list[j];
 				if(opt2 != null && !opt2.equals("Choose one")) {
 					String tmp=this.configDAO.getOptionAttrName(ne.getMt_type(), opt2,opt1);
 					logger.info(tmp);
 					myCollection.add(tmp+"="+opt2);
+					l2o.setName(tmp);l2o.setValue(opt2);inneroptions.add(l2o);
 				}
 			}
+			l1o.setOptions(new OptionList(inneroptions));
 		}
-			}
+		options.add(l1o);
 		}
-		
+		}
 		String[] textbox_attr_l1=request.getParameterValues("level1mt_attr");
 		if(textbox_attr_l1!=null){
-		for (int k=0;k<textbox_attr_l1.length;k++){ 
+		for (int k=0;k<textbox_attr_l1.length;k++){
+			Option to=new Option();
 			//System.out.println("this is a textbox attr name: "+textbox_attr_l1[k]);
 			String textbox_value=request.getParameter(textbox_attr_l1[k]);
 			//System.out.println("this is a textbox value: "+textbox_value);
 			myCollection.add(textbox_attr_l1[k]+"="+textbox_value);
+			to.setName(textbox_attr_l1[k]);to.setValue(textbox_value);
+			options.add(to);
 		}}
 		String[] textbox_attr_l2=request.getParameterValues("level2mt_attr");
 		if(textbox_attr_l2!=null){
-		for (int k=0;k<textbox_attr_l2.length;k++){ 
+		for (int k=0;k<textbox_attr_l2.length;k++){
+			Option t2o=new Option();
 			String textbox_value=request.getParameter(textbox_attr_l2[k]);
 			//System.out.println("this is a textbox attr name: "+textbox_attr_l2[k]);
 			//System.out.println("this is a textbox value: "+textbox_value);
 			myCollection.add(textbox_attr_l2[k]+"="+textbox_value);
+			t2o.setName(textbox_attr_l2[k]); t2o.setValue(textbox_value);
+			options.add(t2o);
 		}}
 
 		ne.setOptattrlist(myCollection);
-		
+		ne.setOptions(new OptionList(options));
 		
 	}catch(EmptyResultDataAccessException erDAE){
 		logger.error("Exception in Controller: "+erDAE.getMessage());
@@ -1006,15 +1010,9 @@ public class WebServerController {
 			//look in the hashTable for last entrList for a given user
 	    	if(this.userDefaultList.containsKey(username)==false){
 	    		logger.info("search=on No entries list available yet for user '"+username+"', get data from DB.");
-	    	   		//entrList=messageDAO.getAllList(this.configDAO.getInputLogbookID(),this.def_xmonths,this.def_rlimit);
-	       	    	//replace last search result
-	    	   		//logger.info("Add list to the map");
-	       	    	//this.userDefaultList.put(username, entrList);
 	    	}
 	    	else {
 	    		logger.info("Use existing entries list for user '"+username+"'.");
-	    		//entrList=(List<Entry>) this.userDefaultList.get(username);
-	    		//entrList.addAll((List<Entry>) this.userDefaultList.get(username));
 	    	}
 	    	}
 	    	else {
@@ -1042,8 +1040,8 @@ public class WebServerController {
 	    	throw eDAE;
 	    }    	
 	    myModel.put("mt_list",mtlist);
-    	
-	    
+
+
 		try {
 		// If salist is already filled in when starting the app, it will not be called again. 
 		// In case user accesses another logbook using a request parameter, the SA will not be filled accordingly. 	
@@ -1055,7 +1053,7 @@ public class WebServerController {
 	    	logger.error("Exception in Controller: "+eDAE.getMessage());
 	    	throw eDAE;
 	    }
-	    		
+
 	    myModel.put("salist",salist);
     	
         myModel.put("ne", new NewEntry());
@@ -1065,6 +1063,7 @@ public class WebServerController {
         if(request.getSession().getAttribute("cols")==null) extra_columns.clear();
         logger.info("extra cols "+extra_columns.size());
         myModel.put("addCols", extra_columns);
+        myModel.put("logbookName",logbookname);
     	return new ModelAndView("viewList",myModel);
 
     }
@@ -1419,12 +1418,6 @@ public class WebServerController {
 		//call editEntryIDForm
 		return new ModelAndView("redirect:edit/"+messID);		
 	}
-    @RequestMapping("imageContent.htm")
-    public ModelAndView imageContent(@RequestParam("name") String name, @RequestParam("fileID") String fileID, HttpServletRequest request, HttpServletResponse response) {
-    	//call viewAttachment
-    	//viewAttachment(name,fileID,request,response);
-    	return new ModelAndView("redirect:attachment?name="+name+"&fileID="+fileID);
-    }
 	@RequestMapping("displayThreadID.htm")
     public ModelAndView displayThreadID(@RequestParam("threadID") long threadID, @RequestParam(value="display", required=true) int display, @RequestParam(value="expand", required=false) Long mID) {
 		//call displayEntryID
