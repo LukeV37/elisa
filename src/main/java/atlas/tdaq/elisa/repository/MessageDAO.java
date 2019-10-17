@@ -17,6 +17,7 @@ public interface MessageDAO {
     public Attachment createAttachment(int logbookid, Long messageID, InputStream inputStream, long l, String originalFilename);
     public List<Attachment> getAttachmentsMetadata(int logbookid, Long messageID);
     public Attachment getAttachment(Long messageID, Long attachmentID);
+    public void setHasReplies(int logbookid, long id);
 
     //from MetadataDAO
     public List<Entry> getEntriesWithFilter(int logbookid, List<String> extra_cols);
