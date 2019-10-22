@@ -124,159 +124,49 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     public Message createMessage(Message m) {
 
         log.trace("Creating new message with subject " + m.getSubject());
-        //log.debug("logbookid="+m.getLogbook());
-        //Get the next message ID, and atomically increment it
         //TODO be atomic!
-        long nextID = (int) jdbcTemplateMsg.queryForObject("SELECT NEXT_ID FROM ATL2_MID_SEQUENCE WHERE LOGBOOK= " + m.getLogbook() + " ", Integer.class);
-        try {
-            int count = jdbcTemplateMsg.update("UPDATE ATL2_MID_SEQUENCE SET NEXT_ID=NEXT_ID + 1 WHERE LOGBOOK= " + m.getLogbook() + " ");
-            if (count == 0) {
-                log.error("Can not set the next message id.");
-                throw new RuntimeException("ERROR: can not set the next message id.");
-            }
-        } catch (DataAccessException eDAE) {
-            log.error(eDAE.getMessage());
-            throw new RuntimeException(eDAE.getMessage());
-        }
-
+        long nextID = retrieveNextIdAvailable(m.getLogbook());
         log.trace("Next message ID :" + nextID);
-
 
         if (m.getThreadHead() == 0L)
             m.setThreadHead(nextID);
 
-
         String insert_metadata =
-                "INSERT INTO " +
-                        "ATL2_METADATA ( LOGBOOK, MESS_ID, DATE_TIME, HAS_REPLIES, REPLY_TO, THREAD_HEAD, HAS_ATTACHMENTS, ENCODING, BODY )" +
-                        "VALUES (:logbook," + nextID + ",:date,:hasReplies, :replyTo, :threadHead, :hasAttachments, :encoding, :body)";
-
-        //This extract the paramter from the Message bean using
-        //standard getter.  Be careful on JavaBean name convention
-        //getLogbook() -> logbook
-        SqlParameterSource namedParameters = new BeanPropertySqlParameterSource(m);
-
+                "insert into d_messages(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body ) " +
+                        "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
+        //DATE_TIME column is of type TIMESTAMP DEFAULT CURRENT_TIMESTAMP, so it gets inserted automatically.
         try {
-            int count = namedParameterJdbcTemplateMsg.update(insert_metadata, namedParameters);
-            if (count == 0) {
-                log.error("Can not update metadata table.");
-                throw new RuntimeException("ERROR: can not update metadata table.");
-            }
-            //this method does not throw EmptyResultDataAccessException, only DataAccessException
-            //}catch(EmptyResultDataAccessException erDAE){
-            //    log.error(erDAE.getMessage());   //throw erDAE;
-        } catch (DataAccessException eDAE) {
-            log.info(eDAE.getMessage());
-            throw new RuntimeException(eDAE.getMessage());
-        }
-
-        //log.trace("Author: "+ StringEscapeUtils.escapeSql(m.getAuthor()));
-        log.trace("Author: " + StringUtils.replace(m.getAuthor(), "'", "''") + "') ");
-
-        String insert_mandat_attributes =
-                "INSERT FIRST " +
-                        "WHEN attr_id=7 THEN " +
-                        "INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, 0, '" + StringUtils.replace(m.getAuthor(), "'", "''") + "') " +
-
-                        "WHEN attr_id=5 THEN " +
-                        "INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, 0, '" + m.getUsername() + "') " +
-
-                        "WHEN attr_id=6 THEN " +
-                        "INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, 0, '" + m.getHost_ip() + "') " +
-
-                        "WHEN attr_id=23 THEN " +
-                        "INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, 0, '" + StringUtils.replace(m.getSubject(), "'", "''") + "')" +
-
-                        "SELECT ATL2_STRING2ID_ATTR_NAME.ID  attr_id " +
-                        "FROM ATL2_STRING2ID_ATTR_NAME ATL2_STRING2ID_ATTR_NAME " +
-                        "WHERE ATL2_STRING2ID_ATTR_NAME.STR = 'USER' " +
-                        "OR ATL2_STRING2ID_ATTR_NAME.STR = 'REM_IP' " +
-                        "OR ATL2_STRING2ID_ATTR_NAME.STR = 'SUBJECT' " +
-                        "OR ATL2_STRING2ID_ATTR_NAME.STR = 'AUTHOR'";
-
-        try {
-            int count = namedParameterJdbcTemplateMsg.update(insert_mandat_attributes, new MapSqlParameterSource()
-                    .addValue("LOGBOOK", m.getLogbook())
-                    .addValue("MESS_ID", nextID));
-            if (count != 4) {
-                log.error("Can not insert Author or Username or hostip or Subject.");
-                throw new RuntimeException("ERROR: can not insert Author or Username or hostip or Subject.");
-            }
-            //this method does not throw EmptyResultDataAccessException, only DataAccessException
-            //}catch(EmptyResultDataAccessException erDAE){
-            //    log.error(erDAE.getMessage());//throw erDAE;
+            int count = namedParameterJdbcTemplateMsg.update(insert_metadata, new MapSqlParameterSource()
+                    .addValue("LOGBOOKID",m.getLogbook())
+                    .addValue("MESSAGE_ID",nextID)
+                    .addValue("MT",this.configDAO.getMTbyID(m.getMessageType()))
+                    .addValue("AUTHOR",StringUtils.replace(m.getAuthor(),"'","''"))
+                    .addValue("USERNAME",m.getUsername())
+                    .addValue("SUBJECT",StringUtils.replace(m.getSubject(),"'","''"))
+                    .addValue("HAS_REPLIES",0)
+                    .addValue("REPLY_TO",0)
+                    .addValue("THREAD_HEAD",m.getThreadHead())
+                    .addValue("HAS_ATTACHMENTS",(m.getHasAttachments()==1 ? 1 : 0))
+                    .addValue("STATUS",m.getStatus())
+                    .addValue("HOSTIP",m.getHost_ip())
+                    .addValue("BODY",m.getBody()));
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.error(erDAE.getMessage());
+            //throw erDAE;
         } catch (DataAccessException eDAE) {
             log.error(eDAE.getMessage());
-            throw new RuntimeException(eDAE.getMessage());
+            //throw eDAE;
         }
-
-        String insert_mt =
-                "INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                        "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, ATL2_STRING2ID_ATTR_OPT.ID, NULL " +
-                        "FROM ATL2_STRING2ID_ATTR_NAME, ATL2_STRING2ID_ATTR_OPT " +
-                        "WHERE (ATL2_STRING2ID_ATTR_NAME.STR='MESSAGE TYPE' AND ATL2_STRING2ID_ATTR_OPT.STR= '" + m.getMessageType() + "') " +
-                        "OR (ATL2_STRING2ID_ATTR_NAME.STR = 'STATUS' AND ATL2_STRING2ID_ATTR_OPT.STR= '" + m.getStatus() + "') " +
-                        "OR (ATL2_STRING2ID_ATTR_NAME.STR = 'VALID' AND ATL2_STRING2ID_ATTR_OPT.STR= '" + m.getValid() + "') " +
-                        "OR (ATL2_STRING2ID_ATTR_NAME.STR = 'AGENT_TYPE' AND ATL2_STRING2ID_ATTR_OPT.STR= 'api') ";
-
-        try {
-            int count = namedParameterJdbcTemplateMsg.update(insert_mt, new MapSqlParameterSource()
-                    .addValue("LOGBOOK", m.getLogbook())
-                    .addValue("MESS_ID", nextID));
-            //validation for Status is done at InputMessage.
-            if (count != 4) {
-                log.error("Can not insert Message Type  or Status or Validity or Agent_type.");
-                throw new RuntimeException("ERROR: can not insert Message Type  or Status or Validity or Agent_type.");
-            }
-
-            //this method does not throw EmptyResultDataAccessException, only DataAccessException
-            //}catch(EmptyResultDataAccessException erDAE){
-            //    log.error(erDAE.getMessage());  //throw erDAE;
-        } catch (DataAccessException eDAE) {
-            log.error(eDAE.getMessage());
-            throw new RuntimeException(eDAE.getMessage());
-        }
-
-
-//        /***********************************
-//         * Conditional insert of the System affected type if not existing, just for the test database, to be removed in production
-//         */
-//
-//        //Check if the System Affected string exists
-//        long id = namedParameterJdbcTemplateMsg.queryForLong("SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR",
-//                new MapSqlParameterSource().addValue("ATTR_OPT_STR",m.getSystemAffectedAsString()));
-//
-//        if (id<=0) {
-//            //Get last ID
-//            long lastID = namedParameterJdbcTemplateMsg.queryForLong("SELECT * FROM ( SELECT ID FROM ATL2_STRING2ID_ATTR_OPT ORDER BY ID DESC) WHERE ROWNUM<=1",
-//                    new MapSqlParameterSource().addValue("ATTR_OPT_STR",m.getSystemAffectedAsString()));
-//            String insert_sa_type =
-//                    "INSERT "+
-//                            "INTO ATL2_STRING2ID_ATTR_OPT ( STR, ID) "+
-//                            "VALUES(:ATTR_OPT_STR, :ID)";
-//            int count = namedParameterJdbcTemplateMsg.update(insert_sa_type, new MapSqlParameterSource()
-//            .addValue("ATTR_OPT_STR",m.getSystemAffectedAsString())
-//            .addValue("ID",lastID+1));
-//
-//        }
-//        /*********************************/
 
         for (String sa : m.getSystemAffected().getList()) {
             log.info("System affected to insert: " + sa);
             String insert_sa =
-                    "INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                            "SELECT :LOGBOOK, :MESS_ID, 14, ATL2_STRING2ID_ATTR_OPT.ID, NULL " +
-                            "FROM ATL2_STRING2ID_ATTR_OPT " +
-                            "WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR ";
+            "insert into d_sa4message(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) " ;
             try {
                 int count = namedParameterJdbcTemplateMsg.update(insert_sa, new MapSqlParameterSource()
-                        .addValue("LOGBOOK", m.getLogbook())
-                        .addValue("MESS_ID", nextID)
-                        .addValue("ATTR_OPT_STR", sa));
+                        .addValue("LOGBOOKID", m.getLogbook())
+                        .addValue("MESSAGEID", nextID)
+                        .addValue("SAID",this.configDAO.getSAbyID(sa)));
                 if (count == 0) {
                     log.error("no SA inserted, invalid value: " + sa);
                     throw new RuntimeException("ERROR: System_Affected invalid: " + sa);
@@ -305,21 +195,33 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 if (o.getOptionMetadata().getType().equals("FREETEXT")) {
 
                     //Get option ID
-                    sql = "INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                            "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , 0 , :TEXT " +
-                            "FROM ATL2_STRING2ID_ATTR_NAME " +
-                            "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME ";
-                    map.addValue("LOGBOOK", m.getLogbook()).addValue("MESS_ID", nextID).addValue("OPT_NAME", o.getName().toUpperCase()).addValue("TEXT", o.getValue());
+                    sql = //"INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                          //  "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , 0 , :TEXT " +
+                          //  "FROM ATL2_STRING2ID_ATTR_NAME " +
+                          //  "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME ";
+
+                        "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                        "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                        "from options " +
+                        "where options.opt_name=:OPTION_NAME ";
+
+
+                    map.addValue("LOGBOOKID", m.getLogbook()).addValue("MESS_ID", nextID).addValue("OPTION_NAME", o.getName().toUpperCase()).addValue("TEXT", o.getValue());
 
                 } else {
                     //or option is a predefined value
-                    sql = "INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                            "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , ATL2_STRING2ID_ATTR_OPT.ID  , NULL " +
-                            "FROM ATL2_STRING2ID_ATTR_NAME,  ATL2_STRING2ID_ATTR_OPT " +
-                            "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME AND ATL2_STRING2ID_ATTR_OPT.STR = :OPT_VALUE";
+                    sql = //"INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                          //  "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , ATL2_STRING2ID_ATTR_OPT.ID  , NULL " +
+                           // "FROM ATL2_STRING2ID_ATTR_NAME,  ATL2_STRING2ID_ATTR_OPT " +
+                           // "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME AND ATL2_STRING2ID_ATTR_OPT.STR = :OPT_VALUE";
+                        "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                        "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                        "from options " +
+                        "where options.opt_name=:OPTION_NAME ";
+
 
                     log.trace("Data for option insertion: Message ID: " + nextID + ", OPT_NAME: " + o.getName().toUpperCase() + ", OPT_VALUE: " + o.getValue());
-                    map.addValue("LOGBOOK", m.getLogbook()).addValue("MESS_ID", nextID).addValue("OPT_NAME", o.getName().toUpperCase()).addValue("OPT_VALUE", o.getValue());
+                    map.addValue("LOGBOOKID", m.getLogbook()).addValue("MESS_ID", nextID).addValue("OPTION_NAME", o.getName().toUpperCase()).addValue("OPTION_VALUE", o.getValue());
 
                 }
 
@@ -351,22 +253,38 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                         if (inneropt.getOptionMetadata().getType().equals("FREETEXT")) {
 
                             //Get option ID
-                            innersql = "INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                                    "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , 0 , :TEXT " +
-                                    "FROM ATL2_STRING2ID_ATTR_NAME " +
-                                    "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME ";
-                            innermap.addValue("LOGBOOK", m.getLogbook()).addValue("MESS_ID", nextID).addValue("OPT_NAME", inneropt.getName().toUpperCase()).addValue("TEXT", inneropt.getValue());
+                            innersql = //"INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                                    //"SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , 0 , :TEXT " +
+                                    //"FROM ATL2_STRING2ID_ATTR_NAME " +
+                                    //"WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME ";
+                            "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                    "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                    "from options " +
+                                    "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
+
+                             innermap.addValue("LOGBOOKID", m.getLogbook())
+                                    .addValue("MESS_ID", nextID)
+                                    .addValue("OPTION_NAME", inneropt.getName().toUpperCase())
+                                    .addValue("TEXT", inneropt.getValue())
+                                    .addValue("PARENT_VALUE",o.getValue());
 
                         } else {
                             //or option is a predefined value
-                            innersql = "INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                                    "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , ATL2_STRING2ID_ATTR_OPT.ID  , NULL " +
-                                    "FROM ATL2_STRING2ID_ATTR_NAME,  ATL2_STRING2ID_ATTR_OPT " +
-                                    "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME AND ATL2_STRING2ID_ATTR_OPT.STR = :OPT_VALUE";
+                            innersql = //"INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                                    //"SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , ATL2_STRING2ID_ATTR_OPT.ID  , NULL " +
+                                    //"FROM ATL2_STRING2ID_ATTR_NAME,  ATL2_STRING2ID_ATTR_OPT " +
+                                    //"WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME AND ATL2_STRING2ID_ATTR_OPT.STR = :OPT_VALUE";
+                            "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                    "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                    "from options " +
+                                    "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
 
-                            log.trace("Data for option insertion: Message ID: " + nextID + ", OPT_NAME: " + inneropt.getName().toUpperCase() + ", OPT_VALUE: " + inneropt.getValue());
-                            innermap.addValue("LOGBOOK", m.getLogbook()).addValue("MESS_ID", nextID).addValue("OPT_NAME", inneropt.getName().toUpperCase()).addValue("OPT_VALUE", inneropt.getValue());
-
+                             log.trace("Data for option insertion: Message ID: " + nextID + ", OPT_NAME: " + inneropt.getName().toUpperCase() + ", OPT_VALUE: " + inneropt.getValue());
+                            innermap.addValue("LOGBOOKID", m.getLogbook())
+                            .addValue("MESS_ID", nextID)
+                            .addValue("OPTION_NAME", inneropt.getName().toUpperCase())
+                            .addValue("OPTION_VALUE", inneropt.getValue())
+                            .addValue("PARENT_VALUE",o.getValue());
                         }
 
                         try {
@@ -382,13 +300,9 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                             log.error(eDAE.getMessage());
                             throw new RuntimeException(eDAE.getMessage());
                         }
-
                     }
-
             }
-
         return this.getMessage(m.getLogbook(), nextID);
-
     }
 
     @Override
@@ -551,16 +465,21 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Override
     public String updateMessageTextAndDate(int logbookid, Long messageID, String text) {
 
-        Date date = new Date();
-        long t = date.getTime();
-        Timestamp sqlTimestamp = new Timestamp(t);
-        //log.trace(sqlTimestamp);
-
-        namedParameterJdbcTemplateMsg.update("UPDATE atl2_metadata SET body = BODY || :TEXT, DATE_TIME = :DATE_TIME where MESS_ID = :ID AND LOGBOOK=:LOGBOOKID",
-                new MapSqlParameterSource().addValue("TEXT", text).addValue("ID", messageID).addValue("DATE_TIME", sqlTimestamp).addValue("LOGBOOKID", logbookid));
-
+        String update_metadata =
+                "update d_messages set date_time=:DATE_TIME, BODY = :BODY " +
+                "where logbook_id=:LOGBOOK and message_id=:MESS_ID ";
+        try {
+            int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
+                    .addValue("LOGBOOK", logbookid)
+                    .addValue("MESS_ID", messageID)
+                    .addValue("DATE_TIME",new java.sql.Timestamp(Calendar.getInstance().getTime().getTime()))
+                    .addValue("BODY",text));
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.error(erDAE.getMessage());//throw erDAE;
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());//throw eDAE;
+        }
         return getMessageBody(logbookid, messageID);
-
     }
 
     /*
@@ -576,94 +495,25 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                                        final long fileSize,
                                        String originalFilename) {
 
+        String filename_unique = nowTrimmed().concat(originalFilename);
+                    String insert_attach =
+                            "insert into d_attach4message(message_id,logbook_id,filename,content) " +
+                                    " values(:MESS_ID, :LOGBOOKID, :FILENAME, :CONTENT) ";
 
-        /**
-         * Get last attachment ID (WHY NOT AUTO INCREMENT?)
-         */
-
-        //Please note, already incremented
-        final Long attachmentID = (Long) jdbcTemplateMsg.queryForObject("SELECT MAX(ATTACH_ID)+1 FROM ATL2_BLOB", Long.class);
-        //UPDATE TODO be atomic
-        //jdbc.update("UPDATE ATL2_BLOB SET ATTACH_ID=ATTACH_ID + 1");
-
-        final long blobid;
-
-        /**
-         * Create the new Blob entry in the ATLS_BLOB table
-         */
-
-        log.trace("Next blob id: " + attachmentID);
-        final LobHandler lobHandler = new DefaultLobHandler();
-        blobid = jdbcTemplateMsg.execute(
-                "INSERT INTO ATL2_BLOB (ATTACH_ID, DATA) VALUES (?, ?)",
-                new AbstractLobCreatingPreparedStatementCallback(lobHandler) {
-                    protected void setValues(PreparedStatement ps, LobCreator lobCreator)
-                            throws SQLException {
-                        ps.setLong(1, attachmentID);
-                        lobCreator.setBlobAsBinaryStream(ps, 2, blobIs, (int) fileSize);
+                    try {
+                        int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
+                                .addValue("LOGBOOKID",logbookid)
+                                .addValue("MESS_ID",messageID)
+                                .addValue("FILENAME",filename_unique)
+                                .addValue("CONTENT", blobIs));
+                    } catch (EmptyResultDataAccessException erDAE) {
+                        log.error(erDAE.getMessage());
+                    } catch (DataAccessException eDAE) {
+                        log.error(eDAE.getMessage());
                     }
-                }
-        );
-        try {
-            blobIs.close();
-        } catch (IOException e) {
-            log.error("Error closing blob handler stream " + e.getMessage());
-        }
-
-        /**
-         * Update Blob ID sequence
-         */
-        String sql_update =
-                "UPDATE ATL2_SEQUENCE SET NEXT_ID = " + attachmentID + 1;
-        int count = jdbcTemplateMsg.update(sql_update);
-
-
-        /**
-         * Original filename approach name-messageID-1.extension is removed to be compliant to EliSA web interface.
-         *
-         */
-
-//        /**
-//         * Add message ID to file name to avoid conflict
-//         */
-//        originalFilename = FilenameUtils.removeExtension(originalFilename)+"-"+messageID+"."+FilenameUtils.getExtension(originalFilename);
-//
-//        /**
-//         *
-//         */
-//        Integer numberOfAttachmentsWithSameName = jdbcTemplate.queryForInt("SELECT COUNT(*) FROM ATL2_ATTACHMENTS WHERE MESS_ID = ? AND FILENAME LIKE ?",
-//                new Object[]{messageID, FilenameUtils.removeExtension(originalFilename)+"%"});
-//
-//        String filename;
-//
-//        if(numberOfAttachmentsWithSameName>0) {
-//            filename =  FilenameUtils.removeExtension(originalFilename)+"-"+
-//                    (numberOfAttachmentsWithSameName)+"."+FilenameUtils.getExtension(originalFilename);
-//        } else {
-//            filename = originalFilename;
-//        }
-
-        String filename = nowTrimmed().concat(originalFilename);
-
-        log.trace("Filename: " + filename);
-
-        /**
-         * Link the new blob entry to the message in the ATL2_ATTACHMENTS TABLE
-         */
-        namedParameterJdbcTemplateMsg.update("INSERT INTO ATL2_ATTACHMENTS (LOGBOOK, MESS_ID, ATTACH_ID, FILENAME, \"SIZE\")" +
-                        " VALUES (:LOGBOOKID, :MESS_ID, :ATTACH_ID, :FILENAME,:SIZE)",
-                new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESS_ID", messageID).addValue("ATTACH_ID", attachmentID).addValue("FILENAME", filename)
-                        .addValue("SIZE", fileSize));
-
-        /**
-         * Update HAS_ATTRIBUTE field of the message
-         */
-        namedParameterJdbcTemplateMsg.update("UPDATE ATL2_METADATA SET HAS_ATTACHMENTS = 1 WHERE MESS_ID = :MESS_ID AND LOGBOOK=:LOGBOOKID",
-                new MapSqlParameterSource().addValue("MESS_ID", messageID).addValue("LOGBOOKID", logbookid));
-
-
-        return new Attachment(attachmentID, filename, null);
-
+        long attachmentID = namedParameterJdbcTemplateMsg.queryForObject("select MAX(attach_id) from d_attach4message where logbook_id=:LOGBOOKID ",
+                new MapSqlParameterSource().addValue("LOGBOOKID", logbookid),Integer.class);
+        return new Attachment(attachmentID, originalFilename, null);
     }
 
 
@@ -671,7 +521,6 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     public List<Attachment> getAttachmentsMetadata(int logbookid, Long messageID) {
 
         List<Attachment> attachments = namedParameterJdbcTemplateMsg.query(
-                //"SELECT ATTACH_ID, FILENAME FROM ATL2_ATTACHMENTS WHERE MESS_ID = :MESS_ID AND LOGBOOK=:LOGBOOKID",
                 "select attach_id,filename from d_attach4message where logbook_id=:LOGBOOK and message_id=:MESS_ID ",
                 new MapSqlParameterSource().addValue("MESS_ID", messageID).addValue("LOGBOOK", logbookid),
                 new AttachmentMetadataMapper());
