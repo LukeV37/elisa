@@ -1,5 +1,6 @@
 ELisA logbook is installed in /var/local/ and is running under 'logbook' user.
 The log files are in /var/local/elisa/logs/
+Requirements: Java >= 1.8
 
 As root:
 #create user 'logbook'
@@ -8,16 +9,21 @@ useradd logbook
 cd /var/local/
 mkdir elisa
 cd elisa
+
 #copy needed files into the installed path: elisa.jar; jsp files in src/main/webapp/WEB_INF/jsp/ ; elisa.conf; elisa.service
-cp -pR /home/alina/elisamerge/target/elisa.jar .
-cp -pR /home/alina/elisamerge/src .
-cp /home/alina/elisamerge/elisa.conf .
-cp /home/alina/elisamerge/elisa.service .
+#copy them from git: https://gitlab.cern.ch/alina/elisamerge/
+#For the jar file contact the author
+cp -pR /yourpath/elisamerge/target/elisa.jar .
+cp -pR /yourpath/elisamerge/src .
+cp /yourpath/elisamerge/elisa.conf .
+cp /yourpath/elisamerge/elisa.service .
+
 #change ownership for all files to logbook
 chown -R logbook:logbook *
 #copy elisa.service file
 cp elisa.service /etc/systemd/system/.
+
+#change the path to your installed java in elisa.conf
+
 #start elisa service
 systemctl start elisa
-
-
