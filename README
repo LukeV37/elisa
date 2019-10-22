@@ -1,29 +1,32 @@
 ELisA logbook is installed in /var/local/ and is running under 'logbook' user.
 The log files are in /var/local/elisa/logs/
-Requirements: Java >= 1.8
+Required installed: Java >= 1.8
 Required files: elisa.jar; src/main/webapp/WEB_INF/jsp/*.jsp ; elisa.conf; elisa.service
 Copy jsp files, elisa.conf and elisa.service from git: https://gitlab.cern.ch/alina/elisamerge/
-Download locally elisa.jar from http://vm-atlas-tdaq-cc-00.cern.ch:8585/#artifact-details-download-content/atlas.tdaq/elisa/
+Download elisa.jar from http://vm-atlas-tdaq-cc-00.cern.ch:8585/#artifact-details-download-content/atlas.tdaq/elisa/ (use latest version)
 
 As root:
 #create user 'logbook'
 useradd logbook
-#create dir elisa in your installation area
+# create dir elisa in your installation area
 cd /var/local/
 mkdir elisa
 cd elisa
-#copy needed files in /var/local/elisa
-cp -pR /yourpath/elisamerge/target/elisa.jar .
-cp -pR /yourpath/elisamerge/src .
-cp /yourpath/elisamerge/elisa.conf .
-cp /yourpath/elisamerge/elisa.service .
+# copy needed files in /var/local/elisa
+cp -p /your/path/to/download/elisa.jar .
+cp -pR /your/path/to/download/src .
+cp -p /your/path/to/download/elisa.conf .
+cp -p /your/path/to/download/elisa.service .
 
-#change ownership for all files to logbook
+# change ownership for all files to logbook
 chown -R logbook:logbook *
-#copy elisa.service file
+# copy elisa.service file
 cp elisa.service /etc/systemd/system/.
 
-#change the path to your installed java in elisa.conf
+# change the path to your installed java in elisa.conf
+# check the configuration you need to use in elisa.conf: test/prod/atlr/int8r/mysql
+# uncomment and change JAVA_OPTS="-Dspring.profiles.active=test"
+# test=INTR//prod=ATONR//atlr=ATLR//int8r=INT8R//mysql=local MySQL
 
 #start elisa service
 systemctl start elisa
