@@ -1,6 +1,6 @@
 -- MySQL dump 10.14  Distrib 5.5.64-MariaDB, for Linux (x86_64)
 --
--- Host: localhost    Database: elisa_example
+-- Host: localhost    Database: elisa_emptydb
 -- ------------------------------------------------------
 -- Server version	5.5.64-MariaDB
 
@@ -31,7 +31,7 @@ CREATE TABLE `d_attach4message` (
   PRIMARY KEY (`attach_id`),
   KEY `message_id` (`message_id`),
   KEY `logbook_id` (`logbook_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=15 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -156,7 +156,6 @@ CREATE TABLE `logbook` (
 
 LOCK TABLES `logbook` WRITE;
 /*!40000 ALTER TABLE `logbook` DISABLE KEYS */;
-INSERT INTO `logbook` VALUES ('TEST',200,20),('TEST_A',300,2);
 /*!40000 ALTER TABLE `logbook` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -252,7 +251,7 @@ CREATE TABLE `message_type` (
   `mt_name` varchar(50) NOT NULL,
   `email` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=24 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -357,11 +356,12 @@ CREATE TABLE `options` (
   `opt_level` varchar(10) DEFAULT NULL,
   `opt_type` varchar(20) DEFAULT NULL,
   `opt_values` varchar(2056) DEFAULT NULL,
-  `option_parent_id` bigint(20) DEFAULT NULL,
+  `opt_parent_id` bigint(20) DEFAULT NULL,
+  `opt_parent_value` varchar(2056) DEFAULT NULL,
   `opt_default_value` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`),
-  KEY `option_parent_id` (`option_parent_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=12 DEFAULT CHARSET=latin1;
+  KEY `option_parent_id` (`opt_parent_id`)
+) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -451,7 +451,7 @@ CREATE TABLE `system_affected` (
   `sa_name` varchar(50) NOT NULL,
   `email` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=48 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -548,11 +548,11 @@ UNLOCK TABLES;
 /*!50001 SET @saved_cs_client          = @@character_set_client */;
 /*!50001 SET @saved_cs_results         = @@character_set_results */;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
-/*!50001 SET character_set_client      = latin1 */;
-/*!50001 SET character_set_results     = latin1 */;
-/*!50001 SET collation_connection      = latin1_swedish_ci */;
+/*!50001 SET character_set_client      = utf8 */;
+/*!50001 SET character_set_results     = utf8 */;
+/*!50001 SET collation_connection      = utf8_general_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013 DEFINER=`elisa_config`@`localhost` SQL SECURITY DEFINER */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
 /*!50001 VIEW `preset_option2sa_view` AS select `preset_option2sa`.`opt_id` AS `OPT_ID`,`preset_option2sa`.`sa_id` AS `SA_ID`,`options`.`opt_name` AS `OPT_NAME`,`system_affected`.`sa_name` AS `SA_NAME` from ((`preset_option2sa` join `options`) join `system_affected`) where ((`preset_option2sa`.`opt_id` = `options`.`id`) and (`preset_option2sa`.`sa_id` = `system_affected`.`id`)) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
@@ -567,4 +567,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2019-10-11 15:21:07
+-- Dump completed on 2019-10-22 17:32:15
