@@ -940,10 +940,11 @@ function tab_optimizeSize()
 	    
 		//default flat table
 		oTable = initTable();	
-		
+
 		//threaded table init
 		oTableThread = initTableThread();
-	    
+		setTimeout(initTableThread,5000);
+
 		var $tabs = $("#tabs").tabs( {
 			fillSpace: true,
 			//	autoHeight : true,
