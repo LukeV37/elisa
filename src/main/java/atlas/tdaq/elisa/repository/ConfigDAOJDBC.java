@@ -923,4 +923,17 @@ public class ConfigDAOJDBC implements ConfigDAO{
 		return 0;
 	}
 
+	@Override
+	public String getMailLink(int logbookid) {
+    	final String sql = "select MAIL_LINK from LOGBOOK_CONFIG where LOGBOOKID = ? ";
+    	try {
+    		return jdbcTemplateConfig.queryForObject(sql, String.class, logbookid);
+	    }catch(EmptyResultDataAccessException erDAE){
+	    	return "";
+	    }catch(DataAccessException eDAE){
+	    	log.error(eDAE.getMessage());
+	    	throw eDAE;
+	    }
+	}
+
 }

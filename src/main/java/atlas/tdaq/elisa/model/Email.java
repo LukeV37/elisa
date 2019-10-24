@@ -18,7 +18,8 @@ public class Email {
 	//private List<Attachments> attachmentData;
 	private AttachmentList attachments ;
 	private OptionList options;
-	
+	private String mailLink;
+
 	public void setMessageID(long messageID) {
 		this.messageID = messageID;
 	}
@@ -101,5 +102,6 @@ public class Email {
 		// TODO Auto-generated method stub
 		
 	}
-
+    public void setMailLink(String link) { this.mailLink = link; }
+    public String getMailLink() { return mailLink; }
 }

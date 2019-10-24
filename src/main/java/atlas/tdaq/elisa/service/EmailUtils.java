@@ -73,6 +73,9 @@ public class EmailUtils {
             email_obj.setAttachmentList(entry.getAttachments());
         email_obj.setOptions(entry.getOptionalAttributes());
         email_obj.setLogbookName(configurationDAO.getLogbookName(entry.getLogbook()));
+
+        email_obj.setMailLink(configurationDAO.getMailLink(entry.getLogbook()));
+
         //return email_obj;
         
         try {

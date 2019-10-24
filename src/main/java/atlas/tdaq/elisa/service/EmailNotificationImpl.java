@@ -161,19 +161,13 @@ public class EmailNotificationImpl implements EmailNotification {
 			if(hostname.contains("atd-elisa")||hostname.contains("pcatd")){
 				String[] recip= new String[] { "alina.radu@cern.ch"};
 				msg.setBcc(recip);
+				msg.setReplyTo("alina.radu@cern.ch");
 				log.info("Test instance - email sent to: alina.radu@cern.ch");				
 			}
 			else {
 				msg.setBcc(ToRecipientsArray);
+				msg.setReplyTo("atlas-tdaq-elisa-replyTo@cern.ch");
 			}
-
-			if(hostname.contains("atd-elisa")||hostname.contains("pcatd")){
-                msg.setReplyTo("alina.radu@cern.ch");
-                log.info("Test instance - replyTo set: alina.radu@cern.ch");
-            }
-            else {
-                msg.setReplyTo("atlas-tdaq-elisa-replyTo@cern.ch");
-            }
 
 		String subject="";
         if(em.getAuthor()!=null){
@@ -217,11 +211,21 @@ public class EmailNotificationImpl implements EmailNotification {
         		
         msg.setSubject(subject);
    
-        String mail_link = new String("");
-        if (em.getLogbookName().equals("FTK")) {
-        	mail_link = "http://ftkelisa.cern.ch:8080/elisa/";
+        String mail_link =em.getMailLink();
+        log.debug("get mail_link: "+mail_link);
+
+        //for backward compatibility. Now using LOGBOOK_CONFIG.MAIL_LINK from database
+        if (mail_link=="") {
+            if (em.getLogbookName().equals("FTK")) {
+                mail_link = "http://ftkelisa.cern.ch:8080/elisa/";
+            } else if (em.getLogbookName().equals("DQshift")) {
+                mail_link = "https://atlasdqlog.cern.ch/elisa/";
+            } else {
+                mail_link = "https://atlasop.cern.ch/elisa/";
+            }
         }
-        else if (hostname.contains("vmk-atd-elisa-2")) {
+
+        if (hostname.contains("vmk-atd-elisa-2")) {
         	mail_link = "https://pc-atd-elisa-2.cern.ch/elisa/";
         }
         else if (hostname.contains("vmk-atd-elisa-1")) {
@@ -230,13 +234,7 @@ public class EmailNotificationImpl implements EmailNotification {
         else if (hostname.contains("pcatd")) {
         	mail_link = "http://localhost:8090/elisa/";
         }
-        else if (em.getLogbookName().equals("DQshift")) {
-        	mail_link = "https://atlasdqlog.cern.ch/elisa/";
-        }
-        else {
-        	mail_link = "https://atlasop.cern.ch/elisa/";
-        }
-        
+        log.debug("mail_link: "+mail_link);
         //log.debug("email text in markdown:"+body);
         //Simplify the url to be displayed in emails.
         String body="";

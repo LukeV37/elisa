@@ -943,4 +943,15 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	    }
 	}
 
+	public String getMailLink(int logbookid) {
+    	final String sql = "select mail_link from LOGBOOK where LOGBOOKID = ? ";
+    	try {
+    		return jdbcTemplateMsg.queryForObject(sql, String.class, logbookid);
+	    }catch(EmptyResultDataAccessException erDAE){
+	    	return "";
+	    }catch(DataAccessException eDAE){
+	    	log.error(eDAE.getMessage());
+	    	throw eDAE;
+	    }
+	}
 }
