@@ -3,7 +3,7 @@ The log files are in /var/local/elisa/logs/
 Required installed: Java >= 1.8
 Required files: elisa.jar; src/main/webapp/WEB_INF/jsp/*.jsp ; elisa.conf; elisa.service
 Copy jsp files, elisa.conf and elisa.service from git: https://gitlab.cern.ch/alina/elisamerge/
-Download elisa.jar from http://vm-atlas-tdaq-cc-00.cern.ch:8585/#artifact-details-download-content/atlas.tdaq/elisa/ (use latest version)
+Download elisa.jar from http://vm-atlas-tdaq-cc-00.cern.ch:8585/repository/internal/atlas/tdaq/elisa/1.0.0/ (use the last version)
 
 As root:
 #create user 'logbook'
