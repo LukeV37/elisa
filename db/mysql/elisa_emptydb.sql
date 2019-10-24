@@ -31,7 +31,7 @@ CREATE TABLE `d_attach4message` (
   PRIMARY KEY (`attach_id`),
   KEY `message_id` (`message_id`),
   KEY `logbook_id` (`logbook_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=18 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -145,6 +145,7 @@ CREATE TABLE `logbook` (
   `logbookname` varchar(50) NOT NULL,
   `logbookid` int(10) unsigned NOT NULL,
   `last_id` bigint(20) DEFAULT NULL,
+  `mail_link` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`logbookid`),
   KEY `last_id` (`last_id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=latin1;
@@ -251,7 +252,7 @@ CREATE TABLE `message_type` (
   `mt_name` varchar(50) NOT NULL,
   `email` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=24 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -361,7 +362,7 @@ CREATE TABLE `options` (
   `opt_default_value` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `option_parent_id` (`opt_parent_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=14 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -451,7 +452,7 @@ CREATE TABLE `system_affected` (
   `sa_name` varchar(50) NOT NULL,
   `email` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=1 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=48 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -567,4 +568,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2019-10-22 17:32:15
+-- Dump completed on 2019-10-24 18:15:01
