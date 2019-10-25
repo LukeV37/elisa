@@ -14,6 +14,9 @@
 	<c:when test="${req == 'atlasdqlog.cern.ch'}">
 		<c:redirect url="/display?logbook=DQshift"/>
 	</c:when>
+	<c:when test="${req == 'aiatlas036.cern.ch'}">
+		<c:redirect url="/display?logbook=ADC"/>
+	</c:when>
 	<c:otherwise>
 		<c:redirect url="/display?logbook=ATLAS"/>
 	</c:otherwise>
