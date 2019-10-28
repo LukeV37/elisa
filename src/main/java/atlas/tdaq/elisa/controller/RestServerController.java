@@ -31,17 +31,7 @@ import java.util.*;
 public class RestServerController {
 
 	protected final Logger logger = LogManager.getLogger(getClass());
-    //private int rlimit;
-    private int xmonths;
-    private int def_rlimit=500;
-    private int def_xmonths=6;
-    //private List<Entry> entrList;
-    private List<String> mtlist,salist, saselected, attrib, attrib_values;
-    private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
-	private List<String> extra_columns = new ArrayList<String>();
-	private String def_logbook;
-	private Integer target=1;
-	//private ImageDatabase imageDatabase;
+    private List<String> salist, saselected, attrib, attrib_values;
 
 	@Autowired
     private ConfigDAO configDAO;
