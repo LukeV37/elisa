@@ -24,6 +24,7 @@
    <input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://atlasdaq.cern.ch/onlinehelp/elisa/','_blank')" title="Online documentation">
    <input id="contactimg" type="image" src="<c:url value="/images/contact.png" />" value="contact" onclick="location.href='mailto:alina.radu@cern.ch'" title="Search for Help? Click here!">
    <label id=contactlabel for="contactimg">Contact us</label>
+   <label id=logbookname><c:out value="${logbookName}"/> logbook</label>
    <h2><a id="changeLogLink" href="<c:url value="showChangeLog.jsp"/>">ChangeLog v<fmt:message key="versionNumber"/></a></h2>
    <h2 style="display: inline;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
    <a href="<c:url value="/logout"/>">Logout</a>
