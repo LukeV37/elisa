@@ -661,7 +661,7 @@ public class WebServerController {
 
 	/**
 	 * Display next thread ID (newer in time)
-	 * @param threadID: the ID of the current thread
+	 * @param currentThreadID: the ID of the current thread
 	 * @param target: 1 if open a new page; 0 if open in a tab in ELisA app 
 	 * @return
 	 */
@@ -682,7 +682,7 @@ public class WebServerController {
 
 	/**
 	 * Display previous thread ID (meaning older in time)
-	 * @param threadID: the ID of the current thread
+	 * @param currentThreadID: the ID of the current thread
 	 * @param target: 1 if open a new page; 0 if open as a tab 
 	 * @return
 	 */
@@ -943,7 +943,7 @@ public class WebServerController {
     	return new ModelAndView("redirect:display?search_on="+true);
     }
     
-    
+
     /**
      * Request to get the default main view
      * @param logbookname: if null, default is set to ATLAS
@@ -980,7 +980,7 @@ public class WebServerController {
     				logbookname=def_logbook;configDAO.setInputLogbookname(logbookname);
     		}
      		logger.info("get logbook:"+logbookname);
-    	}  	
+    	}
     	
     	//just for info purpose print baseURL; will be passed to Email object in insert, update and replyTo methods
     	/*String requestURL = request.getRequestURL().toString();
