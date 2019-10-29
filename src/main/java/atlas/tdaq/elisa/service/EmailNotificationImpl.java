@@ -274,7 +274,7 @@ public class EmailNotificationImpl implements EmailNotification {
                         text+="Attachments:       ";
                         for(Iterator<Attachment> it=em.getAttachments().getList().iterator();it.hasNext();){
                                 Attachment a=(Attachment)it.next();
-                                text+=mail_link+"api/"+em.getLogbookName()+"messages/"+em.getMessageID()+"/attachments/"+a.getID()+" \r\n";
+                                text+=mail_link+"api/"+em.getLogbookName()+"/messages/"+em.getMessageID()+"/attachments/"+a.getID()+" \r\n";
                             if(it.hasNext()==true) text+="                   ";
                     }
                 }
