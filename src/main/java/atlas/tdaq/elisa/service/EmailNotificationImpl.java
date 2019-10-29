@@ -212,18 +212,7 @@ public class EmailNotificationImpl implements EmailNotification {
         msg.setSubject(subject);
    
         String mail_link =em.getMailLink();
-        log.debug("get mail_link: "+mail_link);
-
-        //for backward compatibility. Now using LOGBOOK_CONFIG.MAIL_LINK from database
-        if (mail_link=="") {
-            if (em.getLogbookName().equals("FTK")) {
-                mail_link = "http://ftkelisa.cern.ch:8080/elisa/";
-            } else if (em.getLogbookName().equals("DQshift")) {
-                mail_link = "https://atlasdqlog.cern.ch/elisa/";
-            } else {
-                mail_link = "https://atlasop.cern.ch/elisa/";
-            }
-        }
+        log.debug("get config mail_link: "+mail_link);
 
         if (hostname.contains("vmk-atd-elisa-2")) {
         	mail_link = "https://pc-atd-elisa-2.cern.ch/elisa/";
