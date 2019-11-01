@@ -24,9 +24,9 @@ chown -R logbook:logbook *
 cp elisa.service /etc/systemd/system/.
 
 # change the path to your installed java in elisa.conf
-# check the configuration you need to use in elisa.conf: test/prod/atlr/int8r/mysql
+# check the configuration you need to use in elisa.conf: test/prod/atlr/int8r/mysql-local
 # uncomment and change JAVA_OPTS="-Dspring.profiles.active=test"
-# test=INTR//prod=ATONR//atlr=ATLR//int8r=INT8R//mysql=local MySQL
+# test=INTR//prod=ATONR//atlr=ATLR//int8r=INT8R//mysql-local=local MySQL
 
 #start elisa service
 systemctl start elisa
