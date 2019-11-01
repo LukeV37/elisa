@@ -22,7 +22,7 @@ import java.util.*;
 
 @SuppressWarnings("serial")
 @Repository
-@Profile("mysql")
+@Profile("mysql-local")
 public class ConfigDAOMySQL implements ConfigDAO{
 	private static final Log log = LogFactory.getLog(ConfigDAOMySQL.class);
 
