@@ -49,14 +49,14 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
     /**
      * Return the full name of the user. "NOBODY" if there is no security context.
      * The logic depends on the auth mechanism, LDAP or SSO.
-     * @param HTTPServletRequest request
+     * @param HttpServletRequest request
      * @return the full user name
      */
-    private String getDisplayName(HttpServletRequest request) { 
+    private String getDisplayName(HttpServletRequest request) {
 
     	String displayName="NOBODY"  ;
         if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
-            log.debug("getAuthentication is not null");
+            log.trace("getAuthentication is not null");
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             log.debug("principal "+principal.toString());
             if(principal instanceof org.springframework.security.core.userdetails.User) {
@@ -81,7 +81,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             }
         }
         else {
-            log.debug("get authentication is NULL");
+            log.trace("get authentication is NULL");
         }
         
         return displayName;
@@ -105,10 +105,10 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
         log.debug(request.getMethod()+" Request received: "+request.getRequestURL());
         List<String> headers = Collections.list((Enumeration<String>)request.getHeaderNames());
-        log.debug("|-- Headers : "+ headers.size()); 
+        log.debug("|-- Headers : "+ headers.size());
 
         for (String headerName : headers){
-            log.debug("|    |-- "+headerName+" : "+ request.getHeader(headerName));
+            log.trace("|    |-- "+headerName+" : "+ request.getHeader(headerName));
         }
 
         List<String> requestParameterNames = Collections.list((Enumeration<String>)request.getParameterNames());
