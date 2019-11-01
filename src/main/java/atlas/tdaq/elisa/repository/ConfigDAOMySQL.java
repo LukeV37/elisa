@@ -614,9 +614,6 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		final String sql =
 			 "SELECT PRESET_SUBJECT "+
 			 "FROM   PRESET_OPTION,   OPTIONS "+
-			 //"WHERE PRESET_OPTION.OPTION_NAME=OPTIONS.OPT_NAME AND PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
-			 //"AND PRESET_OPTION.OPTION_NAME=:OPTION_NAME "+
-			 //"AND  OPTIONS.opt_parent_value=:OPTION_PARENT ";
 			"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
 		    "AND OPTIONS.OPT_NAME=:OPTION_NAME AND OPTIONS.opt_parent_value=:OPTION_PARENT";
 
@@ -644,15 +641,12 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	public String getPresetText (String option_name) {
 		log.debug("Get preset text for: "+option_name);
 		final String sql =
-			 "SELECT PRESET_TEXT "+
-			 "FROM   PRESET_OPTION,   OPTIONS "+
-			 "WHERE PRESET_OPTION.OPTION_NAME=OPTIONS.OPT_NAME AND PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
-			 "AND PRESET_OPTION.OPTION_NAME=:OPTION_NAME ";
-			 //"AND  OPTIONS.opt_parent_value=:OPTION_PARENT ";
+		"SELECT PRESET_TEXT FROM   PRESET_OPTION,   OPTIONS "+
+		"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
+  		"AND OPTIONS.OPT_NAME=:OPTION_NAME ";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("OPTION_NAME", option_name);
-				//.addValue("OPTION_PARENT", option_parent);
 
 		try {
 			return namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
@@ -671,7 +665,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	public List<String> getPresetSubOption (String option_name) {
 		log.debug("Get preset suboption for: "+option_name);
 		final String sql =		
-		"select PRESET_SUBOPTION from PRESET_OPTION where OPTION_NAME=:OPTION_NAME ";
+		"SELECT PRESET_SUBOPTION FROM PRESET_OPTION, OPTIONS "+
+		"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
+  		"AND OPTIONS.OPT_NAME=:OPTION_NAME ";
+
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("OPTION_NAME", option_name);
 		
