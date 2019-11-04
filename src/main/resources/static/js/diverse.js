@@ -228,7 +228,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
         var s=document.createElement("div");s.setAttribute("name",levelmt);s.id="div"+levelmt;
         for(var i = 0; i <arrayoptVal.length; i++){
             var ab  = TrimString(arrayoptVal[i]); //remove spaces
-            var o=document.createElement('INPUT'); o.id=levelmt+"_"+ab; o.name=levelmt+attrib_name; o.type = "radio"; o.value=ab;o.setAttribute("style","margin-left: 10px;display:inline-block;");
+            var o=document.createElement('INPUT'); o.id=levelmt+"_"+ab; o.name=levelmt+"_radio_"+attrib_name; o.type = "radio"; o.value=ab;o.setAttribute("style","margin-left: 10px;display:inline-block;");
             //if the button has a default value, get it from the db configuration
             //console.log("attrib_name "+attrib_name+" ab "+ab);
             if(geOptionDefaultValue(attrib_name)==ab){
