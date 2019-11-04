@@ -2402,13 +2402,12 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 }
 
             }
-            String sa=e.getSystemAffected();
-            String[] eachSA = sa.split (",");
-            for (int i=0; i < eachSA.length; i++){
-                eachSA[i]=eachSA[i].trim();
-                //eachSA[i]=eachSA[i].substring(1, eachSA[i].length()-1);
-                log.info("SA reply "+eachSA[i]);
 
+            for (int i=0; i<e.getSaArr().length;i++){
+                if(e.getSaArr()[i].startsWith("[")) {
+                    e.getSaArr()[i]=e.getSaArr()[i].substring(1, e.getSaArr()[i].length()-1);
+                }
+                log.info("SA reply "+e.getSaArr()[i]);
                 String reply_sa =
                         "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )"+
                                 "SELECT :LOGBOOK, :MESS_ID, 14, ATL2_STRING2ID_ATTR_OPT.ID, NULL "+
@@ -2419,13 +2418,13 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     int count = namedParameterJdbcTemplateMsg.update(reply_sa, new MapSqlParameterSource()
                             .addValue("LOGBOOK",logbookid)
                             .addValue("MESS_ID",newid)
-                            .addValue("ATTR_OPT_STR",eachSA[i]));
+                            .addValue("ATTR_OPT_STR",e.getSaArr()[i]));
 
                     return_value=true;
                 }catch(EmptyResultDataAccessException erDAE){
-                    log.error(erDAE.getMessage());
+                    log.error(erDAE.getMessage());//throw erDAE;
                 }catch(DataAccessException eDAE){
-                    log.error(eDAE.getMessage());
+                    log.error(eDAE.getMessage());//throw eDAE;
                 }
             }
 
