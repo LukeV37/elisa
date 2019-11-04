@@ -612,16 +612,15 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	public String getPresetSubject (String option_name, String option_parent) {
 		log.info("Get preset subject for: "+option_name+"; "+option_parent);
 		final String sql =
-			 "SELECT PRESET_SUBJECT "+
-			 "FROM   PRESET_OPTION,   OPTIONS "+
-			"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
-		    "AND OPTIONS.OPT_NAME=:OPTION_NAME AND OPTIONS.opt_parent_value=:OPTION_PARENT";
-
+			 //"SELECT PRESET_SUBJECT "+
+			 //"FROM   PRESET_OPTION,   OPTIONS "+
+			//"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
+		    //"AND OPTIONS.OPT_NAME=:OPTION_NAME AND OPTIONS.opt_parent_value=:OPTION_PARENT";
+			"select preset_subject from preset_option where option_id in (select id from options where options.opt_name=:OPTION_NAME) ";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
-				.addValue("OPTION_NAME", option_name)
-				.addValue("OPTION_PARENT", option_parent);
-
+				.addValue("OPTION_NAME", option_name);
+				//.addValue("OPTION_PARENT", option_parent);
 		try {
 			return namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
 	    }catch(EmptyResultDataAccessException erDAE){
@@ -641,9 +640,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	public String getPresetText (String option_name) {
 		log.debug("Get preset text for: "+option_name);
 		final String sql =
-		"SELECT PRESET_TEXT FROM   PRESET_OPTION,   OPTIONS "+
-		"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
-  		"AND OPTIONS.OPT_NAME=:OPTION_NAME ";
+		//"SELECT PRESET_TEXT FROM   PRESET_OPTION,   OPTIONS "+
+		//"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
+  		//"AND OPTIONS.OPT_NAME=:OPTION_NAME ";
+		"select preset_text from preset_option where option_id in (select id from options where options.opt_name=:OPTION_NAME) ";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("OPTION_NAME", option_name);
@@ -665,9 +665,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	public List<String> getPresetSubOption (String option_name) {
 		log.debug("Get preset suboption for: "+option_name);
 		final String sql =		
-		"SELECT PRESET_SUBOPTION FROM PRESET_OPTION, OPTIONS "+
-		"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
-  		"AND OPTIONS.OPT_NAME=:OPTION_NAME ";
+		//"SELECT PRESET_SUBOPTION FROM PRESET_OPTION, OPTIONS "+
+		//"WHERE PRESET_OPTION.OPTION_ID=OPTIONS.ID "+
+  		//"AND OPTIONS.OPT_NAME=:OPTION_NAME ";
+		"select preset_suboption from preset_option where option_id in (select id from options where options.opt_name=:OPTION_NAME) ";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("OPTION_NAME", option_name);
