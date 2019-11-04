@@ -1387,17 +1387,17 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         }
 
-        String sa=e.getSystemAffected();
-        String[] eachSA = sa.split (",");
-        for (int i=0; i < eachSA.length; i++){
-            eachSA[i]=eachSA[i].trim();
-            log.info("SA reply "+eachSA[i]);
+        for (int i = 0; i < e.getSaArr().length; i++) {
+            if (e.getSaArr()[i].startsWith("[")) {
+                e.getSaArr()[i] = e.getSaArr()[i].substring(1, e.getSaArr()[i].length() - 1);
+            }
+            log.info("SA reply " + e.getSaArr()[i]);
             String reply_sa = "insert into d_sa4message(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) " ;
             try {
                 int count = namedParameterJdbcTemplateMsg.update(reply_sa, new MapSqlParameterSource()
                         .addValue("LOGBOOKID", logbookid)
                         .addValue("MESSAGEID", newid)
-                        .addValue("SAID",this.configDAO.getSAbyID(eachSA[i])));
+                        .addValue("SAID",this.configDAO.getSAbyID(e.getSaArr()[i])));
                 return_value = true;
             } catch (EmptyResultDataAccessException erDAE) {
                 return_value=false;
