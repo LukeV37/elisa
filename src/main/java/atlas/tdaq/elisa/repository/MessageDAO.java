@@ -32,7 +32,7 @@ public interface MessageDAO {
     public String getEntryMT(int logbookid,long id);
     public int checkEncoding(int logbookid,long id);
     public String decodeEntryBody(int logbookid,long id, String input);
-    public List<Entry> getThreadID(int logbookid,long id,List<String> attrib);
+    public List<Entry> getThreadID(int logbookid,long id);
     public long getEntryThID(int logbookid,long id);
 
     //from MidSeqDAO

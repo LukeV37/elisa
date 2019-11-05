@@ -266,7 +266,10 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	   try{
 		   List opt_attr_name_list = namedParameterJdbcTemplateMsg.query(asql,namedParameters,new OneObjRowMapper());
 		   log.info("How many options with this value? "+opt_attr_name_list.size());
-		    if(opt_attr_name_list.size()==1){
+		    if(opt_attr_name_list.size()==0) {
+		    	return "";
+			}
+		    else if(opt_attr_name_list.size()==1){
 	    		String attrib_name_value1=opt_attr_name_list.get(0).toString().substring(1,opt_attr_name_list.get(0).toString().length()-1);
 	     		//log.info("attrib_name_value1="+attrib_name_value1);
 	    		return attrib_name_value1;
@@ -909,7 +912,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	}
 	//used by WebController where logbookname is set.
 	public int getInputLogbookID() {
-		log.info("LOGBOOK "+logbookname);
+		log.trace("LOGBOOK "+logbookname);
     	final String sql = "select logbookid from LOGBOOK where LOGBOOKNAME = ? ";
 
 		try {

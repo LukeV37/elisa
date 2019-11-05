@@ -238,7 +238,10 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	   try{
 		   List opt_attr_name_list = namedParameterJdbcTemplateConfig.query(asql,namedParameters,new OneObjRowMapper());
 		   log.info("How many otions with this value? "+opt_attr_name_list.size());
-		    if(opt_attr_name_list.size()==1){
+		   if(opt_attr_name_list.size()==0) {
+			   return "";
+		   }
+		   else if(opt_attr_name_list.size()==1){
 	    		String attrib_name_value1=opt_attr_name_list.get(0).toString().substring(1,opt_attr_name_list.get(0).toString().length()-1);
 	     		//log.info("attrib_name_value1="+attrib_name_value1);
 	    		return attrib_name_value1;

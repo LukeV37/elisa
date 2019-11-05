@@ -53,10 +53,10 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     private ConfigDAOMySQL configDAO; //used for optional attributes retrieval
 
     @Autowired
-	private JdbcTemplate jdbcTemplateMsg;
+    private JdbcTemplate jdbcTemplateMsg;
 
-	@Autowired
-	private NamedParameterJdbcTemplate namedParameterJdbcTemplateMsg;
+    @Autowired
+    private NamedParameterJdbcTemplate namedParameterJdbcTemplateMsg;
 
     @Autowired
     private Utils utils;
@@ -75,7 +75,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     /**
      * Return the message information for the specified ID.
      *
-     * @param  ID
+     * @param ID
      * @return the message
      */
 
@@ -85,14 +85,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         log.debug("Retrieving from logbook " + logbookID + " the message ID= " + ID);
 
         String sql =
-                "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
-		"group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
-		"message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, " +
-        "d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.USERNAME, d_messages.BODY "+
-        "FROM d_messages,d_sa4message, system_affected,message_type "+
-        "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
-        "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
-        "AND d_messages.MESSAGE_ID=:MESSAGE_ID group by d_messages.MESSAGE_ID ";
+                "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	" +
+                        "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, " +
+                        "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, " +
+                        "d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.USERNAME, d_messages.BODY " +
+                        "FROM d_messages,d_sa4message, system_affected,message_type " +
+                        "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id " +
+                        "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id " +
+                        "AND d_messages.MESSAGE_ID=:MESSAGE_ID group by d_messages.MESSAGE_ID ";
 
         Message m = namedParameterJdbcTemplateMsg.queryForObject(sql,
                 new MapSqlParameterSource().addValue("MESSAGE_ID", ID).addValue("LOGBOOK", logbookID),
@@ -115,7 +115,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         if (options != null && !options.isEmpty()) {
             m.setOptionalAttributes(options);
         }
-        log.debug("Message with ID "+ID +"from logbook "+m.getLogbook()+" successfully retrieved from DB with "+(options==null?"0":options.size())+" optional paramters.");
+        log.debug("Message with ID " + ID + "from logbook " + m.getLogbook() + " successfully retrieved from DB with " + (options == null ? "0" : options.size()) + " optional paramters.");
         return m;
     }
 
@@ -137,19 +137,19 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         //DATE_TIME column is of type TIMESTAMP DEFAULT CURRENT_TIMESTAMP, so it gets inserted automatically.
         try {
             int count = namedParameterJdbcTemplateMsg.update(insert_metadata, new MapSqlParameterSource()
-                    .addValue("LOGBOOKID",m.getLogbook())
-                    .addValue("MESSAGE_ID",nextID)
-                    .addValue("MT",this.configDAO.getMTbyID(m.getMessageType()))
-                    .addValue("AUTHOR",StringUtils.replace(m.getAuthor(),"'","''"))
-                    .addValue("USERNAME",m.getUsername())
-                    .addValue("SUBJECT",StringUtils.replace(m.getSubject(),"'","''"))
-                    .addValue("HAS_REPLIES",0)
-                    .addValue("REPLY_TO",0)
-                    .addValue("THREAD_HEAD",m.getThreadHead())
-                    .addValue("HAS_ATTACHMENTS",(m.getHasAttachments()==1 ? 1 : 0))
-                    .addValue("STATUS",m.getStatus())
-                    .addValue("HOSTIP",m.getHost_ip())
-                    .addValue("BODY",m.getBody()));
+                    .addValue("LOGBOOKID", m.getLogbook())
+                    .addValue("MESSAGE_ID", nextID)
+                    .addValue("MT", this.configDAO.getMTbyID(m.getMessageType()))
+                    .addValue("AUTHOR", StringUtils.replace(m.getAuthor(), "'", "''"))
+                    .addValue("USERNAME", m.getUsername())
+                    .addValue("SUBJECT", StringUtils.replace(m.getSubject(), "'", "''"))
+                    .addValue("HAS_REPLIES", 0)
+                    .addValue("REPLY_TO", 0)
+                    .addValue("THREAD_HEAD", m.getThreadHead())
+                    .addValue("HAS_ATTACHMENTS", (m.getHasAttachments() == 1 ? 1 : 0))
+                    .addValue("STATUS", m.getStatus())
+                    .addValue("HOSTIP", m.getHost_ip())
+                    .addValue("BODY", m.getBody()));
         } catch (EmptyResultDataAccessException erDAE) {
             log.error(erDAE.getMessage());
             //throw erDAE;
@@ -161,12 +161,12 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         for (String sa : m.getSystemAffected().getList()) {
             log.info("System affected to insert: " + sa);
             String insert_sa =
-            "insert into d_sa4message(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) " ;
+                    "insert into d_sa4message(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) ";
             try {
                 int count = namedParameterJdbcTemplateMsg.update(insert_sa, new MapSqlParameterSource()
                         .addValue("LOGBOOKID", m.getLogbook())
                         .addValue("MESSAGEID", nextID)
-                        .addValue("SAID",this.configDAO.getSAbyID(sa)));
+                        .addValue("SAID", this.configDAO.getSAbyID(sa)));
                 if (count == 0) {
                     log.error("no SA inserted, invalid value: " + sa);
                     throw new RuntimeException("ERROR: System_Affected invalid: " + sa);
@@ -196,14 +196,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
                     //Get option ID
                     sql = //"INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                          //  "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , 0 , :TEXT " +
-                          //  "FROM ATL2_STRING2ID_ATTR_NAME " +
-                          //  "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME ";
+                            //  "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , 0 , :TEXT " +
+                            //  "FROM ATL2_STRING2ID_ATTR_NAME " +
+                            //  "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME ";
 
-                        "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
-                        "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
-                        "from options " +
-                        "where options.opt_name=:OPTION_NAME ";
+                            "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                    "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                    "from options " +
+                                    "where options.opt_name=:OPTION_NAME ";
 
 
                     map.addValue("LOGBOOKID", m.getLogbook()).addValue("MESS_ID", nextID).addValue("OPTION_NAME", o.getName().toUpperCase()).addValue("TEXT", o.getValue());
@@ -211,13 +211,13 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 } else {
                     //or option is a predefined value
                     sql = //"INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                          //  "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , ATL2_STRING2ID_ATTR_OPT.ID  , NULL " +
-                           // "FROM ATL2_STRING2ID_ATTR_NAME,  ATL2_STRING2ID_ATTR_OPT " +
-                           // "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME AND ATL2_STRING2ID_ATTR_OPT.STR = :OPT_VALUE";
-                        "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
-                        "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
-                        "from options " +
-                        "where options.opt_name=:OPTION_NAME ";
+                            //  "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , ATL2_STRING2ID_ATTR_OPT.ID  , NULL " +
+                            // "FROM ATL2_STRING2ID_ATTR_NAME,  ATL2_STRING2ID_ATTR_OPT " +
+                            // "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME AND ATL2_STRING2ID_ATTR_OPT.STR = :OPT_VALUE";
+                            "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                    "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                    "from options " +
+                                    "where options.opt_name=:OPTION_NAME ";
 
 
                     log.trace("Data for option insertion: Message ID: " + nextID + ", OPT_NAME: " + o.getName().toUpperCase() + ", OPT_VALUE: " + o.getValue());
@@ -257,16 +257,16 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                                     //"SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , 0 , :TEXT " +
                                     //"FROM ATL2_STRING2ID_ATTR_NAME " +
                                     //"WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME ";
-                            "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
-                                    "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
-                                    "from options " +
-                                    "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
+                                    "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                            "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                            "from options " +
+                                            "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
 
-                             innermap.addValue("LOGBOOKID", m.getLogbook())
+                            innermap.addValue("LOGBOOKID", m.getLogbook())
                                     .addValue("MESS_ID", nextID)
                                     .addValue("OPTION_NAME", inneropt.getName().toUpperCase())
                                     .addValue("TEXT", inneropt.getValue())
-                                    .addValue("PARENT_VALUE",o.getValue());
+                                    .addValue("PARENT_VALUE", o.getValue());
 
                         } else {
                             //or option is a predefined value
@@ -274,17 +274,17 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                                     //"SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID , ATL2_STRING2ID_ATTR_OPT.ID  , NULL " +
                                     //"FROM ATL2_STRING2ID_ATTR_NAME,  ATL2_STRING2ID_ATTR_OPT " +
                                     //"WHERE ATL2_STRING2ID_ATTR_NAME.STR=:OPT_NAME AND ATL2_STRING2ID_ATTR_OPT.STR = :OPT_VALUE";
-                            "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
-                                    "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
-                                    "from options " +
-                                    "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
+                                    "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                            "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                            "from options " +
+                                            "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
 
-                             log.trace("Data for option insertion: Message ID: " + nextID + ", OPT_NAME: " + inneropt.getName().toUpperCase() + ", OPT_VALUE: " + inneropt.getValue());
+                            log.trace("Data for option insertion: Message ID: " + nextID + ", OPT_NAME: " + inneropt.getName().toUpperCase() + ", OPT_VALUE: " + inneropt.getValue());
                             innermap.addValue("LOGBOOKID", m.getLogbook())
-                            .addValue("MESS_ID", nextID)
-                            .addValue("OPTION_NAME", inneropt.getName().toUpperCase())
-                            .addValue("OPTION_VALUE", inneropt.getValue())
-                            .addValue("PARENT_VALUE",o.getValue());
+                                    .addValue("MESS_ID", nextID)
+                                    .addValue("OPTION_NAME", inneropt.getName().toUpperCase())
+                                    .addValue("OPTION_VALUE", inneropt.getValue())
+                                    .addValue("PARENT_VALUE", o.getValue());
                         }
 
                         try {
@@ -334,13 +334,13 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         if (logbookID == null)
             logbookID = DEFAULT_LOGBOOK_ID;
-		String sql = "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
-		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
-		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.username, d_messages.BODY "+
-          "FROM d_messages,d_sa4message, system_affected,message_type "+
-          "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
-          "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
-          "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+timeinterval+" month) group by d_messages.MESSAGE_ID LIMIT :num_of_rows ";
+        String sql = "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	" +
+                "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, " +
+                "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.username, d_messages.BODY " +
+                "FROM d_messages,d_sa4message, system_affected,message_type " +
+                "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id " +
+                "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id " +
+                "and d_messages.date_time >= DATE_SUB(now(), INTERVAL " + timeinterval + " month) group by d_messages.MESSAGE_ID LIMIT :num_of_rows ";
 
         log.info(sql);
 
@@ -348,7 +348,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             //Define parameters
             Map<String, Object> parameters = new HashMap<String, Object>();
             parameters.put("num_of_rows", numberOfMessages);
-            parameters.put("LOGBOOK",logbookID);
+            parameters.put("LOGBOOK", logbookID);
 
             long start = System.currentTimeMillis();
             List<Message> atls = namedParameterJdbcTemplateMsg.query(sql, parameters, new MessageMapper());
@@ -429,15 +429,15 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         }
         String sql = "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, " +
-        "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.username, d_messages.BODY " +
-        "FROM d_messages,d_sa4message, system_affected,message_type " +
-        "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id " +
-        "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id  "+
-        (defaultNumberOfMonthsToQuery != null ? "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+defaultNumberOfMonthsToQuery+" month) " :"") +
-        (qp.getStartDate() != null ? " AND  d_messages.DATE_TIME >= '" + qp.getStartDate() + "' " : "") +
-        (qp.getEndDate() != null ? " AND  d_messages.DATE_TIME < '" + qp.getEndDate() + "' " : "") +
-         criteria_query +
-         " group by d_messages.MESSAGE_ID LIMIT :num_of_rows ";
+                "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.username, d_messages.BODY " +
+                "FROM d_messages,d_sa4message, system_affected,message_type " +
+                "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id " +
+                "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id  " +
+                (defaultNumberOfMonthsToQuery != null ? "and d_messages.date_time >= DATE_SUB(now(), INTERVAL " + defaultNumberOfMonthsToQuery + " month) " : "") +
+                (qp.getStartDate() != null ? " AND  d_messages.DATE_TIME >= '" + qp.getStartDate() + "' " : "") +
+                (qp.getEndDate() != null ? " AND  d_messages.DATE_TIME < '" + qp.getEndDate() + "' " : "") +
+                criteria_query +
+                " group by d_messages.MESSAGE_ID LIMIT :num_of_rows ";
 
         log.info(sql);
 
@@ -445,7 +445,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             //Define parameters
             Map<String, Object> parameters = new HashMap<String, Object>();
             parameters.put("num_of_rows", numberOfMessages);
-            parameters.put("LOGBOOK",logbookID);
+            parameters.put("LOGBOOK", logbookID);
 
             long start = System.currentTimeMillis();
             List<Message> atls = namedParameterJdbcTemplateMsg.query(sql, parameters, new MessageMapper());
@@ -467,13 +467,13 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         String update_metadata =
                 "update d_messages set date_time=:DATE_TIME, BODY = :BODY " +
-                "where logbook_id=:LOGBOOK and message_id=:MESS_ID ";
+                        "where logbook_id=:LOGBOOK and message_id=:MESS_ID ";
         try {
             int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
                     .addValue("LOGBOOK", logbookid)
                     .addValue("MESS_ID", messageID)
-                    .addValue("DATE_TIME",new java.sql.Timestamp(Calendar.getInstance().getTime().getTime()))
-                    .addValue("BODY",text));
+                    .addValue("DATE_TIME", new java.sql.Timestamp(Calendar.getInstance().getTime().getTime()))
+                    .addValue("BODY", text));
         } catch (EmptyResultDataAccessException erDAE) {
             log.error(erDAE.getMessage());//throw erDAE;
         } catch (DataAccessException eDAE) {
@@ -496,23 +496,23 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                                        String originalFilename) {
 
         String filename_unique = nowTrimmed().concat(originalFilename);
-                    String insert_attach =
-                            "insert into d_attach4message(message_id,logbook_id,filename,content) " +
-                                    " values(:MESS_ID, :LOGBOOKID, :FILENAME, :CONTENT) ";
+        String insert_attach =
+                "insert into d_attach4message(message_id,logbook_id,filename,content) " +
+                        " values(:MESS_ID, :LOGBOOKID, :FILENAME, :CONTENT) ";
 
-                    try {
-                        int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
-                                .addValue("LOGBOOKID",logbookid)
-                                .addValue("MESS_ID",messageID)
-                                .addValue("FILENAME",filename_unique)
-                                .addValue("CONTENT", blobIs));
-                    } catch (EmptyResultDataAccessException erDAE) {
-                        log.error(erDAE.getMessage());
-                    } catch (DataAccessException eDAE) {
-                        log.error(eDAE.getMessage());
-                    }
+        try {
+            int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
+                    .addValue("LOGBOOKID", logbookid)
+                    .addValue("MESS_ID", messageID)
+                    .addValue("FILENAME", filename_unique)
+                    .addValue("CONTENT", blobIs));
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.error(erDAE.getMessage());
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());
+        }
         long attachmentID = namedParameterJdbcTemplateMsg.queryForObject("select MAX(attach_id) from d_attach4message where logbook_id=:LOGBOOKID ",
-                new MapSqlParameterSource().addValue("LOGBOOKID", logbookid),Integer.class);
+                new MapSqlParameterSource().addValue("LOGBOOKID", logbookid), Integer.class);
         return new Attachment(attachmentID, originalFilename, null);
     }
 
@@ -533,10 +533,10 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Override
     public Attachment getAttachment(Long messageID, Long attachmentID) {
 
-        String sql = "select CONTENT from d_attach4message where attach_id = "+attachmentID;
+        String sql = "select CONTENT from d_attach4message where attach_id = " + attachmentID;
         //BE CAREFUL HANDINGLING STREAM! JDBC CLOSE THE CONNECTION JUST AFTER THE QUERY, SO TRANSFORMATIONS
         // HAVE TO BE DONE INTO THE ROWMAPPER FUNCTION
-        byte[] ba =jdbcTemplateMsg.queryForObject(sql, new FileMapper());
+        byte[] ba = jdbcTemplateMsg.queryForObject(sql, new FileMapper());
         String sqlForName = " SELECT FILENAME FROM  d_attach4message WHERE message_id = " + messageID + " AND attach_id=" + attachmentID;
         String fileName = jdbcTemplateMsg.queryForObject(sqlForName, String.class);
         return new Attachment(attachmentID, fileName, ba);
@@ -546,16 +546,16 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Override
     public String getMessageBody(int logbookid, Long messageID) {
         String sql =
-                "SELECT d_messages.BODY FROM d_messages "+
-		        "WHERE d_messages.logbook_id=:LOGBOOKID AND d_messages.MESSAGE_ID=:MESSAGE_ID ";
+                "SELECT d_messages.BODY FROM d_messages " +
+                        "WHERE d_messages.logbook_id=:LOGBOOKID AND d_messages.MESSAGE_ID=:MESSAGE_ID ";
         return namedParameterJdbcTemplateMsg.queryForObject(sql, new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESSAGE_ID", messageID), String.class);
     }
 
 
     private static class FileMapper implements RowMapper<byte[]> {
         public byte[] mapRow(ResultSet rs, int rowNum) throws SQLException {
-             try {
-                 return IOUtils.toByteArray(rs.getBinaryStream(1));
+            try {
+                return IOUtils.toByteArray(rs.getBinaryStream(1));
             } catch (IOException e) {
                 // TODO Auto-generated catch block
                 e.printStackTrace();
@@ -566,6 +566,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     private static class MessageMapper implements RowMapper<Message> {
         LobHandler lobHandler = new DefaultLobHandler();
+
         public Message mapRow(ResultSet rs, int rowNum) throws SQLException {
 
             Message message = new Message();
@@ -643,23 +644,23 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         if (optionNames.isEmpty())
             return null;
 
-            String bsql =
-                    "select options.opt_name, d_option4message.option_value from d_option4message, options where d_option4message.message_id = :MESSAGE_ID " +
-                            "and d_option4message.logbook_id=:LOGBOOK and d_option4message.option_id=options.id and options.opt_name IN (:names) ";
-            try {
-                options = namedParameterJdbcTemplateMsg.query(bsql, new MapSqlParameterSource()
-                        .addValue("names", optionNames)
-                        .addValue("LOGBOOK", m.getLogbook())
-                        .addValue("MESSAGE_ID",m.getID()),
-                        new OptionMapper());
+        String bsql =
+                "select options.opt_name, d_option4message.option_value from d_option4message, options where d_option4message.message_id = :MESSAGE_ID " +
+                        "and d_option4message.logbook_id=:LOGBOOK and d_option4message.option_id=options.id and options.opt_name IN (:names) ";
+        try {
+            options = namedParameterJdbcTemplateMsg.query(bsql, new MapSqlParameterSource()
+                            .addValue("names", optionNames)
+                            .addValue("LOGBOOK", m.getLogbook())
+                            .addValue("MESSAGE_ID", m.getID()),
+                    new OptionMapper());
 
-            } catch (EmptyResultDataAccessException erDAE) {
-                log.info("No additional attributes filled for this entry.");
-            } catch (DataAccessException eDAE) {
-                log.error(eDAE.getMessage());
-            }
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.info("No additional attributes filled for this entry.");
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());
+        }
 
-         log.debug("Evaluating inner options.");
+        log.debug("Evaluating inner options.");
 
         //For every Option search for innerOpions
         for (Option opt : options) {
@@ -685,9 +686,9 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                             "and d_option4message.logbook_id=:LOGBOOK and d_option4message.option_id=options.id and options.opt_name IN (:names) ";
             try {
                 innerOptions = namedParameterJdbcTemplateMsg.query(osql, new MapSqlParameterSource()
-                        .addValue("names", innerOptionNames)
-                        .addValue("LOGBOOK", m.getLogbook())
-                        .addValue("MESSAGE_ID",m.getID()),
+                                .addValue("names", innerOptionNames)
+                                .addValue("LOGBOOK", m.getLogbook())
+                                .addValue("MESSAGE_ID", m.getID()),
                         new OptionMapper());
 
             } catch (EmptyResultDataAccessException erDAE) {
@@ -737,16 +738,16 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     private String mainQuery = "";
     private static String query0 =
-          "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
-		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
-		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY ";
-    private static String query01=
-          "FROM d_messages,d_sa4message, system_affected,message_type ";
+            "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	" +
+                    "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, " +
+                    "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY ";
+    private static String query01 =
+            "FROM d_messages,d_sa4message, system_affected,message_type ";
     private static String query1 =
-          "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
-          "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id ";
+            "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id " +
+                    "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id ";
 
-     private static String query2 = "group by d_messages.MESSAGE_ID ";
+    private static String query2 = "group by d_messages.MESSAGE_ID ";
 
 
     String query0_tmp = query0;
@@ -765,14 +766,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     public void addFilter(String filter_type, int interval) {
         log.debug("Add interval filter " + filter_type + " = " + interval);
-        query1_tmp = query1_tmp.concat(" and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) " );
+        query1_tmp = query1_tmp.concat(" and d_messages.date_time >= DATE_SUB(now(), INTERVAL " + interval + " month) ");
     }
 
     public void addFilter(String filter_type, String[] valarray) {
         if (valarray.length == 1) {
-                query1_tmp = query1_tmp.concat("AND ");
+            query1_tmp = query1_tmp.concat("AND ");
         } else {
-                query1_tmp = query1_tmp.concat("AND ( ");
+            query1_tmp = query1_tmp.concat("AND ( ");
         }
         if (filter_type.equals("messType")) {
             for (int i = 0; i < valarray.length; i++) {
@@ -783,7 +784,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         } else if (filter_type.equals("sysAff")) {
             for (int i = 0; i < valarray.length; i++) {
                 log.debug("Add SA filter " + filter_type + " = " + valarray[i]);
-                query1_tmp = query1_tmp.concat("system_affected.sa_name= '"+valarray[i]+"' ");
+                query1_tmp = query1_tmp.concat("system_affected.sa_name= '" + valarray[i] + "' ");
                 if (i < valarray.length - 1) query1_tmp = query1_tmp.concat(" OR ");
             }
         }
@@ -796,8 +797,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         log.debug("Add string filter " + filter_type + " = " + filter);
         if (filter_type.equals("author")) {
             query1_tmp = query1_tmp.concat("AND d_messages.AUTHOR like '%" + filter + "%' ");
-        }
-        else if (filter_type.equals("user")) {
+        } else if (filter_type.equals("user")) {
             query0_tmp = query0_tmp.concat(", d_messages.username ");
             query1_tmp = query1_tmp.concat("AND d_messages.username LIKE '%" + filter + "%' ");
         }
@@ -812,23 +812,21 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         //if filter type is free text search, add condition
         else if (filter_type.equals("filterbody")) {
             query1_tmp = query1_tmp.concat("AND lower(d_messages.BODY) LIKE lower('%" + filter + "%') ");
-        }
-        else if (filter_type.equals("opt_attr") || filter_type.equals("opt_attr_txt")) {
+        } else if (filter_type.equals("opt_attr") || filter_type.equals("opt_attr_txt")) {
             String[] splitting = filter.split("=");
             log.debug(splitting[0] + " and the value " + splitting[1]);
 
             if (!query0_tmp.contains(splitting[0])) {
-                query0_tmp = query0_tmp.concat(", d_option4message.option_value AS " + splitting[0] +" ");
-                query01_tmp=query01_tmp.concat(", options, d_option4message ");
+                query0_tmp = query0_tmp.concat(", d_option4message.option_value AS " + splitting[0] + " ");
+                if (!query01_tmp.contains(", options, d_option4message "))
+                    query01_tmp = query01_tmp.concat(", options, d_option4message ");
             }
             if (splitting[1].compareTo("*") == 0) {
-                query1_tmp = query1_tmp.concat("and d_option4message.option_id=options.id and d_option4message.message_id=d_messages.MESSAGE_ID and options.opt_name='"+splitting[0] +"' and d_option4message.option_value IS NOT NULL ");
-            }
-            else {
+                query1_tmp = query1_tmp.concat("and d_option4message.option_id=options.id and d_option4message.message_id=d_messages.MESSAGE_ID and options.opt_name='" + splitting[0] + "' and d_option4message.option_value IS NOT NULL ");
+            } else {
                 query1_tmp = query1_tmp.concat("AND d_option4message.option_id=options.id and d_option4message.message_id=d_messages.MESSAGE_ID and options.opt_name='" + splitting[0] + "' and d_option4message.option_value LIKE '%" + splitting[1] + "%' ");
             }
-        }
-        else {
+        } else {
             String from = filter_type;
             String to = filter;
             log.debug("Add time limits filter " + from + " " + to);
@@ -895,7 +893,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                     } else {
                         //remove first spaces and - from column name
                         atr.setExtraAttribute(rs.getString(col.replaceAll(" ", "_").replaceAll("-", "_")));
-                     }
+                    }
                 }
             }
             return atr;
@@ -909,23 +907,35 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         String metadataSql = "";
         if (interval != 0 && rowlimit != 0) {
             metadataSql =
-		  "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
-		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
-		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY "+
-          "FROM d_messages,d_sa4message, system_affected,message_type "+
-          "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
-          "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
-          "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) group by d_messages.MESSAGE_ID LIMIT "+rowlimit;
+            "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	" +
+            "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, " +
+            "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY " +
+            "FROM d_messages,d_sa4message, system_affected,message_type " +
+            "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id " +
+            "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id " +
+            "and d_messages.date_time >= DATE_SUB(now(), INTERVAL " + interval + " month) group by d_messages.MESSAGE_ID LIMIT " + rowlimit;
         }
         if (rowlimit == 0) {
             metadataSql =
-		  "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
+		 /* "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
 		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
 		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY "+
           "FROM d_messages,d_sa4message, system_affected,message_type "+
           "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
           "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
-          "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) group by d_messages.MESSAGE_ID ";
+          "and d_messages.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) group by d_messages.MESSAGE_ID ";*/
+
+            "select d_messages.message_id, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	group_concat(sa.sa_name) as SYSTEM_AFFECTED, " +
+            "mtype.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY " +
+            "from d_messages " +
+            "inner join message_type mtype on d_messages.mt=mtype.id " +
+            "inner join d_sa4message ds4m on d_messages.logbook_id = ds4m.logbook_id and ds4m.message_id= d_messages.message_id " +
+            "inner join system_affected sa on sa.id in (select sa_id from d_sa4message where d_messages.message_id=d_sa4message.message_id) " +
+            "and d_messages.date_time >= DATE_SUB(now(), INTERVAL " + interval + " month) " +
+            "and d_messages.logbook_id=:LOGBOOK " +
+            "group by d_messages.message_id ";
+
+
         }
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         priv_extra_cols.clear();
@@ -973,8 +983,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     public String getEntryMT(int logbookid, long id) {
         String sql =
-	    "select message_type.mt_name from d_messages,message_type where d_messages.logbook_id=:LOGBOOK and " +
-                "d_messages.MT=message_type.id and message_id= "+id;
+                "select message_type.mt_name from d_messages,message_type where d_messages.logbook_id=:LOGBOOK and " +
+                        "d_messages.MT=message_type.id and message_id= " + id;
 
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         String mt = namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
@@ -992,11 +1002,11 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
      */
     public long getEntryThID(int logbookid, long id) {
         String sql =
-        "select thread_head from d_messages where logbook_id=:LOGBOOKID and message_id=:MESSAGE_ID ";
+                "select thread_head from d_messages where logbook_id=:LOGBOOKID and message_id=:MESSAGE_ID ";
 
         try {
             long thid = (long) namedParameterJdbcTemplateMsg.queryForObject(sql,
-                    new MapSqlParameterSource().addValue("LOGBOOKID",logbookid).addValue("MESSAGE_ID",id) , Long.class);
+                    new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESSAGE_ID", id), Long.class);
             return thid;
         } catch (EmptyResultDataAccessException erDAE) {
             log.info(erDAE.getMessage());
@@ -1017,25 +1027,26 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
      *                  <p>
      *                  this list of entries is displayed in a specific tab "Display Thread ID" or as a separate browser page.
      */
-    public List<Entry> getThreadID(int logbookid, long id, List<String> attrib) {
-
+    public List<Entry> getThreadID(int logbookid, long id) {
+        //atrib arg not used in mysql
+        log.debug("Get messages with thread id=" + id);
         priv_extra_cols.add("username");
         String sql =
-		  "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
-		  "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
-		  "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, " +
-          "d_messages.STATUS, d_messages.BODY ,d_messages.USERNAME "+
-          "FROM d_messages,d_sa4message, system_affected,message_type "+
-          "where d_messages.logbook_id=:LOGBOOKID AND d_messages.logbook_id=d_sa4message.logbook_id "+
-          "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id " +
-          "AND d_messages.MT=message_type.id AND d_messages.THREAD_HEAD=:MESSAGE_ID "+
-          "group by d_messages.MESSAGE_ID " +
-          "order by d_messages.MESSAGE_ID ASC";
+                "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	" +
+                        "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, " +
+                        "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, " +
+                        "d_messages.STATUS, d_messages.BODY ,d_messages.USERNAME " +
+                        "FROM d_messages,d_sa4message, system_affected,message_type " +
+                        "where d_messages.logbook_id=:LOGBOOKID AND d_messages.logbook_id=d_sa4message.logbook_id " +
+                        "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id " +
+                        "AND d_messages.MT=message_type.id AND d_messages.THREAD_HEAD=:THREAD_ID " +
+                        "group by d_messages.MESSAGE_ID " +
+                        "order by d_messages.MESSAGE_ID ASC";
 
-        SqlParameterSource namedParameters = new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESSAGE_ID",id);
-        List<Entry> thread_list=null;
-        try{
-          thread_list = namedParameterJdbcTemplateMsg.query(sql, namedParameters, new EntryMapper());
+        SqlParameterSource namedParameters = new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("THREAD_ID", id);
+        List<Entry> thread_list = null;
+        try {
+            thread_list = namedParameterJdbcTemplateMsg.query(sql, namedParameters, new EntryMapper());
         } catch (EmptyResultDataAccessException erDAE) {
             log.error(erDAE.getMessage());
             throw erDAE;
@@ -1043,42 +1054,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             log.error(eDAE.getMessage());
             throw eDAE;
         }
-        //iterate over the entries in a thread and return all with attributes and attachments
-        //long start2 = System.currentTimeMillis();
         for (Iterator<Entry> thit = (thread_list).iterator(); thit.hasNext(); ) {
             Entry thit_obj = thit.next();
             List<Attachment> attach = getAttachmentsMetadata(logbookid, thit_obj.getId());
             thit_obj.setAttachmentData(attach);
-            if (attrib != null) {
-                List<String> attrib_name_value = new ArrayList<String>();
-                for (Iterator it = (attrib).iterator(); it.hasNext(); ) {
-                    String it_next = it.next().toString();
-                    String attrib_name = it_next;
-                    String bsql =
-                    "select d_option4message.option_value from d_option4message, options where d_option4message.message_id = " + thit_obj.getId() +
-                    " and d_option4message.logbook_id=:LOGBOOKID and d_option4message.option_id=options.id and options.opt_name='"+attrib_name+"'";
-
-                    String attrib_value = "";
-                    try {
-                        List attrib_values = namedParameterJdbcTemplateMsg.queryForList(bsql, namedParameters);
-                        for (Iterator itt = (attrib_values).iterator(); itt.hasNext(); ) {
-                            attrib_value = itt.next().toString();
-                            String attrib_name_value1 = attrib_value.substring(1, attrib_value.length() - 1);
-                            String attrib_value2 = attrib_name_value1.substring(attrib_value.indexOf("="));
-                            attrib_name_value.add(attrib_name + "=" + attrib_value2);
-                            log.info("Get Additional Attrib name_value pair: " + attrib_name_value);
-                            thit_obj.setOptattrlist(attrib_name_value);
-                        }
-                    } catch (EmptyResultDataAccessException erDAE) {
-                        log.info("No additional attributes filled for this entry.");
-                    } catch (DataAccessException eDAE) {
-                        log.error(eDAE.getMessage());
-                    }
-                }
-            }
+            Message msg = getMessage(logbookid, thit_obj.getId());
+            List<Option> options = getOptions(msg);
+            thit_obj.setOptions(new OptionList(options));
         }
-        //log.info("getThreadID-build objects: " + (double) (System.currentTimeMillis() - start2) / 1000 + " sec");
-
         return thread_list;
     }
 
@@ -1087,16 +1070,16 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         log.info("get entry");
         priv_extra_cols.add("username");
         String sql =
-                "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	"+
-		"group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, "+
-		"message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY, "+
-		"d_messages.USERNAME "+
-        "FROM d_messages,d_sa4message, system_affected,message_type "+
-        "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id "+
-        "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id "+
-        "AND d_messages.MESSAGE_ID=:MESSAGE_ID group by d_messages.MESSAGE_ID ";
+                "SELECT d_messages.MESSAGE_ID, d_messages.DATE_TIME, d_messages.AUTHOR, d_messages.SUBJECT,	" +
+                        "group_concat(system_affected.sa_name) as SYSTEM_AFFECTED, " +
+                        "message_type.mt_name,d_messages.THREAD_HEAD, d_messages.HAS_REPLIES, d_messages.REPLY_TO, d_messages.HAS_ATTACHMENTS, d_messages.STATUS, d_messages.BODY, " +
+                        "d_messages.USERNAME " +
+                        "FROM d_messages,d_sa4message, system_affected,message_type " +
+                        "where d_messages.logbook_id=:LOGBOOK AND d_messages.logbook_id=d_sa4message.logbook_id " +
+                        "AND d_messages.message_id=d_sa4message.message_id AND d_sa4message.sa_id=system_affected.id AND d_messages.MT=message_type.id " +
+                        "AND d_messages.MESSAGE_ID=:MESSAGE_ID group by d_messages.MESSAGE_ID ";
 
-        SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid).addValue("MESSAGE_ID",id);
+        SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid).addValue("MESSAGE_ID", id);
         Entry entry = (Entry) namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, new EntryMapper());
 
         List<Attachment> attach = getAttachmentsMetadata(logbookid, id);
@@ -1107,8 +1090,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 String it_next = it.next().toString();
                 String attrib_name = it_next;
                 String bsql =
-                "select d_option4message.option_value from d_option4message, options where d_option4message.message_id = :MESSAGE_ID " +
-                "and d_option4message.logbook_id=:LOGBOOK and d_option4message.option_id=options.id and options.opt_name='"+attrib_name+"'";
+                        "select d_option4message.option_value from d_option4message, options where d_option4message.message_id = :MESSAGE_ID " +
+                                "and d_option4message.logbook_id=:LOGBOOK and d_option4message.option_id=options.id and options.opt_name='" + attrib_name + "'";
                 String attrib_value = "";
                 try {
                     List attrib_values = namedParameterJdbcTemplateMsg.queryForList(bsql, namedParameters);
@@ -1138,23 +1121,23 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         String insert_metadata =
                 "insert into d_messages(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body ) " +
-      "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
+                        "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
         //DATE_TIME column is of type TIMESTAMP DEFAULT CURRENT_TIMESTAMP, so it gets inserted automatically.
         try {
             int count = namedParameterJdbcTemplateMsg.update(insert_metadata, new MapSqlParameterSource()
-	  		.addValue("LOGBOOKID",logbookid)
-	  		.addValue("MESSAGE_ID",nextid)
-	  		.addValue("MT",this.configDAO.getMTbyID(ne.getMt_type()))
-			.addValue("AUTHOR",StringUtils.replace(ne.getAuthor(),"'","''"))
-			.addValue("USERNAME",ne.getUser())
-			.addValue("SUBJECT",StringUtils.replace(ne.getSubject(),"'","''"))
-	        .addValue("HAS_REPLIES",0)
-	        .addValue("REPLY_TO",0)
-	        .addValue("THREAD_HEAD",nextid)
-	        .addValue("HAS_ATTACHMENTS",(ne.getHasAttach()) ? 1 : 0)
-	        .addValue("STATUS",ne.getStatus())
-	        .addValue("HOSTIP",ne.getHost_ip())
-	        .addValue("BODY",ne.getBody()));
+                    .addValue("LOGBOOKID", logbookid)
+                    .addValue("MESSAGE_ID", nextid)
+                    .addValue("MT", this.configDAO.getMTbyID(ne.getMt_type()))
+                    .addValue("AUTHOR", StringUtils.replace(ne.getAuthor(), "'", "''"))
+                    .addValue("USERNAME", ne.getUser())
+                    .addValue("SUBJECT", StringUtils.replace(ne.getSubject(), "'", "''"))
+                    .addValue("HAS_REPLIES", 0)
+                    .addValue("REPLY_TO", 0)
+                    .addValue("THREAD_HEAD", nextid)
+                    .addValue("HAS_ATTACHMENTS", (ne.getHasAttach()) ? 1 : 0)
+                    .addValue("STATUS", ne.getStatus())
+                    .addValue("HOSTIP", ne.getHost_ip())
+                    .addValue("BODY", ne.getBody()));
 
             return_value = true;
         } catch (EmptyResultDataAccessException erDAE) {
@@ -1171,13 +1154,13 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             }
             log.info("SA insert " + ne.getSaArr()[i]);
 
-            String insert_sa = "insert into d_sa4message(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) " ;
+            String insert_sa = "insert into d_sa4message(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) ";
 
             try {
                 int count = namedParameterJdbcTemplateMsg.update(insert_sa, new MapSqlParameterSource()
                         .addValue("LOGBOOKID", logbookid)
                         .addValue("MESSAGEID", nextid)
-                        .addValue("SAID",this.configDAO.getSAbyID(ne.getSaArr()[i])));
+                        .addValue("SAID", this.configDAO.getSAbyID(ne.getSaArr()[i])));
                 return_value = true;
             } catch (EmptyResultDataAccessException erDAE) {
                 log.error(erDAE.getMessage());//throw erDAE;
@@ -1186,7 +1169,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             }
         }
 
-        if(ne.getOptions()!=null && !ne.getOptions().getList().isEmpty()) {
+        if (ne.getOptions() != null && !ne.getOptions().getList().isEmpty()) {
             for (Option opt : ne.getOptions().getList()) {
                 log.debug("Opt: " + opt.getName() + " " + opt.getValue());
                 String insert_optattr =
@@ -1208,30 +1191,30 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 } catch (DataAccessException eDAE) {
                     log.error(eDAE.getMessage());//throw eDAE;
                 }
-                if(opt.getOptions()!=null && !opt.getOptions().getList().isEmpty()) {
-                for (Option inn : opt.getOptions().getList()) {
-                    log.debug("Inner opt: " + inn.getName() + " " + inn.getValue());
+                if (opt.getOptions() != null && !opt.getOptions().getList().isEmpty()) {
+                    for (Option inn : opt.getOptions().getList()) {
+                        log.debug("Inner opt: " + inn.getName() + " " + inn.getValue());
 
-                    String insert_inneroptattr =
-                            "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
-                                    "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
-                                    "from options " +
-                                    "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
+                        String insert_inneroptattr =
+                                "insert into d_option4message(message_id,logbook_id,option_id,option_value) " +
+                                        "select :MESS_ID, :LOGBOOKID, options.id, :OPTION_VALUE " +
+                                        "from options " +
+                                        "where options.opt_name=:OPTION_NAME and options.opt_parent_value=:PARENT_VALUE ";
 
-                    try {
-                        int count = namedParameterJdbcTemplateMsg.update(insert_inneroptattr, new MapSqlParameterSource()
-                                .addValue("LOGBOOKID", logbookid)
-                                .addValue("MESS_ID", nextid)
-                                .addValue("OPTION_NAME", inn.getName())
-                                .addValue("OPTION_VALUE", inn.getValue())
-                                .addValue("PARENT_VALUE", opt.getValue()));
-                        return_value = true;
-                    } catch (EmptyResultDataAccessException erDAE) {
-                        log.error(erDAE.getMessage());//throw erDAE;
-                    } catch (DataAccessException eDAE) {
-                        log.error(eDAE.getMessage());//throw eDAE;
+                        try {
+                            int count = namedParameterJdbcTemplateMsg.update(insert_inneroptattr, new MapSqlParameterSource()
+                                    .addValue("LOGBOOKID", logbookid)
+                                    .addValue("MESS_ID", nextid)
+                                    .addValue("OPTION_NAME", inn.getName())
+                                    .addValue("OPTION_VALUE", inn.getValue())
+                                    .addValue("PARENT_VALUE", opt.getValue()));
+                            return_value = true;
+                        } catch (EmptyResultDataAccessException erDAE) {
+                            log.error(erDAE.getMessage());//throw erDAE;
+                        } catch (DataAccessException eDAE) {
+                            log.error(eDAE.getMessage());//throw eDAE;
+                        }
                     }
-                }
                 }
             }
         }
@@ -1240,24 +1223,24 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 Image img = (Image) i.next();
                 log.debug(img.getFilename());
                 if (img.getFilename() != "") {
-                        String filename_unique = nowTrimmed().concat(img.getFilename());
-                        String insert_attach =
-                                "insert into d_attach4message(message_id,logbook_id,filename,content) " +
-        		 " values(:MESS_ID, :LOGBOOKID, :FILENAME, :CONTENT) ";
+                    String filename_unique = nowTrimmed().concat(img.getFilename());
+                    String insert_attach =
+                            "insert into d_attach4message(message_id,logbook_id,filename,content) " +
+                                    " values(:MESS_ID, :LOGBOOKID, :FILENAME, :CONTENT) ";
 
-                       try {
-                            int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
-         	  		.addValue("LOGBOOKID",logbookid)
-         	  		.addValue("MESS_ID",nextid)
-         	  		.addValue("FILENAME",filename_unique)
-         	  		.addValue("CONTENT", img.getFile()));
+                    try {
+                        int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
+                                .addValue("LOGBOOKID", logbookid)
+                                .addValue("MESS_ID", nextid)
+                                .addValue("FILENAME", filename_unique)
+                                .addValue("CONTENT", img.getFile()));
 
-                            return_value = true;
-                        } catch (EmptyResultDataAccessException erDAE) {
-                            log.error(erDAE.getMessage());
-                        } catch (DataAccessException eDAE) {
-                            log.error(eDAE.getMessage());
-                        }
+                        return_value = true;
+                    } catch (EmptyResultDataAccessException erDAE) {
+                        log.error(erDAE.getMessage());
+                    } catch (DataAccessException eDAE) {
+                        log.error(eDAE.getMessage());
+                    }
                 }
             }
         }
@@ -1270,14 +1253,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         //update has_attachments if it is 0
         String update_metadata =
                 "update d_messages set date_time=:DATE_TIME, has_attachments=:HAS_ATTACHMENTS, BODY = :BODY " +
-                "where logbook_id=:LOGBOOK and message_id=:MESS_ID and has_attachments=0 ";
+                        "where logbook_id=:LOGBOOK and message_id=:MESS_ID and has_attachments=0 ";
         try {
             int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
                     .addValue("LOGBOOK", logbookid)
                     .addValue("MESS_ID", id)
                     .addValue("HAS_ATTACHMENTS", (e.getHasAttachments()) ? 1 : 0)
-                    .addValue("DATE_TIME",new java.sql.Timestamp(Calendar.getInstance().getTime().getTime()))
-                    .addValue("BODY",e.getBody()));
+                    .addValue("DATE_TIME", new java.sql.Timestamp(Calendar.getInstance().getTime().getTime()))
+                    .addValue("BODY", e.getBody()));
             return_value = true;
         } catch (EmptyResultDataAccessException erDAE) {
             log.error(erDAE.getMessage());//throw erDAE;
@@ -1285,30 +1268,30 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             log.error(eDAE.getMessage());//throw eDAE;
         }
 
-       //add attachments if there are any
+        //add attachments if there are any
         if (e.getImagelist().isEmpty() == false) {
             for (Iterator<Image> i = e.getImagelist().iterator(); i.hasNext(); ) {
                 Image img = (Image) i.next();
                 log.debug(img.getFilename());
                 if (img.getFilename() != "") {
-                        String filename_unique = nowTrimmed().concat(img.getFilename());
-                        String insert_attach =
-                                "insert into d_attach4message(message_id,logbook_id,filename,content) " +
-        		 " values(:MESS_ID, :LOGBOOKID, :FILENAME, :CONTENT) ";
+                    String filename_unique = nowTrimmed().concat(img.getFilename());
+                    String insert_attach =
+                            "insert into d_attach4message(message_id,logbook_id,filename,content) " +
+                                    " values(:MESS_ID, :LOGBOOKID, :FILENAME, :CONTENT) ";
 
-                       try {
-                            int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
-         	  		.addValue("LOGBOOKID",logbookid)
-         	  		.addValue("MESS_ID",id)
-         	  		.addValue("FILENAME",filename_unique)
-         	  		.addValue("CONTENT", img.getFile()));
+                    try {
+                        int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
+                                .addValue("LOGBOOKID", logbookid)
+                                .addValue("MESS_ID", id)
+                                .addValue("FILENAME", filename_unique)
+                                .addValue("CONTENT", img.getFile()));
 
-                            return_value = true;
-                        } catch (EmptyResultDataAccessException erDAE) {
-                            log.error(erDAE.getMessage());
-                        } catch (DataAccessException eDAE) {
-                            log.error(eDAE.getMessage());
-                        }
+                        return_value = true;
+                    } catch (EmptyResultDataAccessException erDAE) {
+                        log.error(erDAE.getMessage());
+                    } catch (DataAccessException eDAE) {
+                        log.error(eDAE.getMessage());
+                    }
                 }
             }
         }
@@ -1322,31 +1305,31 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         //no need to update manually DATE_TIME as it is on type TIMESTAMP DEFAULT CURRENT_TIMESTAMP so it gets inserted automatically at INSERT
         String reply_metadata =
-             "insert into d_messages(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body ) " +
-             "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
+                "insert into d_messages(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body ) " +
+                        "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
 
         try {
-             int count = namedParameterJdbcTemplateMsg.update(reply_metadata, new MapSqlParameterSource()
-	  		.addValue("LOGBOOKID",logbookid)
-	  		.addValue("MESSAGE_ID",newid)
-	  		.addValue("MT",this.configDAO.getMTbyID(e.getMessageType()))
-			.addValue("AUTHOR",StringUtils.replace(e.getAuthor(),"'","''"))
-			.addValue("USERNAME",e.getUsername())
-			.addValue("SUBJECT",StringUtils.replace(e.getSubject(),"'","''"))
-	        .addValue("HAS_REPLIES",0)
-	        .addValue("REPLY_TO",replyID)
-	        .addValue("THREAD_HEAD",e.getThreadHead())
-	        .addValue("HAS_ATTACHMENTS",(e.getHasAttachments()) ? 1 : 0)
-	        .addValue("STATUS",e.getStatus())
-	        .addValue("HOSTIP",e.getHost_ip())
-	        .addValue("BODY",e.getBody()));
+            int count = namedParameterJdbcTemplateMsg.update(reply_metadata, new MapSqlParameterSource()
+                    .addValue("LOGBOOKID", logbookid)
+                    .addValue("MESSAGE_ID", newid)
+                    .addValue("MT", this.configDAO.getMTbyID(e.getMessageType()))
+                    .addValue("AUTHOR", StringUtils.replace(e.getAuthor(), "'", "''"))
+                    .addValue("USERNAME", e.getUsername())
+                    .addValue("SUBJECT", StringUtils.replace(e.getSubject(), "'", "''"))
+                    .addValue("HAS_REPLIES", 0)
+                    .addValue("REPLY_TO", replyID)
+                    .addValue("THREAD_HEAD", e.getThreadHead())
+                    .addValue("HAS_ATTACHMENTS", (e.getHasAttachments()) ? 1 : 0)
+                    .addValue("STATUS", e.getStatus())
+                    .addValue("HOSTIP", e.getHost_ip())
+                    .addValue("BODY", e.getBody()));
 
             return_value = true;
         } catch (EmptyResultDataAccessException erDAE) {
-            return_value=false;
+            return_value = false;
             log.error(erDAE.getMessage());//throw erDAE;
         } catch (DataAccessException eDAE) {
-            return_value=false;
+            return_value = false;
             log.error(eDAE.getMessage());//throw eDAE;
         }
         //update the initial entry.has_replies field
@@ -1358,14 +1341,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                     .addValue("REPLY_ID", replyID));
             return_value = true;
         } catch (EmptyResultDataAccessException erDAE) {
-            return_value=false;
+            return_value = false;
             log.error(erDAE.getMessage());//throw erDAE;
         } catch (DataAccessException eDAE) {
-            return_value=false;
+            return_value = false;
             log.error(eDAE.getMessage());//throw eDAE;
         }
         //need to change the status of the whole thread
-         List<Entry> thread_list = getThreadID(logbookid, e.getThreadHead(), null);
+        List<Entry> thread_list = getThreadID(logbookid, e.getThreadHead());
         for (Iterator it = (thread_list).iterator(); it.hasNext(); ) {
             Entry thread_entry = (Entry) it.next();
             String update_status =
@@ -1378,10 +1361,10 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
                 return_value = true;
             } catch (EmptyResultDataAccessException erDAE) {
-                return_value=false;
+                return_value = false;
                 log.error(erDAE.getMessage());//throw erDAE;
             } catch (DataAccessException eDAE) {
-                return_value=false;
+                return_value = false;
                 log.error(eDAE.getMessage());//throw eDAE;
             }
 
@@ -1392,23 +1375,23 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 e.getSaArr()[i] = e.getSaArr()[i].substring(1, e.getSaArr()[i].length() - 1);
             }
             log.info("SA reply " + e.getSaArr()[i]);
-            String reply_sa = "insert into d_sa4message(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) " ;
+            String reply_sa = "insert into d_sa4message(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) ";
             try {
                 int count = namedParameterJdbcTemplateMsg.update(reply_sa, new MapSqlParameterSource()
                         .addValue("LOGBOOKID", logbookid)
                         .addValue("MESSAGEID", newid)
-                        .addValue("SAID",this.configDAO.getSAbyID(e.getSaArr()[i])));
+                        .addValue("SAID", this.configDAO.getSAbyID(e.getSaArr()[i])));
                 return_value = true;
             } catch (EmptyResultDataAccessException erDAE) {
-                return_value=false;
+                return_value = false;
                 log.error(erDAE.getMessage());//throw erDAE;
             } catch (DataAccessException eDAE) {
-                return_value=false;
+                return_value = false;
                 log.error(eDAE.getMessage());//throw eDAE;
             }
         }
 
-        if(e.getOptions()!=null && !e.getOptions().getList().isEmpty()) {
+        if (e.getOptions() != null && !e.getOptions().getList().isEmpty()) {
             for (Option opt : e.getOptions().getList()) {
                 log.debug("Opt: " + opt.getName() + " " + opt.getValue());
                 String insert_optattr =
@@ -1430,7 +1413,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 } catch (DataAccessException eDAE) {
                     log.error(eDAE.getMessage());//throw eDAE;
                 }
-                if(opt.getOptions()!=null && !opt.getOptions().getList().isEmpty()) {
+                if (opt.getOptions() != null && !opt.getOptions().getList().isEmpty()) {
                     for (Option inn : opt.getOptions().getList()) {
                         log.debug("Inner opt: " + inn.getName() + " " + inn.getValue());
 
@@ -1470,17 +1453,17 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
                     try {
                         int count = namedParameterJdbcTemplateMsg.update(insert_attach, new MapSqlParameterSource()
-                                .addValue("LOGBOOKID",logbookid)
-                                .addValue("MESS_ID",newid)
-                                .addValue("FILENAME",filename_unique)
+                                .addValue("LOGBOOKID", logbookid)
+                                .addValue("MESS_ID", newid)
+                                .addValue("FILENAME", filename_unique)
                                 .addValue("CONTENT", img.getFile()));
 
                         return_value = true;
                     } catch (EmptyResultDataAccessException erDAE) {
-                        return_value=false;
+                        return_value = false;
                         log.error(erDAE.getMessage());
                     } catch (DataAccessException eDAE) {
-                        return_value=false;
+                        return_value = false;
                         log.error(eDAE.getMessage());
                     }
                 }

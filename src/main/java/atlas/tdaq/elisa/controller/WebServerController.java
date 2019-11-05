@@ -150,92 +150,8 @@ public class WebServerController {
             ne.setSaArr(sas);
         }
         try {
-            List<String> myCollection = new ArrayList<String>();
-            List<Option> options = new LinkedList<>();
-            List<String> opt1List = new ArrayList<>();
-            List<String> opt2List = new ArrayList<>();
-
-            //quite some gymnastics here: get all params with level1mt* and level2mt*
-            String[] opt1Array = request.getParameterValues("level1mt");
-            //add opt1Array into opt1List
-            if (opt1Array != null) Collections.addAll(opt1List, opt1Array);
-            String[] opt2Array = request.getParameterValues("level2mt");
-            if (opt2Array != null) Collections.addAll(opt2List, opt2Array);
-            //add radio options that have name level1mt_radio_optName and level2mt_radio_optName
-            Enumeration<String> e = request.getParameterNames();
-            for (String key : Collections.list(e)) {
-                if (key.startsWith("level1mt_radio_")) {
-                    String[] opt1_radio = request.getParameterValues(key);
-                    if (opt1_radio != null) Collections.addAll(opt1List, opt1_radio);
-                }
-                if (key.startsWith("level2mt_radio_")) {
-                    String[] opt2_radio = request.getParameterValues(key);
-                    if (opt2_radio != null) Collections.addAll(opt2List, opt2_radio);
-                }
-            }
-            //add textbox options with name level1_attr
-            String[] textbox_attr_l1 = request.getParameterValues("level1mt_attr");
-            if (textbox_attr_l1 != null) Collections.addAll(opt1List, textbox_attr_l1);
-            //add textbox options with name level2_attr
-            String[] textbox_attr_l2 = request.getParameterValues("level2mt_attr");
-            if (textbox_attr_l2 != null) Collections.addAll(opt2List, textbox_attr_l2);
-
-            //iterate over all level1 opt and find child options
-            if (opt1List != null) {
-                for (String opt1 : opt1List) {
-                    if (opt1 != null) {
-                        logger.debug("opt string: " + opt1);
-                        Option l1o = new Option();
-                        if (!opt1.equals("Choose one")) {
-                            String tmp = this.configDAO.getOptionAttrName(ne.getMt_type(), opt1, null);
-                            if (tmp != null) {
-                                logger.info(tmp);
-                                myCollection.add(tmp + "=" + opt1);
-                                l1o.setName(tmp);
-                                l1o.setValue(opt1);
-                            }
-                        } else {
-                            String textbox_value = request.getParameter(opt1);
-                            if (textbox_value != null) {
-                                myCollection.add(opt1 + "=" + textbox_value);
-                                l1o.setName(opt1);
-                                l1o.setValue(textbox_value);
-                            }
-                        }
-                        //check for level2
-                        List<Option> inneroptions = new LinkedList<>();
-                        for (String opt2 : opt2List) {
-                            if (opt2 != null) {
-                                Option l2o = new Option();
-                                if (!opt2.equals("Choose one")) {
-                                    String tmp = this.configDAO.getOptionAttrName(ne.getMt_type(), opt2, opt1);
-                                    if (tmp != null) {
-                                        logger.info(tmp);
-                                        myCollection.add(tmp + "=" + opt2);
-                                        l2o.setName(tmp);
-                                        l2o.setValue(opt2);
-                                        inneroptions.add(l2o);
-                                    }
-                                } else {
-                                    String textbox_value = request.getParameter(opt2);
-                                    if (textbox_value != null) {
-                                        myCollection.add(opt2 + "=" + textbox_value);
-                                        l2o.setName(opt2);
-                                        l2o.setValue(textbox_value);
-                                        inneroptions.add(l2o);
-                                    }
-                                }
-                            }
-                            l1o.setOptions(new OptionList(inneroptions));
-                        }
-                        options.add(l1o);
-                    }
-                }
-            }
-
-            ne.setOptattrlist(myCollection);
+            List<Option> options = setOptionsFromRequestParameters(request,ne.getMt_type());
             ne.setOptions(new OptionList(options));
-
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
             throw erDAE;
@@ -245,11 +161,8 @@ public class WebServerController {
         }
         long nextidavailable = 0;
         try {
-
             nextidavailable = messageDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
             logger.info("Next message id available is " + nextidavailable);
-            //update the ATL2_MID_SEQUENCE immediately after getting a next ID.
-            //long nextid=nextIdManager.saveNextId(this.configDAO.getInputLogbookID(),nextidavailable);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
             throw erDAE;
@@ -257,7 +170,6 @@ public class WebServerController {
             logger.error("Exception in Controller: " + eDAE.getMessage());
             throw eDAE;
         }
-
         try {
             if (messageDAO.saveEntry(configDAO.getInputLogbookID(), nextidavailable, ne) == true) {
                 /*websockets notification sent*/
@@ -271,7 +183,6 @@ public class WebServerController {
             logger.error("Exception in Controller: " + eDAE.getMessage());
             throw eDAE;
         }
-
         try {
             Message message = messageDAO.getMessage(configDAO.getInputLogbookID(), nextidavailable);
             emailUtils.createEmail(message);
@@ -283,7 +194,6 @@ public class WebServerController {
             logger.error("Exception in Controller: " + eDAE.getMessage());
             throw eDAE;
         }
-
         return new ModelAndView("redirect:display");
     }
 
@@ -509,89 +419,7 @@ public class WebServerController {
             }
 
             try {
-				List<String> myCollection = new ArrayList<String>();
-				List<Option> options = new LinkedList<>();
-				List<String> opt1List = new ArrayList<>();
-				List<String> opt2List = new ArrayList<>();
-
-				//quite some gymnastics here: get all params with level1mt* and level2mt*
-				String[] opt1Array = request.getParameterValues("level1mt");
-				//add opt1Array into opt1List
-				if (opt1Array != null) Collections.addAll(opt1List, opt1Array);
-				String[] opt2Array = request.getParameterValues("level2mt");
-				if (opt2Array != null) Collections.addAll(opt2List, opt2Array);
-				//add radio options that have name level1mt_radio_optName and level2mt_radio_optName
-				Enumeration<String> e = request.getParameterNames();
-				for (String key : Collections.list(e)) {
-					if (key.startsWith("level1mt_radio_")) {
-						String[] opt1_radio = request.getParameterValues(key);
-						if (opt1_radio != null) Collections.addAll(opt1List, opt1_radio);
-					}
-					if (key.startsWith("level2mt_radio_")) {
-						String[] opt2_radio = request.getParameterValues(key);
-						if (opt2_radio != null) Collections.addAll(opt2List, opt2_radio);
-					}
-				}
-				//add textbox options with name level1_attr
-				String[] textbox_attr_l1 = request.getParameterValues("level1mt_attr");
-				if (textbox_attr_l1 != null) Collections.addAll(opt1List, textbox_attr_l1);
-				//add textbox options with name level2_attr
-				String[] textbox_attr_l2 = request.getParameterValues("level2mt_attr");
-				if (textbox_attr_l2 != null) Collections.addAll(opt2List, textbox_attr_l2);
-
-				//iterate over all level1 opt and find child options
-				if (opt1List != null) {
-					for (String opt1 : opt1List) {
-						if (opt1 != null) {
-							logger.debug("opt string: " + opt1);
-							Option l1o = new Option();
-							if (!opt1.equals("Choose one")) {
-								String tmp = this.configDAO.getOptionAttrName(entry.getMessageType(), opt1, null);
-								if (tmp != null) {
-									logger.info(tmp);
-									myCollection.add(tmp + "=" + opt1);
-									l1o.setName(tmp);
-									l1o.setValue(opt1);
-								}
-							} else {
-								String textbox_value = request.getParameter(opt1);
-								if (textbox_value != null) {
-									myCollection.add(opt1 + "=" + textbox_value);
-									l1o.setName(opt1);
-									l1o.setValue(textbox_value);
-								}
-							}
-							//check for level2
-							List<Option> inneroptions = new LinkedList<>();
-							for (String opt2 : opt2List) {
-								if (opt2 != null) {
-									Option l2o = new Option();
-									if (!opt2.equals("Choose one")) {
-										String tmp = this.configDAO.getOptionAttrName(entry.getMessageType(), opt2, opt1);
-										if (tmp != null) {
-											logger.info(tmp);
-											myCollection.add(tmp + "=" + opt2);
-											l2o.setName(tmp);
-											l2o.setValue(opt2);
-											inneroptions.add(l2o);
-										}
-									} else {
-										String textbox_value = request.getParameter(opt2);
-										if (textbox_value != null) {
-											myCollection.add(opt2 + "=" + textbox_value);
-											l2o.setName(opt2);
-											l2o.setValue(textbox_value);
-											inneroptions.add(l2o);
-										}
-									}
-								}
-								l1o.setOptions(new OptionList(inneroptions));
-							}
-							options.add(l1o);
-						}
-					}
-				}
-				entry.setOptattrlist(myCollection);
+                List<Option> options = setOptionsFromRequestParameters(request,entry.getMessageType());
 				entry.setOptions(new OptionList(options));
             } catch (EmptyResultDataAccessException erDAE) {
                 logger.error("Exception in Controller: " + erDAE.getMessage());
@@ -667,24 +495,8 @@ public class WebServerController {
             throw new NoMessageFoundException("No message found with id " + messID);
         }
 
-
-        //for threadID=messageID get the MT type and list of attributes that it can have.
-        String mt = messageDAO.getEntryMT(this.configDAO.getInputLogbookID(), threadID);
-        logger.debug("getEntryMT:" + mt);
-        //get L1 Options from MT2SA and L2 Options
-        List<String> attrib = this.configDAO.getAllOptionsByMT(mt);
-        //remove duplicates of attributes
-        LinkedHashSet hs = new LinkedHashSet();
-        hs.addAll(attrib);
-        attrib.clear();
-        attrib.addAll(hs);
-
-        for (Iterator it = (attrib).iterator(); it.hasNext(); ) {
-            String anattrib = it.next().toString();
-            logger.debug("get an_attrib " + anattrib);
-        }
         long startTime = System.currentTimeMillis();
-        List<Entry> thread_list = messageDAO.getThreadID(this.configDAO.getInputLogbookID(), threadID, attrib);
+        List<Entry> thread_list = messageDAO.getThreadID(this.configDAO.getInputLogbookID(), threadID);
         for (Iterator<Entry> thit = (thread_list).iterator(); thit.hasNext(); ) {
             Entry thit_obj = thit.next();
             thit_obj.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(), thit_obj.getId(), thit_obj.getBody()));
@@ -1466,4 +1278,109 @@ public class WebServerController {
         return new ModelAndView("redirect:display/" + mID);
     }
 
+    //private List<Option> setOptionsFromRequestParameters(List<String> opt1List,List<String> opt2List,String mt, HttpServletRequest request) {
+    private List<Option> setOptionsFromRequestParameters(HttpServletRequest request,String mt) {
+        List<String> myCollection = new ArrayList<String>();
+        List<Option> options = new LinkedList<>();
+        List<String> opt1List = new ArrayList<>();
+        List<String> opt2List = new ArrayList<>();
+
+        //quite some gymnastics here: get all params with level1mt* and level2mt*
+        String[] opt1Array = request.getParameterValues("level1mt");
+        //add opt1Array into opt1List
+        if (opt1Array != null) Collections.addAll(opt1List, opt1Array);
+        String[] opt2Array = request.getParameterValues("level2mt");
+        if (opt2Array != null) Collections.addAll(opt2List, opt2Array);
+        //add radio options that have name level1mt_radio_optName and level2mt_radio_optName
+        Enumeration<String> e = request.getParameterNames();
+        for (String key : Collections.list(e)) {
+            if (key.startsWith("level1mt_radio_")) {
+                String[] opt1_radio = request.getParameterValues(key);
+                if (opt1_radio != null) Collections.addAll(opt1List, opt1_radio);
+            }
+            if (key.startsWith("level2mt_radio_")) {
+                String[] opt2_radio = request.getParameterValues(key);
+                if (opt2_radio != null) Collections.addAll(opt2List, opt2_radio);
+            }
+        }
+        //add textbox options with name level1_attr
+        String[] textbox_attr_l1 = request.getParameterValues("level1mt_attr");
+        if (textbox_attr_l1 != null) {
+            for(int k=0;k<textbox_attr_l1.length;k++) {
+                String textbox_value=request.getParameter(textbox_attr_l1[k]);
+                if (textbox_value!=null) Collections.addAll(opt1List, textbox_attr_l1[k]);
+            }
+        }
+        //add textbox options with name level2_attr
+        String[] textbox_attr_l2 = request.getParameterValues("level2mt_attr");
+        if (textbox_attr_l2 != null) {
+            for(int k=0;k<textbox_attr_l2.length;k++) {
+                String textbox_value=request.getParameter(textbox_attr_l2[k]);
+                if (textbox_value!=null) Collections.addAll(opt2List, textbox_attr_l2[k]);
+            }
+        }
+
+        for(String opt1 : opt1List) {
+            logger.debug("options in list1 "+opt1);
+        }
+        for(String opt2 : opt2List) {
+            logger.debug("options in list2 "+opt2);
+        }
+
+        if (opt1List != null) {
+            for (String opt1 : opt1List) {
+                if (opt1 != null) {
+                    logger.debug("opt1 string: " + opt1);
+                    Option l1o = new Option();
+                    if (!opt1.equals("Choose one")) {
+                        String tmp = this.configDAO.getOptionAttrName(mt, opt1, null);
+                        if (tmp != null && tmp != "") {
+                            myCollection.add(tmp + "=" + opt1);
+                            logger.debug("mycollection " + tmp + "=" + opt1);
+                            l1o.setName(tmp);
+                            l1o.setValue(opt1);
+                        } else if (tmp == "") {
+                            String textbox_value = request.getParameter(opt1);
+                            if (textbox_value != null) {
+                                myCollection.add(opt1 + "=" + textbox_value);
+                                logger.debug("mycollection " + opt1 + "=" + textbox_value);
+                                l1o.setName(opt1);
+                                l1o.setValue(textbox_value);
+                            }
+                        }
+                    }
+                    //check for level2
+                    List<Option> inneroptions = new LinkedList<>();
+                    for (String opt2 : opt2List) {
+                        if (opt2 != null) {
+                            logger.debug("opt2 string: " + opt2);
+                            Option l2o = new Option();
+                            if (!opt2.equals("Choose one")) {
+                                String tmp = this.configDAO.getOptionAttrName(mt, opt2, opt1);
+                                if (tmp != null && tmp != "") {
+                                    myCollection.add(tmp + "=" + opt2);
+                                    logger.debug("mycollection " + tmp + "=" + opt2);
+                                    l2o.setName(tmp);
+                                    l2o.setValue(opt2);
+                                    inneroptions.add(l2o);
+                                } else if (tmp == "") {
+                                    String textbox_value = request.getParameter(opt2);
+                                    if (textbox_value != null) {
+                                        myCollection.add(opt2 + "=" + textbox_value);
+                                        logger.debug("mycollection " + opt2 + "=" + textbox_value);
+                                        l2o.setName(opt2);
+                                        l2o.setValue(textbox_value);
+                                        inneroptions.add(l2o);
+                                    }
+                                }
+                            }
+                        }
+                        l1o.setOptions(new OptionList(inneroptions));
+                    }
+                    options.add(l1o);
+                }
+            }
+        }
+        return options;
+    }
 }

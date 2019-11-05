@@ -1705,7 +1705,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
          * this list of entries is displayed in a specific tab "Display Thread ID" or as a separate browser page.
          *
          */
-        public List<Entry> getThreadID(int logbookid,long id,List<String> attrib){
+        public List<Entry> getThreadID(int logbookid,long id){
             //log.info("get thread "+id);
             priv_extra_cols.add("username");
             String sql=
@@ -1751,68 +1751,15 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             long start1=System.currentTimeMillis();
             List<Entry> thread_list=namedParameterJdbcTemplateMsg.query(sql,namedParameters, new EntryMapper());
             log.info("getThreadID-query DB: "+(double)(System.currentTimeMillis()-start1)/1000+" sec");
-            //iterate over the entries in a thread and return all with attributes and attachments
             long start2=System.currentTimeMillis();
             for(Iterator<Entry> thit= (thread_list).iterator();thit.hasNext();) {
                 Entry thit_obj=thit.next();
 
                 List<Attachment> attach=getAttachmentsMetadata(logbookid,thit_obj.getId());
                 thit_obj.setAttachmentData(attach);
-
-                if(attrib!=null) {
-                    List<String> attrib_name_value = new ArrayList<String>();
-                    for(Iterator it= (attrib).iterator();it.hasNext();) {
-                        String it_next=it.next().toString();
-					/* query to get all opt attrib (including the user input type)
-					SELECT t1.DQ_TYPE
-					FROM
-					( SELECT
-					ATL2_ATTRIBUTES_VERBOSE.MESS_ID,
-					LISTAGG(decode(ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME_STR,'DQ_TYPE',decode(ATL2_STRING2ID_ATTR_OPT.ID,0,ATL2_ATTRIBUTES_VERBOSE.ATTR_VALUE,ATL2_STRING2ID_ATTR_OPT.STR),NULL), ', ') WITHIN GROUP (ORDER BY ATL2_ATTRIBUTES_VERBOSE.MESS_ID) AS DQ_TYPE
-					FROM
-					  ATL2_STRING2ID_ATTR_OPT ATL2_STRING2ID_ATTR_OPT,
-					  ATL2_ATTRIBUTES_VERBOSE
-					WHERE
-					ATL2_ATTRIBUTES_VERBOSE.LOGBOOK =70
-					AND ATL2_ATTRIBUTES_VERBOSE.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID
-					GROUP BY ATL2_ATTRIBUTES_VERBOSE.MESS_ID  ) t1
-					WHERE t1.MESS_ID = 132634  AND t1.DQ_TYPE IS NOT NULL*/
-                        //System.out.println("1--"+it_next);
-                        String attrib_name=it_next;
-                        String bsql="SELECT t1."+attrib_name.toUpperCase().replaceAll(" ", "_").replaceAll("-", "_")+" "+
-                                "FROM "+
-                                "( SELECT "+
-                                "ATL2_ATTRIBUTES_VERBOSE.MESS_ID, "+
-                                "LISTAGG(decode(ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME_STR,'"+attrib_name.toUpperCase()+"',decode(ATL2_STRING2ID_ATTR_OPT.ID,0,ATL2_ATTRIBUTES_VERBOSE.ATTR_VALUE,ATL2_STRING2ID_ATTR_OPT.STR),NULL), ', ') WITHIN GROUP (ORDER BY ATL2_ATTRIBUTES_VERBOSE.MESS_ID) AS "+attrib_name.toUpperCase().replaceAll(" ", "_").replaceAll("-", "_")+" "+
-                                "FROM  "+
-                                "  ATL2_STRING2ID_ATTR_OPT ATL2_STRING2ID_ATTR_OPT,  "+
-                                "  ATL2_ATTRIBUTES_VERBOSE  "+
-                                "WHERE  "+
-                                "ATL2_ATTRIBUTES_VERBOSE.LOGBOOK =:LOGBOOK  "+
-                                "AND ATL2_ATTRIBUTES_VERBOSE.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID "+
-                                "GROUP BY ATL2_ATTRIBUTES_VERBOSE.MESS_ID ) t1 "+
-                                "WHERE t1.MESS_ID = "+thit_obj.getId()+" AND t1."+attrib_name.toUpperCase().replaceAll(" ", "_").replaceAll("-", "_")+" IS NOT NULL" ;
-
-                        String attrib_value="";
-                        try {
-                            //System.out.println(bsql);
-                            //attrib_value=getSimpleJdbcTemplate().queryForObject(bsql, java.lang.String.class,namedParameters);
-                            List attrib_values=namedParameterJdbcTemplateMsg.queryForList(bsql,namedParameters);
-                            for(Iterator itt= (attrib_values).iterator();itt.hasNext();) {
-                                attrib_value=itt.next().toString();
-                                String attrib_name_value1=attrib_value.substring(1,attrib_value.length()-1);
-                                String attrib_value2=attrib_name_value1.substring(attrib_value.indexOf("="));
-                                attrib_name_value.add(attrib_name+"="+attrib_value2);
-                                log.info("Get Additional Attrib name_value pair: "+attrib_name_value);
-                                thit_obj.setOptattrlist(attrib_name_value);
-                            }
-                        }catch(EmptyResultDataAccessException erDAE){
-                            log.info("No additional attributes filled for this entry.");
-                        }catch(DataAccessException eDAE){
-                            log.error(eDAE.getMessage());
-                        }
-                    }
-                }
+                Message msg=getMessage(logbookid,id);
+                List<Option> options = getOptions(msg);
+                thit_obj.setOptions(new OptionList(options));
             }
             log.info("getThreadID-build objects: "+(double)(System.currentTimeMillis()-start2)/1000+" sec");
 
@@ -2378,8 +2325,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 log.error(eDAE.getMessage());
             }
             //need to change the status of the whole thread
-            //attrib argument set to null as we are not interested in full entry info, jsut need the id's
-            List<Entry> thread_list=getThreadID(logbookid,e.getThreadHead(),null);
+            List<Entry> thread_list=getThreadID(logbookid,e.getThreadHead());
             for(Iterator it= (thread_list).iterator();it.hasNext();) {
                 Entry thread_entry=(Entry)it.next();
                 String update_status =

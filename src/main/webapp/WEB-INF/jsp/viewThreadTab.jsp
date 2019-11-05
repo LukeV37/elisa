@@ -112,11 +112,12 @@ function loadPrev(th) {
 			      <tr><td><b>ID</b>:</td><td>${displayEntry.id}</td></tr>
 			      <tr><td><b>Status</b>:</td><td>${displayEntry.status}</td></tr>
 			      <tr><td><b>Message Type</b>:</td><td>${displayEntry.messageType}</td></tr>
-				  <c:if test="${fn:length(displayEntry.optattrlist)!=0}">
-						<c:forEach items="${displayEntry.optattrlist}" var="attr_value_name">
-					      <tr><td><b>${fn:substringBefore(attr_value_name,'=')}</b>:</td><td>${fn:substringAfter(attr_value_name,'=')}</td></tr>
-						</c:forEach>
-				  </c:if>
+  				  <c:forEach items="${displayEntry.options.list}" var="option">
+					  <tr><td><b>${option.name}</b>:</td><td>${option.value}</td></tr>
+					  <c:forEach items="${option.options.list}" var="suboption">
+						  <tr><td><b>${suboption.name}</b>:</td><td>${suboption.value}</td></tr>
+					  </c:forEach>
+				  </c:forEach>
 			      <tr><td><b>System Affected</b>:</td><td>${displayEntry.systemAffected}</td></tr>
 			      </table>
 			   </div>
