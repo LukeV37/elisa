@@ -39,7 +39,7 @@ public class OptionList {
 	
 	@Override
 	public String toString() {
-	    String s = "Options: \n";
+	    String s = "";
 	    for(Option opt:opts)
 	        s = s+" ["+opt+"]";
         return s;

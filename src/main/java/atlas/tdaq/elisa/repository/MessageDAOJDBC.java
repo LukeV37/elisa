@@ -1738,7 +1738,9 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             thit_obj.setAttachmentData(attach);
             Message msg = getMessage(logbookid, thit_obj.getId());
             List<Option> options = getOptions(msg);
-            thit_obj.setOptions(new OptionList(options));
+            if (options != null && !options.isEmpty()) {
+                thit_obj.setOptions(new OptionList(options));
+            }
         }
         log.info("getThreadID-build objects: " + (double) (System.currentTimeMillis() - start2) / 1000 + " sec");
 
@@ -1793,44 +1795,10 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
         List<Attachment> attach = getAttachmentsMetadata(logbookid, id);
         entry.setAttachmentData(attach);
-        if (attrib != null) {
-            List<String> attrib_name_value = new ArrayList<String>();
-            for (Iterator it = (attrib).iterator(); it.hasNext(); ) {
-                String it_next = it.next().toString();
-                String attrib_name = it_next;
-                String bsql = "SELECT t1." + attrib_name.toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " " +
-                        "FROM " +
-                        "( SELECT " +
-                        "ATL2_ATTRIBUTES_VERBOSE.MESS_ID, " +
-                        "LISTAGG(decode(ATL2_ATTRIBUTES_VERBOSE.ATTR_NAME_STR,'" + attrib_name.toUpperCase() + "',decode(ATL2_STRING2ID_ATTR_OPT.ID,0,ATL2_ATTRIBUTES_VERBOSE.ATTR_VALUE,ATL2_STRING2ID_ATTR_OPT.STR),NULL), ', ') WITHIN GROUP (ORDER BY ATL2_ATTRIBUTES_VERBOSE.MESS_ID) AS " + attrib_name.toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " " +
-                        "FROM  " +
-                        "  ATL2_STRING2ID_ATTR_OPT ATL2_STRING2ID_ATTR_OPT,  " +
-                        "  ATL2_ATTRIBUTES_VERBOSE  " +
-                        "WHERE  " +
-                        "ATL2_ATTRIBUTES_VERBOSE.LOGBOOK =:LOGBOOK  " +
-                        "AND ATL2_ATTRIBUTES_VERBOSE.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID " +
-                        "GROUP BY ATL2_ATTRIBUTES_VERBOSE.MESS_ID ) t1 " +
-                        "WHERE t1.MESS_ID = " + id + " AND t1." + attrib_name.toUpperCase().replaceAll(" ", "_").replaceAll("-", "_") + " IS NOT NULL";
-                String attrib_value = "";
-                try {
-                    //System.out.println(bsql);
-                    //attrib_value=getSimpleJdbcTemplate().queryForObject(bsql, java.lang.String.class,namedParameters);
-                    List attrib_values = namedParameterJdbcTemplateMsg.queryForList(bsql, namedParameters);
-                    for (Iterator itt = (attrib_values).iterator(); itt.hasNext(); ) {
-                        attrib_value = itt.next().toString();
-                        String attrib_name_value1 = attrib_value.substring(1, attrib_value.length() - 1);
-                        String attrib_value2 = attrib_name_value1.substring(attrib_value.indexOf("="));
-
-                        attrib_name_value.add(attrib_name + "=" + attrib_value2);
-                        log.info("Get Additional Attrib name_value pair: " + attrib_name_value);
-                        entry.setOptattrlist(attrib_name_value);
-                    }
-                } catch (EmptyResultDataAccessException erDAE) {
-                    log.info("No additional attributes filled for this entry.");
-                } catch (DataAccessException eDAE) {
-                    log.error(eDAE.getMessage());
-                }
-            }
+        Message msg = getMessage(logbookid,id);
+        List<Option> options = getOptions(msg);
+        if (options != null && !options.isEmpty()) {
+            entry.setOptions(new OptionList(options));
         }
 
         return entry;
@@ -2023,36 +1991,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 }
             }
         }
-       /* for (Iterator<String> i = ne.getOptattrlist().iterator(); i.hasNext(); ) {
-            String optnameval = (String) i.next();
-            //System.out.println("each opt in collection "+optnameval);
-            String[] optsplit = optnameval.split("=");
-            log.info(optsplit[0].toUpperCase() + " and the value " + optsplit[1]);
-
-
-            String insert_optattr =
-                    "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                            "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, " +
-                            "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,0, ATL2_STRING2ID_ATTR_OPT.ID), " +
-                            "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,:ATTR_OPT_STR,NULL) " +
-                            "FROM   ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME " +
-                            "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:ATTR_NAME_STR " +
-                            "AND (ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR OR NOT EXISTS(SELECT * from ATL2_STRING2ID_ATTR_OPT where ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR)) " +
-                            "AND ROWNUM=1 ";
-
-            try {
-                int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
-                        .addValue("LOGBOOK", logbookid)
-                        .addValue("MESS_ID", nextid)
-                        .addValue("ATTR_NAME_STR", optsplit[0].toUpperCase())
-                        .addValue("ATTR_OPT_STR", optsplit[1]));
-                return_value = true;
-            } catch (EmptyResultDataAccessException erDAE) {
-                log.error(erDAE.getMessage());//throw erDAE;
-            } catch (DataAccessException eDAE) {
-                log.error(eDAE.getMessage());//throw eDAE;
-            }
-        }*/
 
         if (ne.getImagelist().isEmpty() == false) {
             for (Iterator<Image> i = ne.getImagelist().iterator(); i.hasNext(); ) {
@@ -2450,38 +2388,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 }
             }
         }
-
-        /*for (Iterator<String> i = e.getOptattrlist().iterator(); i.hasNext(); ) {
-            String optnameval = (String) i.next();
-            //System.out.println("each opt in collection "+optnameval);
-            String[] optsplit = optnameval.split("=");
-            log.info(optsplit[0].toUpperCase() + " and the value " + optsplit[1]);
-
-            String insert_optattr =
-                    "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                            "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, " +
-                            "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,0, ATL2_STRING2ID_ATTR_OPT.ID), " +
-                            "decode((SELECT COUNT(*) FROM ATL2_STRING2ID_ATTR_OPT WHERE ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR),0,:ATTR_OPT_STR,NULL) " +
-                            "FROM   ATL2_STRING2ID_ATTR_OPT,  ATL2_STRING2ID_ATTR_NAME " +
-                            "WHERE ATL2_STRING2ID_ATTR_NAME.STR=:ATTR_NAME_STR " +
-                            "AND (ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR OR NOT EXISTS(SELECT * from ATL2_STRING2ID_ATTR_OPT where ATL2_STRING2ID_ATTR_OPT.STR=:ATTR_OPT_STR)) " +
-                            "AND ROWNUM=1 ";
-
-
-            try {
-                int count = namedParameterJdbcTemplateMsg.update(insert_optattr, new MapSqlParameterSource()
-                        .addValue("LOGBOOK", logbookid)
-                        .addValue("MESS_ID", newid)
-                        .addValue("ATTR_NAME_STR", optsplit[0].toUpperCase())
-                        .addValue("ATTR_OPT_STR", optsplit[1]));
-
-                return_value = true;
-            } catch (EmptyResultDataAccessException erDAE) {
-                log.error(erDAE.getMessage());
-            } catch (DataAccessException eDAE) {
-                log.error(eDAE.getMessage());
-            }
-        }*/
 
         if (e.getImagelist().isEmpty() == false) {
             for (Iterator<Image> i = e.getImagelist().iterator(); i.hasNext(); ) {

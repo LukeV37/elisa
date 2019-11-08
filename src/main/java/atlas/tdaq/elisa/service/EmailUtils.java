@@ -71,7 +71,9 @@ public class EmailUtils {
         }
         if(entry.getHasAttachments()==1&&entry.getAttachments()!=null)
             email_obj.setAttachmentList(entry.getAttachments());
-        email_obj.setOptions(entry.getOptionalAttributes());
+        if (entry.getOptionalAttributes() != null ) {
+            email_obj.setOptions(entry.getOptionalAttributes());
+        }
         email_obj.setLogbookName(configurationDAO.getLogbookName(entry.getLogbook()));
 
         email_obj.setMailLink(configurationDAO.getMailLink(entry.getLogbook()));

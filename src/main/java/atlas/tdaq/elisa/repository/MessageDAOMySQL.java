@@ -1060,7 +1060,9 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             thit_obj.setAttachmentData(attach);
             Message msg = getMessage(logbookid, thit_obj.getId());
             List<Option> options = getOptions(msg);
-            thit_obj.setOptions(new OptionList(options));
+            if (options != null && !options.isEmpty()) {
+                thit_obj.setOptions(new OptionList(options));
+            }
         }
         return thread_list;
     }
@@ -1080,36 +1082,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                         "AND d_messages.MESSAGE_ID=:MESSAGE_ID group by d_messages.MESSAGE_ID ";
 
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid).addValue("MESSAGE_ID", id);
-        Entry entry = (Entry) namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, new EntryMapper());
+        Entry entry = namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, new EntryMapper());
 
         List<Attachment> attach = getAttachmentsMetadata(logbookid, id);
         entry.setAttachmentData(attach);
-        if (attrib != null) {
-            List<String> attrib_name_value = new ArrayList<String>();
-            for (Iterator it = (attrib).iterator(); it.hasNext(); ) {
-                String it_next = it.next().toString();
-                String attrib_name = it_next;
-                String bsql =
-                        "select d_option4message.option_value from d_option4message, options where d_option4message.message_id = :MESSAGE_ID " +
-                                "and d_option4message.logbook_id=:LOGBOOK and d_option4message.option_id=options.id and options.opt_name='" + attrib_name + "'";
-                String attrib_value = "";
-                try {
-                    List attrib_values = namedParameterJdbcTemplateMsg.queryForList(bsql, namedParameters);
-                    for (Iterator itt = (attrib_values).iterator(); itt.hasNext(); ) {
-                        attrib_value = itt.next().toString();
-                        String attrib_name_value1 = attrib_value.substring(1, attrib_value.length() - 1);
-                        String attrib_value2 = attrib_name_value1.substring(attrib_value.indexOf("="));
-
-                        attrib_name_value.add(attrib_name + "=" + attrib_value2);
-                        log.info("Get Additional Attrib name_value pair: " + attrib_name_value);
-                        entry.setOptattrlist(attrib_name_value);
-                    }
-                } catch (EmptyResultDataAccessException erDAE) {
-                    log.info("No additional attributes filled for this entry.");
-                } catch (DataAccessException eDAE) {
-                    log.error(eDAE.getMessage());
-                }
-            }
+        Message msg = getMessage(logbookid,id);
+        List<Option> options = getOptions(msg);
+        if (options != null && !options.isEmpty()) {
+            entry.setOptions(new OptionList(options));
         }
 
         return entry;

@@ -139,11 +139,12 @@ $(window).load(function() {
 		<tr><td class="edittable-th-row">Author:</td><td><c:out value="${editEntry.author}"/></td></tr>
 		<tr><td class="edittable-th-row">Subject:</td><td><c:out value="${editEntry.subject}"/></td></tr>
 		<tr><td class="edittable-th-row">Message Type:</td><td><c:out value="${editEntry.messageType}"/></td></tr>
-		<c:if test="${fn:length(editEntry.optattrlist)!=0}">
-			<c:forEach items="${editEntry.optattrlist}" var="attr_value_name">
-				<tr><td class="edittable-th-row">${fn:substringBefore(attr_value_name,'=')}:</td><td><c:out value="${fn:substringAfter(attr_value_name,'=')}"/></td></tr>
-			</c:forEach>
-		</c:if>
+        <c:forEach items="${editEntry.options.list}" var="option">
+            <tr><td class="edittable-th-row">${option.name}:</td><td>${option.value}</td></tr>
+            <c:forEach items="${option.options.list}" var="suboption">
+                <tr><td class="edittable-th-row">${suboption.name}:</td><td>${suboption.value}</td></tr>
+            </c:forEach>
+        </c:forEach>
 		<tr><td class="edittable-th-row">System Affected:</td><td><c:out value="${editEntry.systemAffected}"/></td></tr>		
 		<tr><td class="edittable-th-row" valign="top">Original Text:</td><td><div id="divorigbody" style="overflow:auto;min-height:auto;max-height:250px;">${editEntry.body}</div></td></tr>		
 		<tr><td class="edittable-th-row" valign="top">Additional Text:<label id="error_text_update" class="NE-error" /></td><td><textarea id="editBody" name="editBody"></textarea></td></tr>		

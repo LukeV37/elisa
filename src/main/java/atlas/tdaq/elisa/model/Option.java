@@ -62,7 +62,7 @@ public class Option {
 
     @Override
     public String toString() {
-        return "name: "+name+", value:" +value+(options==null?"":(", options: "+options));
+        return "name: "+name+", value: " +value+(options==null?"":(", options: "+options));
     }
 
     
