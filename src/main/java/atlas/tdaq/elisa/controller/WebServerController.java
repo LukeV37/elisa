@@ -207,21 +207,8 @@ public class WebServerController {
     @RequestMapping(value = "/edit/{messID:[0-9]+}", method = RequestMethod.GET)
     public ModelAndView editEntryIDForm(@PathVariable long messID, HttpServletRequest request) {
 
-        logger.info("check which additional attributes are filled or not.");
-        String mt = messageDAO.getEntryMT(this.configDAO.getInputLogbookID(), messID);
-        List<String> attrib = this.configDAO.getAllOptionsByMT(mt);
-        //remove duplicates of attributes
-        LinkedHashSet hs = new LinkedHashSet();
-        hs.addAll(attrib);
-        attrib.clear();
-        attrib.addAll(hs);
-    	/*for(Iterator it= (attrib).iterator();it.hasNext();) {
-            String anattrib=it.next().toString();
-            System.out.println("get an_attrib "+anattrib);
-        }*/
-
         Map<String, Object> entryModel = new HashMap<String, Object>();
-        Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), messID, attrib);
+        Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), messID);
         entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(), messID, entry.getBody()));
         entryModel.put("editEntry", entry);
 
@@ -249,7 +236,7 @@ public class WebServerController {
         if (Long.parseLong(request.getParameter("messID")) != 0) {  //update message id
             logger.info("in controller update message id= " + Long.parseLong(request.getParameter("messID")));
 
-            Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), Long.parseLong(request.getParameter("messID")), null);
+            Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), Long.parseLong(request.getParameter("messID")));
 
             List<Image> imagelist = getFiles(request);
             for (Iterator<Image> it = (imagelist).iterator(); it.hasNext(); ) {
@@ -323,16 +310,7 @@ public class WebServerController {
         entryModel.put("userLogged", username);
         entryModel.put("reply_author", request.getAttribute("full-name"));
 
-        logger.info("check which additional attributes are filled or not.");
-        String mt = messageDAO.getEntryMT(this.configDAO.getInputLogbookID(), messID);
-        List<String> attrib = this.configDAO.getAllOptionsByMT(mt);
-        entryModel.put("additionalAttributesList", attrib);
-    	/*for(Iterator it= (attrib).iterator();it.hasNext();) {
-            String anattrib=it.next().toString();
-            System.out.println("get an_attrib "+anattrib);
-        }*/
-
-        Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), messID, attrib);
+        Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), messID);
         entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(), messID, entry.getBody()));
 
         entryModel.put("replyToEntry", entry);
@@ -372,7 +350,7 @@ public class WebServerController {
         if (Long.parseLong(request.getParameter("messID")) != 0) {  //update message id
             long replytoID = Long.parseLong(request.getParameter("messID"));
             logger.info("in controller reply mess id " + replytoID);
-            Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), replytoID, null);
+            Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), replytoID);
 
             List<Image> imagelist = getFiles(request);
             for (Iterator<Image> it = (imagelist).iterator(); it.hasNext(); ) {
@@ -1189,7 +1167,7 @@ public class WebServerController {
     public ModelAndView detailEntry(@RequestParam("messID") long messID)
             throws ServletException, IOException {
         logger.info("Post html request for details for message: " + messID);
-        Entry entryDetails = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), messID, null);
+        Entry entryDetails = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), messID);
         entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(), messID, entryDetails.getBody()));
 
         List<Attachment> images = entryDetails.getAttachmentData();

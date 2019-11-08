@@ -981,17 +981,6 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         return 99;
     }
 
-    public String getEntryMT(int logbookid, long id) {
-        String sql =
-                "select message_type.mt_name from d_messages,message_type where d_messages.logbook_id=:LOGBOOK and " +
-                        "d_messages.MT=message_type.id and message_id= " + id;
-
-        SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-        String mt = namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
-        log.debug(mt);
-        return mt;
-    }
-
     /**
      * method to retrieve the THREAD_HEAD of an entry
      *
@@ -1068,7 +1057,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     }
 
 
-    public Entry getEntry(int logbookid, long id, List<String> attrib) {
+    public Entry getEntry(int logbookid, long id) {
         log.info("get entry");
         priv_extra_cols.add("username");
         String sql =

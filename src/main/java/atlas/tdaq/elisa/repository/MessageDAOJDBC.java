@@ -1628,24 +1628,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         return code;
     }
 
-    public String getEntryMT(int logbookid, long id) {
-        String sql =
-                "select ATL2_STRING2ID_ATTR_OPT.STR MESSAGE_TYPE " +
-                        "from   ATL2_ATTRIBUTES ATL2_ATTRIBUTES, " +
-                        "  ATL2_STRING2ID_ATTR_NAME ATL2_STRING2ID_ATTR_NAME, " +
-                        "  ATL2_STRING2ID_ATTR_OPT ATL2_STRING2ID_ATTR_OPT " +
-                        "where ATL2_ATTRIBUTES.LOGBOOK = :LOGBOOK " +
-                        "AND ATL2_ATTRIBUTES.ATTR_NAME = ATL2_STRING2ID_ATTR_NAME.ID " +
-                        "AND ATL2_ATTRIBUTES.ATTR_OPT = ATL2_STRING2ID_ATTR_OPT.ID " +
-                        "AND ATL2_ATTRIBUTES.ATTR_NAME=772 " +
-                        "AND MESS_ID = " + id;
-
-        SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-        String mt = namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, java.lang.String.class);
-        //System.out.println(mt);
-        return mt;
-    }
-
     /**
      * method to retrieve the THREAD_HEAD of an entry
      *
@@ -1748,7 +1730,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     }
 
 
-    public Entry getEntry(int logbookid, long id, List<String> attrib) {
+    public Entry getEntry(int logbookid, long id) {
         log.info("get entry");
         priv_extra_cols.add("username");
         String sql =
