@@ -33,7 +33,7 @@
 		</Root>
 
 		<!-- LOG "elisa*" at TRACE level -->
-		<Logger name="atlas.tdaq.elisa" level="trace"></Logger>
+		<Logger name="atlas.tdaq.elisa" level="debug"></Logger>
 	</Loggers>
 
 </Configuration>
