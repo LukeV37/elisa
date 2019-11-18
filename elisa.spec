@@ -31,7 +31,7 @@ cp -p %{_sourcedir}/elisa.service $RPM_BUILD_ROOT/var/local/elisa/
 %post
 cp -p $RPM_BUILD_ROOT/var/local/elisa/elisa.service /etc/systemd/system/.
 ##start elisa service
-systemctl start elisa
+systemctl restart elisa
 
 %files
 %attr(755,logbook,logbook) /var/local/elisa
