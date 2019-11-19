@@ -228,22 +228,23 @@ public class RestServerController {
             logger.error("Exception in Controller: "+eDAE.getMessage());
             throw eDAE;
         }
-
-        String template="";
-        try{
-            BufferedReader reader = new BufferedReader(new FileReader(template_location));
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while((line = reader.readLine())!= null){
-                sb = sb.append(line).append('\n');
+        String template = "";
+            if(template_location!="") {
+            try {
+                BufferedReader reader = new BufferedReader(new FileReader(template_location));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb = sb.append(line).append('\n');
+                }
+                reader.close();
+                template = sb.toString();
+            } catch (Exception e) {
+                template = "";
+                e.printStackTrace();
             }
-            reader.close();
-            template=sb.toString();
+            logger.debug("final:" + template);
         }
-        catch (Exception e){
-            template="";e.printStackTrace();
-        }
-        logger.debug("final:"+template);
         return template;
     }
 

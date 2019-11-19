@@ -283,7 +283,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		    			"WHERE OPT_VALUES LIKE :OPT_VALUE AND opt_parent_value=:OPT_PARENT AND ( "+
 		    			"(OPT_LEVEL='L2' AND opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
 		    			"OR "+
-		    			"(OPT_LEVEL='L1' AND opt_parent_value=:MT_NAME) ) ";
+		    			"(OPT_LEVEL='L1') ) ";
 		    		namedParameters = new MapSqlParameterSource()
 		    			.addValue("MT_NAME", mt_type)
 		    			.addValue("OPT_VALUE",opt_value_ext )
@@ -292,8 +292,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	    		else{
 		    		asql =
 			    			"SELECT OPT_NAME from   OPTIONS "+
-			    			"WHERE OPT_VALUES LIKE :OPT_VALUE AND "+
-			    			"(OPT_LEVEL='L1' AND opt_parent_value=:MT_NAME) ";
+			    			"WHERE OPT_VALUES LIKE :OPT_VALUE AND OPT_LEVEL='L1' ";
 			    		namedParameters = new MapSqlParameterSource()
 			    			.addValue("MT_NAME", mt_type)
 			    			.addValue("OPT_VALUE",opt_value_ext );

@@ -212,6 +212,12 @@
                                     checkboxL2[i].setAttribute('checked', 'checked');
                                 }
                             }
+                            var radioL2 = $("#replytable td[name=last-td2] input[type=radio]");
+                            for (var i = 0; i < radioL2.length; i++) {
+                                if (radioL2[i].value == optvalue) {
+                                    radioL2[i].setAttribute('checked', 'true');
+                                }
+                            }
                             var textboxHiddenL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=level1mt_attr]");
                             var textboxL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=RunNumber]");
                             for (var i = 0; i <textboxHiddenL1 .length; i++) {

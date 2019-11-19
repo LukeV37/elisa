@@ -8,15 +8,16 @@ function getTextBodySize(id) {
 }
 //load a template file into the tinymce editor
 function loadTemplate(option_name) {
-    tinyMCE.activeEditor.setContent("");
-    var txt = '';
     $.ajaxSetup({async: false});
     $.get(contextPath+"/retrievePresetText", { option_name: option_name}, function(data) {
         txt=data;
     }, 'text');
     $.ajaxSetup({async: true});
     //console.log("template text "+txt);
-    tinyMCE.activeEditor.setContent(txt);
+    if(txt!='') {
+        tinyMCE.activeEditor.setContent("");
+        tinyMCE.activeEditor.setContent(txt);
+    }
 }
 
 
