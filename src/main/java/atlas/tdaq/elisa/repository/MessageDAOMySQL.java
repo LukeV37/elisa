@@ -44,7 +44,7 @@ import java.util.Date;
 import java.util.*;
 
 @Repository
-@Profile("mysql-local")
+@Profile({"mysql-local","mysql-dbod"})
 public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     private static final Log log = LogFactory.getLog(MessageDAOMySQL.class.getName());
