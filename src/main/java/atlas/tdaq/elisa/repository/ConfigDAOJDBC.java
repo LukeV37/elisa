@@ -938,5 +938,34 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	    	throw eDAE;
 	    }
 	}
+	@Override
+	public List<String> getAllMailLink() {
+		final String sql = "select MAIL_LINK from LOGBOOK_CONFIG";
+		try {
+			List ml = jdbcTemplateConfig.query(sql,new OneObjRowMapper());
+			List<String> clean_list=removeBrackets(ml);
+			return clean_list;
+		}catch(EmptyResultDataAccessException erDAE){
+			//don't report if there is no mail_links
+	    	return Collections.EMPTY_LIST;
+		}catch(DataAccessException eDAE){
+			log.error(eDAE.getMessage());
+			throw eDAE;
+		}
+	}
+
+	@Override
+	public String getLogbookNamePerHost(String maillink) {
+		final String sql = "select logbookname from LOGBOOK where mail_link = ? ";
+		try {
+			return jdbcTemplateConfig.queryForObject(sql, String.class, maillink);
+		}catch(EmptyResultDataAccessException erDAE){
+			return "";
+		}catch(DataAccessException eDAE){
+			log.error(eDAE.getMessage());
+			throw eDAE;
+		}
+	}
+
 
 }

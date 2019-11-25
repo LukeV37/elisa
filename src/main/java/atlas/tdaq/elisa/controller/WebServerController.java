@@ -66,6 +66,12 @@ public class WebServerController {
     @Autowired
     private MessageDAO messageDAO;
 
+    @GetMapping("/")
+    public ModelAndView mainredirect()
+    {
+        return new ModelAndView("redirect:display");
+    }
+
     public List<Image> getFiles(HttpServletRequest request) throws Exception {
         MultipartHttpServletRequest req = (MultipartHttpServletRequest) request;
         Image bean = null;

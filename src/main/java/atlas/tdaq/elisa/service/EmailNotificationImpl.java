@@ -195,10 +195,11 @@ public class EmailNotificationImpl implements EmailNotification {
             	subject=subject.concat("[").concat(em.getMessageType()).concat("] ");        		
         	}
         }  
-        if (em.getLogbookName().equals("FTK")){
+        /*if (em.getLogbookName().equals("FTK")){
         	subject = subject.concat("[LAB4] ");
         }
-        else if (em.getLogbookName().equals("TEST")){
+        else*/
+        if (em.getLogbookName().equals("TEST")){
         	subject = subject.concat("[TEST] ");
         }
         else if (em.getLogbookName().equals("DQshift")){
@@ -213,15 +214,14 @@ public class EmailNotificationImpl implements EmailNotification {
    
         String mail_link =em.getMailLink();
         log.debug("get config mail_link: "+mail_link);
-
-        if (hostname.contains("vmk-atd-elisa-2")) {
-        	mail_link = "https://pc-atd-elisa-2.cern.ch/elisa/";
-        }
-        else if (hostname.contains("vmk-atd-elisa-1")) {
-            mail_link = "https://pc-atd-elisa.cern.ch/elisa/";
-        }
-        else if (hostname.contains("pcatd")) {
-        	mail_link = "http://localhost:8090/elisa/";
+        if(mail_link==null || mail_link=="") {
+            if (hostname.contains("vmk-atd-elisa-2")) {
+                mail_link = "https://pc-atd-elisa-2.cern.ch/elisa/";
+            } else if (hostname.contains("vmk-atd-elisa-1")) {
+                mail_link = "https://pc-atd-elisa.cern.ch/elisa/";
+            } else if (hostname.contains("pcatd")) {
+                mail_link = "http://localhost:8090/elisa/";
+            }
         }
         log.debug("mail_link: "+mail_link);
         //log.debug("email text in markdown:"+body);

@@ -954,4 +954,32 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	    	throw eDAE;
 	    }
 	}
+
+	public List<String> getAllMailLink() {
+		final String sql = "select mail_link from LOGBOOK ";
+		try {
+			List ml = jdbcTemplateMsg.query(sql,new OneObjRowMapper());
+	    	List<String> clean_list=removeBrackets(ml);
+	    	return clean_list;
+		}catch(EmptyResultDataAccessException erDAE){
+			//don't report if there is no mail_links
+	    	return Collections.EMPTY_LIST;
+		}catch(DataAccessException eDAE){
+			log.error(eDAE.getMessage());
+			throw eDAE;
+		}
+	}
+
+	public String getLogbookNamePerHost(String maillink) {
+		final String sql = "select logbookname from LOGBOOK where mail_link = ? ";
+		try {
+			return jdbcTemplateMsg.queryForObject(sql, String.class, maillink);
+		}catch(EmptyResultDataAccessException erDAE){
+			return "";
+		}catch(DataAccessException eDAE){
+			log.error(eDAE.getMessage());
+			throw eDAE;
+		}
+	}
+
 }
