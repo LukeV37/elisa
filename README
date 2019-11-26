@@ -12,7 +12,21 @@ enabled=1
 gpgcheck=0
 
 Install the rpm in the usual way. The service elisa is started automatically.
-If you need to change the configuration or the java installation path, modify file /var/local/elisa/elisa.conf
+The default configuration is "test" (INTR db).
+Check and change if needed the path to your installed java in /var/local/elisa/elisa.conf
+Check the configuration you need to use in /var/local/elisa/elisa.conf
+Uncomment and change JAVA_OPTS="-Dspring.profiles.active=test"
+Available profiles:
+ test=INTR test
+ prod=ATLAS ATONR
+ atlr=ATLAS ATLR
+ int8r=INT8R test
+ mysql-local=local MySQL
+ mysql-dbod = MySQL DBOnDemand ADC
+ pdsp = DevDB11 ProtoDUNE-DP
+ pdsp = DevDB11 ProtoDUNE-SP
+ epdtdi = DevDB11 test
+
 Restart the service in this case. (systemctl restart elisa)
 
 Manual installation
@@ -40,9 +54,7 @@ chown -R logbook:logbook *
 cp elisa.service /etc/systemd/system/.
 
 # change the path to your installed java in elisa.conf
-# check the configuration you need to use in elisa.conf: test/prod/atlr/int8r/mysql-local
+# check the configuration you need to use in elisa.conf. Check above for the available profiles
 # uncomment and change JAVA_OPTS="-Dspring.profiles.active=test"
-# test=INTR//prod=ATONR//atlr=ATLR//int8r=INT8R//mysql-local=local MySQL
-
-#start elisa service
+# start elisa service
 systemctl start elisa
