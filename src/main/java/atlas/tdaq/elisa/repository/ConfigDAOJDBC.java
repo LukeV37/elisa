@@ -956,7 +956,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
 
 	@Override
 	public String getLogbookNamePerHost(String maillink) {
-		final String sql = "select logbookname from LOGBOOK where mail_link = ? ";
+		final String sql = "select logbookname from LOGBOOK_CONFIG where mail_link = ? ";
 		try {
 			return jdbcTemplateConfig.queryForObject(sql, String.class, maillink);
 		}catch(EmptyResultDataAccessException erDAE){
