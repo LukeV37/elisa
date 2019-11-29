@@ -15,7 +15,7 @@ Install the rpm in the usual way. The service elisa is started automatically.
 The default configuration is "test" (INTR db).
 Check and change if needed the path to your installed java in /var/local/elisa/elisa.conf
 Check the configuration you need to use in /var/local/elisa/elisa.conf
-Uncomment and change JAVA_OPTS="-Dspring.profiles.active=test"
+Uncomment and change PROFILE="spring.profiles.active=test"
 Available profiles:
  test=INTR test
  prod=ATLAS ATONR
@@ -55,6 +55,6 @@ cp elisa.service /etc/systemd/system/.
 
 # change the path to your installed java in elisa.conf
 # check the configuration you need to use in elisa.conf. Check above for the available profiles
-# uncomment and change JAVA_OPTS="-Dspring.profiles.active=test"
+# uncomment and change PROFILE="spring.profiles.active=test"
 # start elisa service
 systemctl start elisa

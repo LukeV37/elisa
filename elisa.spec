@@ -1,7 +1,7 @@
 %define __jar_repack 0
 Name: elisa
-Version: 1.1.1
-Release: 2
+Version: 1.1.2
+Release: 1
 Summary: ELisA logbook
 License: ATLAS TDAQ
 Group: Development/Tools
