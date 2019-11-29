@@ -902,7 +902,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     @Override
     public List<Entry> getAllList(int logbookid, int interval, int rowlimit) {
-        //log.info("Getting all entries short format");
+        log.debug("rowlimit "+rowlimit);
         priv_logbookID = logbookid;
         String metadataSql = "";
         if (interval != 0 && rowlimit != 0) {
@@ -917,15 +917,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         }
         if (rowlimit == 0) {
             metadataSql =
-		 /* "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	"+
-		  "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, "+
-		  "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY "+
-          "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE "+
-          "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id "+
-          "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id "+
-          "and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) group by D_MESSAGES.MESSAGE_ID ";*/
-
-            "select D_MESSAGES.message_id, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	group_concat(sa.sa_name) as SYSTEM_AFFECTED, " +
+          "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
+            "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
+            "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY " +
+            "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
+            "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
+            "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
+            "and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL " + interval + " month) group by D_MESSAGES.MESSAGE_ID ";
+           /* "select D_MESSAGES.message_id, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	group_concat(sa.sa_name) as SYSTEM_AFFECTED, " +
             "mtype.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY " +
             "from D_MESSAGES " +
             "inner join MESSAGE_TYPE mtype on D_MESSAGES.mt=mtype.id " +
@@ -933,9 +932,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             "inner join SYSTEM_AFFECTED sa on sa.id in (select sa_id from D_SA4MESSAGE where D_MESSAGES.message_id=D_SA4MESSAGE.message_id) " +
             "and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL " + interval + " month) " +
             "and D_MESSAGES.logbook_id=:LOGBOOK " +
-            "group by D_MESSAGES.message_id ";
-
-
+            "group by D_MESSAGES.message_id "; */
         }
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         priv_extra_cols.clear();
