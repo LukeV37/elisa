@@ -59,6 +59,12 @@
             }
         });
 
+		//toggle all checkbox added for all multiple options
+		$(document).on("click", "#toggleAll", function() {
+    		$('#divlevel2mt input:checkbox').not(this).prop('checked', this.checked);
+     		$('#divlevel1mt input:checkbox').not(this).prop('checked', this.checked);
+ 		});
+
         $("input:submit").button();
         $("input:button").button();
 

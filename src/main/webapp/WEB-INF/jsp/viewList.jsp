@@ -1008,7 +1008,13 @@ function tab_optimizeSize()
 			}
 			//cache: true
 		} );
-		
+
+		//toggle all checkbox added for all multiple options
+		$(document).on("click", "#toggleAll", function() {
+    		$('#divlevel2mt input:checkbox').not(this).prop('checked', this.checked);
+     		$('#divlevel1mt input:checkbox').not(this).prop('checked', this.checked);
+ 		});
+
 		$('#exampleThread tbody td:not(.tdDate)').live('click',function() {
 			var nTr=this.parentNode;
 			//use the visible table oT
@@ -1232,7 +1238,7 @@ function tab_optimizeSize()
 		    var messID=document.getElementById('entryID').value;
 		    messEdit(messID);
 		});
-		
+
 		var globalUploadFileSize=0;
     	var sizemap= new Object();
 	    $(document).delegate('[type=file]','change',function(e){
@@ -1252,7 +1258,7 @@ function tab_optimizeSize()
     			}
     		}
         });
-	    
+
 		var $form = $('#insertform');
 		$form.bind('submit', function(e) {
 			/*	
@@ -1342,7 +1348,6 @@ function tab_optimizeSize()
 			
 			return res;
 		});
-
 	}); //end document.ready()
 	
 function messDisplay(messID) {

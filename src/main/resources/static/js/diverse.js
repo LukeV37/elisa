@@ -244,6 +244,12 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
     }
     else if(elemType=="multiple" ){
         var s=document.createElement("div");s.setAttribute("name",levelmt);s.id="div"+levelmt;
+        if(arrayoptVal.length>1) {
+            var toggleAll = document.createElement('INPUT');toggleAll.id = "toggleAll";toggleAll.name="toggleAll";toggleAll.type = "checkbox";
+            var label=document.createElement('label');
+            label.appendChild(toggleAll);label.appendChild(document.createTextNode("Toggle all"));label.setAttribute("style","display:inline-block;");
+            s.append(label);
+        }
         for(var i = 0; i <arrayoptVal.length; i++){
             var ab  = TrimString(arrayoptVal[i]); //remove spaces
             var x=document.createElement('INPUT');x.name=levelmt;x.type="checkbox";x.value=ab;
