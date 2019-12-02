@@ -197,15 +197,15 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
         var s=document.createElement("SELECT");s.setAttribute("name",levelmt);
         //no need to fill SA and subject with the preset values for the search tab
         if(table=="filtertable") {
-            s.setAttribute("onchange","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");");
+            s.setAttribute("onchange","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");fillPresetSubOption(this.value);");
         }
         //no need to fill subject with the preset values for the notification tab
         else if(table=="notificationconfig") {
-            s.setAttribute("onchange","refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");");
+            s.setAttribute("onchange","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
         }
         //insert and reply
         else {
-            s.setAttribute("onchange","fillPresetSubject(this.value,\""+mt+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");");
+            s.setAttribute("onchange","fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
         }
         var x=document.createElement('option');
         //if the table is for the search, add option "*" instead of "Choose one"
@@ -235,7 +235,18 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             if(geOptionDefaultValue(attrib_name)==ab){
                 o.setAttribute("checked",true);
             }
-            o.setAttribute("onchange","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
+
+            if(table=="filtertable") {
+                o.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");fillPresetSubOption(this.value);");
+            }
+            //no need to fill subject with the preset values for the notification tab
+            else if(table=="notificationconfig") {
+                o.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
+            }
+            //insert and reply
+            else {
+                o.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
+            }
             var label = document.createElement('label');
             label.appendChild(o);
             label.appendChild(document.createTextNode(ab));label.setAttribute("style","display:inline-block;");
@@ -247,13 +258,25 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
         if(arrayoptVal.length>1) {
             var toggleAll = document.createElement('INPUT');toggleAll.id = "toggleAll";toggleAll.name="toggleAll";toggleAll.type = "checkbox";
             var label=document.createElement('label');
-            label.appendChild(toggleAll);label.appendChild(document.createTextNode("Toggle all"));label.setAttribute("style","display:inline-block;");
+            label.appendChild(toggleAll);label.appendChild(document.createTextNode("Toggle all"));label.setAttribute("style","display:inline-block;font-style:italic;");
             s.append(label);
         }
         for(var i = 0; i <arrayoptVal.length; i++){
             var ab  = TrimString(arrayoptVal[i]); //remove spaces
             var x=document.createElement('INPUT');x.name=levelmt;x.type="checkbox";x.value=ab;
             x.setAttribute("style","margin-left: 10px;display:inline-block;");
+
+            if(table=="filtertable") {
+                x.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");fillPresetSubOption(this.value);");
+            }
+            //no need to fill subject with the preset values for the notification tab
+            else if(table=="notificationconfig") {
+                x.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+            }
+            //insert and reply
+            else {
+                x.setAttribute("onclick","fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+            }
             var label = document.createElement('label');
             label.appendChild(x);
             label.appendChild(document.createTextNode(ab));label.setAttribute("style","display:inline-block;");
