@@ -34,7 +34,8 @@ public class LogbookNameServlet extends HttpServlet {
                 lg_name = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : "ATLAS";
             }
             else lg_name = "ATLAS";
+            configDAO.setInputLogbookname(lg_name);
         }
-        response.sendRedirect(request.getContextPath() + "/display?logbook="+lg_name);
+        response.sendRedirect(request.getContextPath() + "/display");
      }
 }

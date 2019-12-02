@@ -36,7 +36,6 @@ import java.util.*;
 public class WebServerController {
 
     protected final Logger logger = LogManager.getLogger(getClass());
-    //private int rlimit;
     private int xmonths;
     private int def_rlimit = 500;
     private int def_xmonths = 6;
@@ -45,7 +44,6 @@ public class WebServerController {
     private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
 
     private List<String> extra_columns = new ArrayList<String>();
-    private String def_logbook;
     private Integer target = 1;
 
     @Autowired
@@ -53,9 +51,6 @@ public class WebServerController {
 
     @Autowired
     private Utils utils;
-
-    @Autowired
-    private EmailNotification emailNotification;
 
     @Autowired
     private NotificationService notificationService;
@@ -806,21 +801,26 @@ public class WebServerController {
         String serverIP = request.getLocalAddr();
         logger.info("serverIP " + serverIP);
 
-        //get the logbook name from the request url or from previously set private member logbook_p
+        //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
         if (logbookname != null) {
             configDAO.setInputLogbookname(logbookname);
-            def_logbook = logbookname;
             logger.info("set logbook:" + logbookname);
         } else {
             logbookname = configDAO.getInputLogbookname();
+            //if not set already
             if (logbookname == null) {
-                if (def_logbook == null) {
-                    logger.info("all is null, hardcode to ATLAS");
+                //get the setting from mail_link - a default LOGBOOK per host
+                List<String> maillinks = configDAO.getAllMailLink();
+                if(maillinks!=null) {
+                    //find first occurence in the list of mail_links that contains the serverName
+                    Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
+                    if(result.isPresent()) {
+                        logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : "ATLAS";
+                    }
+                    else logbookname = "ATLAS";
+                }
+                else
                     logbookname = "ATLAS";
-                    def_logbook = logbookname;
-                    configDAO.setInputLogbookname(logbookname);
-                } else
-                    logbookname = def_logbook;
                 configDAO.setInputLogbookname(logbookname);
             }
             logger.info("get logbook:" + logbookname);
