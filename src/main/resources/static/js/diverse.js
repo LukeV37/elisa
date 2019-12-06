@@ -109,7 +109,7 @@ function resetFilters() {
 //level is not used as the fucntion is used always to get the L1 options.
 //new config: these L1 options per MT are in MT2OPTIONS table
 
-function fillAdditionalAttribute(mt, table,elemSA) {
+function fillL1Option(mt, table,elemSA) {
     var hide_empty_list=true;
     var attrib_name="";
     var arrayattrib_name, arrayoptVal;
@@ -144,27 +144,28 @@ function fillAdditionalAttribute(mt, table,elemSA) {
         }, 'json');
         $.ajaxSetup({async: true});
 
-        insertRowAttrib_name_values(mt, attrib_name, arrayoptVal, elemType, table, idx, elemSA, "level1mt");
+        insertRowAttrib_name_values(mt, attrib_name, arrayoptVal, elemType, table, idx, elemSA, "level1mt",mt);
         idx++;
-
     }
+    var type=$('.hasDefaultValue').attr("type"); //console.log(type);
+    if(type=="radio" || type=="checkbox" ) $('.hasDefaultValue').click();
+    else $('.hasDefaultValue').change();
 }
 //level is always L2
-function fillAdditionalL2(mt, opt_name, table) {
-    //console.log("fillAdditionalL2 "+opt_name);
+function fillAdditionalL2(mt, opt_name, table,parent_attrib) {
+    //console.log("fillAdditionalL2 " + opt_name+" "+parent_attrib+ " "+table);
     var hide_empty_list=true;
     var optVal="";var elemType="";
     var arrayattrib_name, arrayoptVal;
     var idx = $('table[id='+table+'] tr[name=level1mt-row]').index();
+    //console.log("idx"+idx);
     //tell the post to be syncronous with the rest
     $.ajaxSetup({async: false});
     $.get(contextPath+"/getAdditionalOptions", { opt_parent:opt_name, mt:mt }, function(data) {
         arrayattrib_name=data;
     }, 'json');
     $.ajaxSetup({async: true});
-    $('table[id='+table+'] tr[name=level2mt-row]').remove();
-    //console.log("getAdditionalOptions.htm result "+arrayattrib_name);
-
+    if ($('table[id='+table+'] tr[name=level2mt-row] td[name=last-td1]').length ) { $('table[id='+table+'] tr.'+parent_attrib+'[name="level2mt-row"]').remove(); }
     for ( var i = 0; i < arrayattrib_name.length; i++) {
         var attrib_name = arrayattrib_name[i];
 
@@ -181,37 +182,38 @@ function fillAdditionalL2(mt, opt_name, table) {
         }, 'text');
         $.ajaxSetup({async: true});
         //console.log("L2 elem type "+elemType);
-
-        insertRowAttrib_name_values(mt,attrib_name,arrayoptVal ,elemType, table, idx, null,"level2mt");
+        insertRowAttrib_name_values(mt,attrib_name,arrayoptVal ,elemType, table,idx, null,"level2mt",parent_attrib);
         idx++;
     }
 }
 
-function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, table, idx, elemSA,levelmt) {
-    var tr=document.createElement("TR");tr.setAttribute("name",levelmt+"-row");  //set name for removing purposes
+function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, table, idx, elemSA,levelmt,parent) {
+    //console.log("attrib_name:"+attrib_name+" parent:"+parent);
+    var tr=document.createElement("TR");tr.setAttribute("name",levelmt+"-row"); tr.setAttribute("class",parent); //set class name for removing purposes
     var td1=document.createElement("TD");td1.setAttribute("name","last-td1");td1.innerHTML=attrib_name+":";if(table=="replytable"){td1.className="replytable-th-row";}
     var errlabel=document.createElement("label"); errlabel.className="NE-error";
     td1.appendChild(errlabel);
     var td2=document.createElement("TD");td2.setAttribute("name","last-td2");td2.setAttribute("colspan","6");
     if(elemType=="drop-down"){
         var s=document.createElement("SELECT");s.setAttribute("name",levelmt);
+
         //no need to fill SA and subject with the preset values for the search tab
         if(table=="filtertable") {
-            s.setAttribute("onchange","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");fillPresetSubOption(this.value);");
-        }
+            if(levelmt=="level1mt") s.setAttribute("onchange", "fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");fillPresetSubOption(this.value);");
+         }
         //no need to fill subject with the preset values for the notification tab
         else if(table=="notificationconfig") {
-            s.setAttribute("onchange","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
-        }
+            if(levelmt=="level1mt") s.setAttribute("onchange","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+         }
         //insert and reply
         else {
-            s.setAttribute("onchange","fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
-        }
+            if(levelmt=="level1mt") s.setAttribute("onchange","fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+            else if(levelmt=="level2mt") s.setAttribute("onchange","fillPresetSubject(this.value,\""+mt+"\");");
+       }
         var x=document.createElement('option');
         //if the table is for the search, add option "*" instead of "Choose one"
-        if(table=="filtertable")	var y=document.createTextNode('*');
+        if(table=="filtertable")    var y=document.createTextNode('*');
         else                        var y=document.createTextNode('Choose one');
-        //else {						var optdefval=getOptionDefaultValue(); if optdefval=='' optdefval='Choose one'; var y=document.createTextNode(optdefval);}
         x.appendChild(y);
         s.appendChild(x);
 
@@ -222,6 +224,9 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             var m=document.createTextNode(ab);
             o.appendChild(m);
             s.appendChild(o);
+            if(geOptionDefaultValue(attrib_name)==ab){
+                s.value=ab; s.setAttribute("class","hasDefaultValue");
+            }
         }
     }
     //if you want to use templates, the buttons need to be radio
@@ -233,19 +238,20 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             //if the button has a default value, get it from the db configuration
             //console.log("attrib_name "+attrib_name+" ab "+ab);
             if(geOptionDefaultValue(attrib_name)==ab){
-                o.setAttribute("checked",true);
+                o.setAttribute("checked",true); o.setAttribute("class","hasDefaultValue");
             }
 
             if(table=="filtertable") {
-                o.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");fillPresetSubOption(this.value);");
+                if(levelmt=="level1mt") o.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");fillPresetSubOption(this.value);");
             }
             //no need to fill subject with the preset values for the notification tab
             else if(table=="notificationconfig") {
-                o.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
+                if(levelmt=="level1mt") o.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
             }
             //insert and reply
             else {
-                o.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
+                if(levelmt=="level1mt") o.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
+                else if(levelmt=="level2mt") o.setAttribute("onclick","fillPresetSubject(this.value,\""+mt+"\")");
             }
             var label = document.createElement('label');
             label.appendChild(o);
@@ -266,16 +272,23 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             var x=document.createElement('INPUT');x.name=levelmt;x.type="checkbox";x.value=ab;
             x.setAttribute("style","margin-left: 10px;display:inline-block;");
 
+            //if the button has a default value, get it from the db configuration
+            //console.log("attrib_name "+attrib_name+" ab "+ab);
+            if(geOptionDefaultValue(attrib_name)==ab){
+                x.setAttribute("checked",true); x.setAttribute("class","hasDefaultValue");
+            }
+
             if(table=="filtertable") {
-                x.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");fillPresetSubOption(this.value);");
+                if(levelmt=="level1mt") x.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");fillPresetSubOption(this.value);");
             }
             //no need to fill subject with the preset values for the notification tab
             else if(table=="notificationconfig") {
-                x.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+                if(levelmt=="level1mt") x.setAttribute("onclick","fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
             }
             //insert and reply
             else {
-                x.setAttribute("onclick","fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+                if(levelmt=="level1mt") x.setAttribute("onclick","fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+                else if(levelmt=="level2mt") x.setAttribute("onclick","fillPresetSubject(this.value,\""+mt+"\");");
             }
             var label = document.createElement('label');
             label.appendChild(x);
@@ -353,12 +366,12 @@ function refreshSA4Option (option_name, option_parent,element)
     }
 }
 function fillPresetSubject(option_name, option_parent) {
+    //keep the user input entered on the Subject field if no PresetSubject
     var presetSubject="";
     var selObj = document.getElementById('nmSubject');
     if(selObj==null) return;
     //do not keep what user typed in this case or the previous value. just remove
     if(option_name==""){
-        selObj.value="";
         return;
     }
 
@@ -372,20 +385,17 @@ function fillPresetSubject(option_name, option_parent) {
         //fill the Subject input field
         selObj.value=presetSubject;
     }
-    else{
-        //do not keep what user typed in this case or the previous value. just remove
-        selObj.value="";
-    }
-
+    //else keep the user input
 }
 
 function fillPresetSubOption(option_name) {
-    var toreset = document.querySelectorAll('input[type="checkbox"]','input[type="radio"]');
+    //no need to deactivate the existing selection
+    /*var toreset = document.querySelectorAll('input[type="checkbox"]','input[type="radio"]');
     for (var i = 0; i < toreset.length; i++) {
         if(toreset[i].name == "level2mt" || toreset[i].name == "level1mt" ) {
             toreset[i].checked = false;
         }
-    }
+    }*/
 
     var presetSubOption="";
     var arraypresetSubOption;

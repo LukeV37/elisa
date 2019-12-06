@@ -1515,7 +1515,7 @@ function initNewEntry() {
 		$('#netable tr[name=level1mt-row]').remove(); 
 		$('#netable tr[name=level2mt-row]').remove(); 
 		
-	    fillAdditionalAttribute(this.value,"netable","insertSA");
+	    fillL1Option(this.value,"netable","insertSA");
 	    refreshSA4MT(this.value);
 	}
 	}
@@ -1541,7 +1541,7 @@ function initSearch() {
 	  		$('#filtertable tr[name=level2mt-row]').remove();
 	  		//present attributes if only one MT is selected
 	  		if(values.length==1){
-	  		fillAdditionalAttribute(this.value,"filtertable","selectboxSA");
+	  		fillL1Option(this.value,"filtertable","selectboxSA");
 	  		}
 		}
 	});
@@ -1558,7 +1558,7 @@ function initNotificationConfig() {
 	  		$('#notificationconfig tr[name=level2mt-row]').remove();
 	  		//present attributes if only one MT is selected
 	  		if(values.length==1){
-	  		fillAdditionalAttribute(this.value,"notificationconfig","selectboxSA-NC");
+	  		fillL1Option(this.value,"notificationconfig","selectboxSA-NC");
 	  		}
 		}
 	});

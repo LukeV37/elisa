@@ -32,7 +32,7 @@
         if (mtype == "Online" || mtype == "Check list") {
             alert("ELisA email notification is switched off for this message type. \nNo email will be send irrespective of the system affected selected. \nDo you want to continue?");
         }
-        fillAdditionalAttribute(mtype, "replytable", "replyToSA");
+        fillL1Option(mtype, "replytable", "replyToSA");
         fillExistingAttribValue(mtype);
         $("#replyToSA").multiselect({
             noneSelectedText: 'Select system affected',
@@ -207,7 +207,7 @@
                                 for (var j = 0; j < selL1[i].options.length; j++) {
                                     if (selL1[i].options[j].value == optvalue) {
                                         selL1[i].options[j].setAttribute('selected', 'selected');
-                                        fillAdditionalL2(mt, optvalue, "replytable");
+                                        fillAdditionalL2(mt, optvalue, "replytable",optname);
                                     }
                                 }
                             }
@@ -216,12 +216,14 @@
                             for (var i = 0; i < checkboxL2.length; i++) {
                                 if (checkboxL2[i].value == optvalue) {
                                     checkboxL2[i].setAttribute('checked', 'checked');
+                                    fillAdditionalL2(mt, optvalue, "replytable",optname);
                                 }
                             }
                             var radioL2 = $("#replytable td[name=last-td2] input[type=radio]");
                             for (var i = 0; i < radioL2.length; i++) {
                                 if (radioL2[i].value == optvalue) {
                                     radioL2[i].setAttribute('checked', 'true');
+                                    fillAdditionalL2(mt, optvalue, "replytable",optname);
                                 }
                             }
                             var textboxHiddenL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=level1mt_attr]");

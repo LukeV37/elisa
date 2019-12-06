@@ -251,7 +251,7 @@ public class RestServerController {
     @GetMapping("retrieveOptionDefaultValue")
     public String retrieveOptionDefaultValue(@RequestParam("option_name") String option_name)
     {
-        logger.debug("Post html request to retrieve default value if any for option: "+option_name);
+        logger.trace("Request to retrieve default value if any for option: "+option_name);
         String defval;
         try {
             defval=configDAO.getOptionDefaultValue(option_name);
@@ -262,6 +262,7 @@ public class RestServerController {
             logger.error("Exception in Controller: "+eDAE.getMessage());
             throw eDAE;
         }
+        logger.debug("Request to retrieve default value if any for option '"+option_name+"': "+defval);
         return defval;
     }
 
