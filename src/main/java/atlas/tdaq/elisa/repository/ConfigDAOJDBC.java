@@ -934,8 +934,9 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	return "";
 	    }catch(DataAccessException eDAE){
-	    	log.error(eDAE.getMessage());
-	    	throw eDAE;
+	    	return "";
+	    	//log.error(eDAE.getMessage());
+	    	//throw eDAE;
 	    }
 	}
 	@Override
@@ -949,8 +950,9 @@ public class ConfigDAOJDBC implements ConfigDAO{
 			//don't report if there is no mail_links
 	    	return Collections.EMPTY_LIST;
 		}catch(DataAccessException eDAE){
-			log.error(eDAE.getMessage());
-			throw eDAE;
+			//log.error(eDAE.getMessage());
+			//don't report if there is no column MAIL_LINK in the table LOBBOOK_CONFIG
+			return Collections.EMPTY_LIST;
 		}
 	}
 
@@ -962,8 +964,9 @@ public class ConfigDAOJDBC implements ConfigDAO{
 		}catch(EmptyResultDataAccessException erDAE){
 			return "";
 		}catch(DataAccessException eDAE){
-			log.error(eDAE.getMessage());
-			throw eDAE;
+			return "";
+			//log.error(eDAE.getMessage());
+			//throw eDAE;
 		}
 	}
 
