@@ -165,6 +165,7 @@ function fillAdditionalL2(mt, opt_name, table,parent_attrib) {
         arrayattrib_name=data;
     }, 'json');
     $.ajaxSetup({async: true});
+    parent_attrib=parent_attrib.split(' ').join('_');
     if ($('table[id='+table+'] tr[name=level2mt-row] td[name=last-td1]').length ) { $('table[id='+table+'] tr.'+parent_attrib+'[name="level2mt-row"]').remove(); }
     for ( var i = 0; i < arrayattrib_name.length; i++) {
         var attrib_name = arrayattrib_name[i];
@@ -188,8 +189,9 @@ function fillAdditionalL2(mt, opt_name, table,parent_attrib) {
 }
 
 function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, table, idx, elemSA,levelmt,parent) {
+    parent=parent.split(' ').join('_');
     //console.log("attrib_name:"+attrib_name+" parent:"+parent);
-    var tr=document.createElement("TR");tr.setAttribute("name",levelmt+"-row"); tr.setAttribute("class",parent); //set class name for removing purposes
+    var tr=document.createElement("TR");tr.setAttribute("name",levelmt+"-row"); tr.setAttribute("class",parent); //set class name for removing purposes; first remove spaces else is not removed
     var td1=document.createElement("TD");td1.setAttribute("name","last-td1");td1.innerHTML=attrib_name+":";if(table=="replytable"){td1.className="replytable-th-row";}
     var errlabel=document.createElement("label"); errlabel.className="NE-error";
     td1.appendChild(errlabel);
