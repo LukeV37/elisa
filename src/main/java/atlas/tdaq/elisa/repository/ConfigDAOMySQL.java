@@ -279,11 +279,14 @@ public class ConfigDAOMySQL implements ConfigDAO{
 	    		//and if the parent_name is null (case for L1 type options) check only L1 options
 	    		if(parent_name!=null){
 		    		asql =
-		    			"SELECT OPT_NAME from   OPTIONS "+
+		    			/*"SELECT OPT_NAME from   OPTIONS "+
 		    			"WHERE OPT_VALUES LIKE :OPT_VALUE AND opt_parent_value=:OPT_PARENT AND ( "+
 		    			"(OPT_LEVEL='L2' AND opt_parent_id IN (SELECT OPT_ID FROM   MT2OPTIONS_VIEW WHERE MT_NAME=:MT_NAME )) "+
 		    			"OR "+
-		    			"(OPT_LEVEL='L1') ) ";
+		    			"(OPT_LEVEL='L1') ) ";*/
+		    		"SELECT OPTIONS.OPT_NAME from OPTIONS, MT2OPTIONS_VIEW " +
+							"WHERE OPTIONS.OPT_VALUES LIKE :OPT_VALUE AND MT2OPTIONS_VIEW.MT_NAME=:MT_NAME AND MT2OPTIONS_VIEW.OPT_ID=OPTIONS.ID AND opt_parent_value=:OPT_PARENT " +
+							"AND OPT_LEVEL!='L3' ";
 		    		namedParameters = new MapSqlParameterSource()
 		    			.addValue("MT_NAME", mt_type)
 		    			.addValue("OPT_VALUE",opt_value_ext )
