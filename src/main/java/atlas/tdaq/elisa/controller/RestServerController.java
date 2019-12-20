@@ -255,6 +255,7 @@ public class RestServerController {
         String defval;
         try {
             defval=configDAO.getOptionDefaultValue(option_name);
+            logger.debug("Default value for option '"+option_name+"': "+defval);
         }catch(EmptyResultDataAccessException erDAE){
             logger.error("Exception in Controller: "+erDAE.getMessage());
             throw erDAE;
@@ -262,7 +263,6 @@ public class RestServerController {
             logger.error("Exception in Controller: "+eDAE.getMessage());
             throw eDAE;
         }
-        logger.debug("Request to retrieve default value if any for option '"+option_name+"': "+defval);
         return defval;
     }
 

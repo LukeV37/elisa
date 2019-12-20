@@ -683,7 +683,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
      * Method to retrieve the preset sub-option for a given preset_option (an option value can have preselected values for sub-options)
      */
 	public String getOptionDefaultValue (String option_name) {
-		log.debug("Get option default value if any for: "+option_name);
+		log.trace("Get option default value if any for: "+option_name);
 		final String sql =
 		"select OPT_DEFAULT_VALUE from OPTIONS where OPT_NAME=:OPTION_NAME ";
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()

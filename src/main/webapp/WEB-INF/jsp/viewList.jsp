@@ -621,7 +621,7 @@ function tab_optimizeSize()
 			"aaSorting" : [ [ 5, "desc" ] ],"bSortCellsTop": true,
 			"bAutoWidth" : false,
 			"oLanguage" : {
-				"sSearch" : "Search:"
+				"sSearch" : "Quick search:"
 			},
 			"aoColumnDefs": [	
 			     { "bSortable": false, "aTargets": [ 3, 11 ] },

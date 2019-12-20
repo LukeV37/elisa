@@ -190,6 +190,7 @@ function fillAdditionalL2(mt, opt_name, table,parent_attrib) {
 
 function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, table, idx, elemSA,levelmt,parent) {
     parent=parent.split(' ').join('_');
+    var optDefaultValue=geOptionDefaultValue(attrib_name);
     //console.log("attrib_name:"+attrib_name+" parent:"+parent);
     var tr=document.createElement("TR");tr.setAttribute("name",levelmt+"-row"); tr.setAttribute("class",parent); //set class name for removing purposes; first remove spaces else is not removed
     var td1=document.createElement("TD");td1.setAttribute("name","last-td1");td1.innerHTML=attrib_name+":";if(table=="replytable"){td1.className="replytable-th-row";}
@@ -226,7 +227,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             var m=document.createTextNode(ab);
             o.appendChild(m);
             s.appendChild(o);
-            if(geOptionDefaultValue(attrib_name)==ab){
+            if(optDefaultValue==ab){
                 s.value=ab; s.setAttribute("class","hasDefaultValue");
             }
         }
@@ -239,7 +240,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             var o=document.createElement('INPUT'); o.id=levelmt+"_"+ab; o.name=levelmt+"_radio_"+attrib_name; o.type = "radio"; o.value=ab;o.setAttribute("style","margin-left: 10px;display:inline-block;");
             //if the button has a default value, get it from the db configuration
             //console.log("attrib_name "+attrib_name+" ab "+ab);
-            if(geOptionDefaultValue(attrib_name)==ab){
+            if(optDefaultValue==ab){
                 o.setAttribute("checked",true); o.setAttribute("class","hasDefaultValue");
             }
 
@@ -276,7 +277,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
 
             //if the button has a default value, get it from the db configuration
             //console.log("attrib_name "+attrib_name+" ab "+ab);
-            if(geOptionDefaultValue(attrib_name)==ab){
+            if(optDefaultValue==ab){
                 x.setAttribute("checked",true); x.setAttribute("class","hasDefaultValue");
             }
 
