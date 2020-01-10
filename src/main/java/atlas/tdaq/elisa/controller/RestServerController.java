@@ -229,7 +229,7 @@ public class RestServerController {
             throw eDAE;
         }
         String template = "";
-            if(template_location!="") {
+            if(template_location!="" && template_location!=null) {
             try {
                 BufferedReader reader = new BufferedReader(new FileReader(template_location));
                 StringBuilder sb = new StringBuilder();
@@ -270,10 +270,10 @@ public class RestServerController {
     public List<String> checkNotification(
             @RequestParam(value="MT[]",required=false) String MT,
             @RequestParam(value="SA[]",required=false) String SA,
-            @RequestParam(value="L1name",required=false) String L1name,
-            @RequestParam(value="L1",required=false) String L1,
-            @RequestParam(value="L2name",required=false) String L2name,
-            @RequestParam(value="L2[]",required=false) String[] L2)
+            @RequestParam(value="L1names[]",required=false) String[] L1name,
+            @RequestParam(value="L1values[]",required=false) String[] L1,
+            @RequestParam(value="L2names[]",required=false) String[] L2name,
+            @RequestParam(value="L2values[]",required=false) String[] L2)
             throws ServletException, IOException {
         logger.info("Request for checking email notification");
         String allrecip="";
@@ -303,11 +303,13 @@ public class RestServerController {
         }
 
         if(L1name != null && L1 != null){
-            String L1PresetEmail=configDAO.getPresetEmailrecipients(L1name,L1,MT).concat(", ");
-            if(L1PresetEmail!=null){
-                allrecip=allrecip.concat(L1PresetEmail);
+            for (int i=0; i < L1name.length; i++) {
+                String L1PresetEmail = configDAO.getPresetEmailrecipients(L1name[i], L1[i], MT).concat(", ");
+                if (L1PresetEmail != null) {
+                    allrecip = allrecip.concat(L1PresetEmail);
+                }
+                //logger.debug("allrecip "+allrecip);
             }
-            //logger.debug("allrecip "+allrecip);
         }
         else logger.debug("L1name or L1 is null");
 
@@ -316,7 +318,7 @@ public class RestServerController {
             if(L2 != null){
                 if(L2.length != 0) {
                     for (int i=0; i < L2.length; i++){
-                        String OptPresetEmail=configDAO.getPresetEmailrecipients(L2name,L2[i],MT);
+                        String OptPresetEmail=configDAO.getPresetEmailrecipients(L2name[i],L2[i],MT);
                         if(OptPresetEmail!=null){
                             presetEmailRecipientsL2=presetEmailRecipientsL2.concat(OptPresetEmail).concat(", ");
                         }

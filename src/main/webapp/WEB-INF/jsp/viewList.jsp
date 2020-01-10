@@ -933,28 +933,75 @@ function tab_optimizeSize()
     function checkNotificationConfig() {
 		//get list of selected SA, MT and eventually the options selected
 		var valueMT = $("#selectboxMT-NC").val();
-	    //console.log("valueMT"+valueMT);
+	    //console.log("valueMT "+valueMT);
 		var valuesSA = $("#selectboxSA-NC").val();
-	    //console.log("valuesSA"+valuesSA);
-	    var nameL1MT = $('#notificationconfig tr[name=level1mt-row] td[name=last-td1]').text();
-	    nameL1MT=nameL1MT.toString().substring(0,nameL1MT.length-1); //remove last char ':'
-	    //alert("nameL1MT="+nameL1MT);
-		var valuesL1MT = $('#notificationconfig tr[name=level1mt-row] td[name=last-td2] select[name=level1mt]').val();
-	    //alert("valuesL1MT="+valuesL1MT);
-	    var nameL2MT = $('#notificationconfig tr[name=level2mt-row] td[name=last-td1]').text();
-	    nameL2MT=nameL2MT.toString().substring(0,nameL2MT.length-1); //remove last char ':'
-	    //alert("nameL2MT="+nameL2MT);
-	    var checkboxL2 = $('#notificationconfig tr[name=level2mt-row] td[name=last-td2] input[type=checkbox]');
-	    var valuesL2MT=[];
-	    for(var i=0;i<checkboxL2.length;i++){
-					if(checkboxL2[i].checked){
-						valuesL2MT.push(checkboxL2[i].value);
+	    //console.log("valuesSA "+valuesSA);
+
+        var valuesL1=[];
+        var namesL1=[];
+        var valuesL2=[];
+        var namesL2=[];
+
+	    $('#notificationconfig tr[name=level1mt-row]').each(function() {
+	    	var elem;
+	    	$(this).find('td[name=last-td1]').each (function() {
+	    		elem=$(this).text();
+	    		elem=elem.toString().substring(0,elem.length-1);
+            });
+	    	$(this).find('td[name=last-td2]').each (function() {
+                var elemSelect = $(this).find('select[name=level1mt]');
+				var elemRadio = $(this).find('input[type=radio]');
+                var elemCheckbox = $(this).find('input[type=checkbox]');
+                //var elemTextbox =
+
+				if(elemSelect.length > 0 && elemSelect.val()!="Choose one") { namesL1.push(elem); valuesL1.push(elemSelect.val());}
+				if(elemRadio.length > 0) {
+					for(var i=0;i<elemRadio.length;i++){
+					if(elemRadio[i].checked) { namesL1.push(elem); valuesL1.push(elemRadio[i].value);}
 					}
-		 }
-	    //alert("valuesL2MT="+valuesL2MT);	    
+				}
+				if(elemCheckbox.length > 0) {
+					for(var i=0;i<elemCheckbox.length;i++){
+					if(elemCheckbox[i].checked) { namesL1.push(elem); valuesL1.push(elemCheckbox[i].value);}
+					}
+				}
+            });
+		})
+	    $('#notificationconfig tr[name=level2mt-row]').each(function() {
+	    	var elem;
+	    	$(this).find('td[name=last-td1]').each (function() {
+                //remove last char ':
+				elem=$(this).text();
+	    		elem=elem.toString().substring(0,elem.length-1);
+            });
+	    	$(this).find('td[name=last-td2]').each (function() {
+                var elemSelect = $(this).find('select[name=level2mt]');
+				var elemRadio = $(this).find('input[type=radio]');
+                var elemCheckbox = $(this).find('input[type=checkbox]');
+                //var elemTextbox =
+
+				if(elemSelect.length > 0 && elemSelect.val()!="Choose one") { namesL2.push(elem); valuesL2.push(elemSelect.val());}
+				if(elemRadio.length > 0) {
+					for(var i=0;i<elemRadio.length;i++){
+					if(elemRadio[i].checked) { namesL2.push(elem); valuesL2.push(elemRadio[i].value);}
+					}
+				}
+				if(elemCheckbox.length > 0) {
+					for(var i=0;i<elemCheckbox.length;i++){
+					if(elemCheckbox[i].checked) { namesL2.push(elem); valuesL2.push(elemCheckbox[i].value);}
+					}
+				}
+            });
+		})
+
+		//console.log("namesL1="+namesL1);
+	    //console.log("valuesL1="+valuesL1);
+		//console.log("namesL2="+namesL2);
+	    //console.log("valuesL2="+valuesL2);
+
 		var egroupslist="";
 		$.ajaxSetup({async: false});
-		$.get("checkNotificationConfig", { MT: valueMT, SA: valuesSA, L1name: nameL1MT, L1: valuesL1MT, L2name: nameL2MT, L2: valuesL2MT}, function(data) {
+		$.get("checkNotificationConfig", { MT: valueMT, SA: valuesSA, L1names: namesL1, L1values: valuesL1, L2names: namesL2, L2values: valuesL2}, function(data) {
    			egroupslist=data;
  		}, 'json');
 		$.ajaxSetup({async: true});

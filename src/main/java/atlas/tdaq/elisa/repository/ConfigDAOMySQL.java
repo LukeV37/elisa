@@ -615,7 +615,9 @@ public class ConfigDAOMySQL implements ConfigDAO{
 				.addValue("OPTION_NAME", option_name);
 				//.addValue("OPTION_PARENT", option_parent);
 		try {
-			return namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
+			String res=	namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
+			if (res==null) {res ="";}
+			return res;
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	//don't report if there is no preset subject
 	    	//log.info(erDAE.getMessage());
@@ -642,7 +644,9 @@ public class ConfigDAOMySQL implements ConfigDAO{
 				.addValue("OPTION_NAME", option_name);
 
 		try {
-			return namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
+			String res = namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, String.class);
+			if (res==null) {res ="";}
+			return res;
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	//don't report if there is no preset subject
 	    	return "";
