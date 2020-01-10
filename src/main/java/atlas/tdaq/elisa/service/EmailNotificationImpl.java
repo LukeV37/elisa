@@ -41,24 +41,26 @@ public class EmailNotificationImpl implements EmailNotification {
         HashMap<String,Integer> repeated=new HashMap<String,Integer>();
  
         for (int i=0; i< addresses.length;i++)
-        { 
-        	if (addresses[i].contains("NONE")) {
+        {
+            //log.debug("!!"+addresses[i]+"!!");
+            addresses[i]=addresses[i].trim();
+            if (addresses[i].contains("NONE")) {
                 send_to_list.clear();
-                log.info("MAIL_IN: "+mail_to);
+                log.info("MAIL_IN: " + mail_to);
                 log.info("MAIL_OUT: NONE");
                 return send_to_list;
             }
-            if (repeated.containsKey(addresses[i])) { 
+            if (repeated.containsKey(addresses[i])) {
                 // get number of occurrences for this address
-                // increment it  
-                // and put back again  
+                // increment it
+                // and put back again
                 repeated.put(addresses[i], repeated.get(addresses[i]) + 1);
-            } else { 
-                // this is first time we see this address, set value '1' 
+            } else {
+                // this is first time we see this address, set value '1'
                 repeated.put(addresses[i], 1);
-            } 
+            }
         }
-        
+
         for (java.util.Map.Entry<String, Integer> item : repeated.entrySet()) {
         	  String key = item.getKey();
         	  int times = item.getValue();
@@ -70,12 +72,12 @@ public class EmailNotificationImpl implements EmailNotification {
                 //log.debug("not to send");
                 break;
         	  case 1:
-        		//log.debug("case 1, put to send_to"); 
+        		//log.debug("case 1, put to send_to");
                 send_to.add (address[0].trim());
                 break;
         	  default:
                 String requested_times =  address[address.length - 1];
-                //log.debug("requested_times "+requested_times); 
+                //log.debug("requested_times "+requested_times);
                 if (requested_times.length() != 1) {
                 	//log.debug("bad digit: "+requested_times);
                     continue;
