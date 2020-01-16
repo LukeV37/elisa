@@ -817,7 +817,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             log.debug(splitting[0] + " and the value " + splitting[1]);
 
             if (!query0_tmp.contains(splitting[0])) {
-                query0_tmp = query0_tmp.concat(", D_OPTION4MESSAGE.option_value AS " + splitting[0] + " ");
+                query0_tmp = query0_tmp.concat(", D_OPTION4MESSAGE.option_value AS " + splitting[0].replaceAll(" ", "_").replaceAll("-", "_") + " ");
                 if (!query01_tmp.contains(", OPTIONS, D_OPTION4MESSAGE "))
                     query01_tmp = query01_tmp.concat(", OPTIONS, D_OPTION4MESSAGE ");
             }
