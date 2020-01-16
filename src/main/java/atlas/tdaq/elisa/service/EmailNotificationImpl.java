@@ -150,7 +150,11 @@ public class EmailNotificationImpl implements EmailNotification {
         // Create a thread safe "copy" of the template message and customize it
         log.debug("logbook "+em.getLogbookName());
         SimpleMailMessage msg = new SimpleMailMessage();
-        msg.setFrom("atlas-atlog@cern.ch");
+        //tune sender for logbooks external to ATLAS
+        if(em.getLogbookName().contains("Proto") || em.getLogbookName().contains("epdtdi") ){
+            msg.setFrom("logbook-sender@cern.ch");
+        }
+        else msg.setFrom("atlas-atlog@cern.ch");
 
         final List<String> ToRecipients=MatchAddresses(em.getToRecipients());
         if(ToRecipients.size()!=0){
@@ -168,7 +172,16 @@ public class EmailNotificationImpl implements EmailNotification {
 			}
 			else {
 				msg.setBcc(ToRecipientsArray);
-				msg.setReplyTo("atlas-tdaq-elisa-replyTo@cern.ch");
+				if(em.getLogbookName().contains("ProtoDUNE-SP")){
+                    msg.setFrom("pdsp-elog-replyTo@cern.ch");
+                }
+				else if(em.getLogbookName().contains("ProtoDUNE-DP")){
+                    msg.setFrom("pddp-elog-replyTo@cern.ch");
+                }
+				else if(em.getLogbookName().contains("epdtdi")){
+                    msg.setFrom("epdtdi-elog-replyTo@cern.ch");
+                }
+                else msg.setReplyTo("atlas-tdaq-elisa-replyTo@cern.ch");
 			}
 
 		String subject="";
