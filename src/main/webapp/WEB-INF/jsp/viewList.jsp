@@ -1058,9 +1058,9 @@ function tab_optimizeSize()
 
 		//toggle all checkbox added for all multiple options
 		$(document).on("click", "#toggleAll", function() {
-    		$('#divlevel2mt input:checkbox').not(this).prop('checked', this.checked);
-     		$('#divlevel1mt input:checkbox').not(this).prop('checked', this.checked);
- 		});
+			//find the direct parent with id divlevel1mt or divlevel2mt and then the descendants input checkbox
+			var all = $(this).parents('#divlevel1mt,#divlevel2mt').find($("label > input")).prop('checked', this.checked);
+  		});
 
 		$('#exampleThread tbody td:not(.tdDate)').live('click',function() {
 			var nTr=this.parentNode;
