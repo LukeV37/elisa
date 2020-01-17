@@ -173,13 +173,13 @@ public class EmailNotificationImpl implements EmailNotification {
 			else {
 				msg.setBcc(ToRecipientsArray);
 				if(em.getLogbookName().contains("ProtoDUNE-SP")){
-                    msg.setFrom("pdsp-elog-replyTo@cern.ch");
+                    msg.setReplyTo("pdsp-elog-replyTo@cern.ch");
                 }
 				else if(em.getLogbookName().contains("ProtoDUNE-DP")){
-                    msg.setFrom("pddp-elog-replyTo@cern.ch");
+                    msg.setReplyTo("pddp-elog-replyTo@cern.ch");
                 }
 				else if(em.getLogbookName().contains("epdtdi")){
-                    msg.setFrom("epdtdi-elog-replyTo@cern.ch");
+                    msg.setReplyTo("epdtdi-elog-replyTo@cern.ch");
                 }
                 else msg.setReplyTo("atlas-tdaq-elisa-replyTo@cern.ch");
 			}
