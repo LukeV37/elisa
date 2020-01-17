@@ -26,8 +26,14 @@ Available profiles:
  pdsp = DevDB11 ProtoDUNE-DP
  pdsp = DevDB11 ProtoDUNE-SP
  epdtdi = DevDB11 test
-
 Restart the service in this case. (systemctl restart elisa)
+
+If you want to overwrite some profile properties:
+-create subdir /var/local/elisa/config
+-copy into /var/local/elisa/config the corresponding profile file which is named application-'profile'.properties from gitlab https://gitlab.cern.ch/alina/elisamerge/tree/master/src/main/resources
+-modify the parameters values. Do not modify the file name.
+-restart elisa
+NB: your locally modified elisa.conf will not be overwritten if the RPM is updated.
 
 Manual installation
 ===================
