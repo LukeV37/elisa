@@ -1,7 +1,7 @@
 %define __jar_repack 0
 Name: elisa
 Version: 1.1.2
-Release: 1
+Release: 16
 Summary: ELisA logbook
 License: ATLAS TDAQ
 Group: Development/Tools
@@ -37,4 +37,4 @@ systemctl restart elisa
 %attr(755,logbook,logbook) /var/local/elisa
 %attr(644,logbook,logbook) /var/local/elisa/elisa.conf
 %attr(644,logbook,logbook) /var/local/elisa/elisa.service
-
+%config(noreplace) /var/local/elisa/elisa.conf
