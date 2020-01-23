@@ -185,6 +185,9 @@ public class EmailNotificationImpl implements EmailNotification {
 			}
 
 		String subject="";
+		if (em.getLogbookName().equals("ADC")){
+        	subject = subject.concat("[ELisA]");
+        }
         if(em.getAuthor()!=null){
         	subject=subject.concat("[").concat(em.getAuthor()).concat("]");
         }
