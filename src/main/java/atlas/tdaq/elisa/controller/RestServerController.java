@@ -1,10 +1,9 @@
 package atlas.tdaq.elisa.controller;
 
-import atlas.tdaq.elisa.model.*;
+import atlas.tdaq.elisa.egroupsoap.*;
 import atlas.tdaq.elisa.repository.ConfigDAO;
 import atlas.tdaq.elisa.repository.ImageDatabase;
-import atlas.tdaq.elisa.service.EmailNotification;
-import atlas.tdaq.elisa.service.Utils;
+import atlas.tdaq.elisa.service.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,13 +11,9 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.util.*;
 
 
@@ -45,6 +40,8 @@ public class RestServerController {
 	@Autowired
     private ImageDatabase imageDatabase;
 
+	@Autowired
+	private SoapClient soapClient;
 
     @GetMapping("retrieveSAbyMT")
     public Map<String,Object> retrieveSAbyMT(@RequestParam("mt_type") String mt_type)
@@ -337,4 +334,101 @@ public class RestServerController {
         //notificationModel.put("emailrecipients",egroupslist);
         return egroupslist;
     }
+
+    @GetMapping("searchEGroupByName")
+    public String searchEGroupByName(FindEgroupByNameRequest request) {
+        logger.debug("in search request:"+request.getName());
+        FindEgroupByNameResponse resp = soapClient.searchEgroupByName(request);
+        if(resp.getError()!=null) {
+            return resp.getError().getCode()+" : "+resp.getError().getMessage();
+        }
+        return resp.getResult().getID().toString();
+    }
+
+    @GetMapping("checkMemberOfEgroup")
+    public String checkMemberOfEgroup(FindEgroupByNameRequest request, HttpServletRequest httprequest) {
+        String response = "Subscribe";
+        FindEgroupByNameResponse resp = soapClient.searchEgroupByName(request);
+        if(resp.getError()!=null) {
+            return resp.getError().getCode()+" : "+resp.getError().getMessage();
+        }
+        logger.debug("username: "+httprequest.getAttribute("userEmail"));
+        String user= (String) httprequest.getAttribute("userEmail");
+        List<MemberType> memberlist = resp.getResult().getMembers();
+        for (MemberType member:memberlist) {
+            //logger.debug("type: "+member.getType()+ "; mail: "+member.getEmail());
+            //check if username is in this list
+            if(member.getType()!= MemberTypeCode.STATIC_EGROUP && member.getEmail().equalsIgnoreCase(user)){
+                response = "Unsubscribe";
+                break;
+            }
+            else if(member.getType()==MemberTypeCode.STATIC_EGROUP && !member.getName().equalsIgnoreCase("atlas-atlog")) {
+                response = "NOT_MEMBER: You may receive the notification because you are member of the following sub-egroups: "+member.getName();
+                break;
+            }
+        }
+        return response;
+    }
+
+    @GetMapping("addEmailToEgroup")
+    public String addEmailToEgroup(AddEgroupEmailMembersRequest request, HttpServletRequest httprequest) {
+        String response ="Success";
+        String useremail= (String) httprequest.getAttribute("userEmail");
+        AddEgroupEmailMembersResponse resp = soapClient.addEmailToEgroup(request, useremail);
+        if(resp.getError()!=null) {
+            logger.error("return error");
+            return resp.getError().getCode()+" : "+resp.getError().getMessage();
+        }
+        if(resp.getWarnings()!=null && resp.getWarnings().size()!=0) {
+            logger.error("return "+resp.getWarnings().size()+" warnings");
+            List<ErrorType> warns =resp.getWarnings();
+            String temp="";
+            for (ErrorType item:warns) {
+                logger.error("code: "+item.getCode()+", message: "+item.getMessage());
+                temp+=item.getCode()+" "+item.getMessage()+" ";
+            }
+            response=temp;
+        }
+        return response;
+    }
+
+    @GetMapping("removeFromEgroup")
+    public String removeFromEgroup(RemoveEgroupMembersRequest request, HttpServletRequest httprequest) {
+        String response= "Success";
+        FindEgroupByNameRequest findreq = new FindEgroupByNameRequest();
+        findreq.setName(request.getEgroupName());
+        FindEgroupByNameResponse findresp = soapClient.searchEgroupByName(findreq);
+        if (findresp.getError() != null) {
+            logger.error("error on find");
+            return findresp.getError().getCode() + " : " + findresp.getError().getMessage();
+        }
+        String user = (String) httprequest.getAttribute("userEmail");
+        List<MemberType> memberlist = findresp.getResult().getMembers();
+        for (MemberType member : memberlist) {
+            //logger.debug("type: " + member.getType() + "; mail: " + member.getEmail());
+            //check if username is in this list
+            if (member.getType() != MemberTypeCode.STATIC_EGROUP && member.getEmail().equalsIgnoreCase(user)) {
+                //member found. unsubscribe it
+                logger.debug("found the member ID "+member.getID());
+                RemoveEgroupMembersResponse removeresp = soapClient.removeFromEgroup(request, member.getID());
+                if (removeresp.getError() != null) {
+                    logger.error("return error");
+                    return removeresp.getError().getCode() + " : " + removeresp.getError().getMessage();
+                }
+                if (removeresp.getWarnings() != null && removeresp.getWarnings().size() != 0) {
+                    logger.error("return " + removeresp.getWarnings().size() + " warnings");
+                    List<ErrorType> warns = removeresp.getWarnings();
+                    String temp = "";
+                    for (ErrorType item : warns) {
+                        logger.error("code: " + item.getCode() + ", message: " + item.getMessage());
+                        temp += item.getCode() + " " + item.getMessage() + " ";
+                    }
+                    response = temp;
+                }
+                break;
+            }
+        }
+        return response;
+    }
+
 }

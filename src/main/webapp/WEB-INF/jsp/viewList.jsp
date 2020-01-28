@@ -221,8 +221,7 @@
 	<div id="tabs-6">
 		    <div> 
 		    <h3>Check email notification configuration</h3>		    
-			Choose a message type and one or more systems affected and check the configuration of the email notification. 
-			<br>Use the CERN IT site https://e-groups.cern.ch/ to manage your subscription to different e-groups.
+			Choose a message type, options and one or more systems affected and check the configuration of the email notification. You can subscribe or unsubscribe to different egroups in the list below.
 			<hr>
 			<table id="notificationconfig" style="width:80%;">		
 			<tr><td style="width:15%;">System Affected:</td>
@@ -231,7 +230,7 @@
                    <option value="${sa}">${sa}</option>			
                 </c:forEach>
 				</select></td>
-				<td id="printlist"><div id="printlistdiv" style="padding-left: 15%;"></div></td>
+				<td style="padding-left: 10%;"><input type="button" id="checkNotificationConfig" value="Check" onclick="checkNotificationConfig();" /></td>
 				</tr>
 			<tr name="insert_after"><td style="width:15%;">Message Type:</td>
 				<td><select id="selectboxMT-NC" name="messType" multiple="multiple">			
@@ -242,7 +241,7 @@
 				</tr>
 		    </table>
 		    <hr>
-		    <input type="button" id="checkNotificationConfig" value="Check" onclick="checkNotificationConfig();" />
+			<table id="egroupstable"></table>
      </div> 
 	</div>	
 
@@ -927,8 +926,6 @@ function tab_optimizeSize()
         }
     }
 
-
-
     //Used on click on "Check" button in Notification Configuration tab
     function checkNotificationConfig() {
 		//get list of selected SA, MT and eventually the options selected
@@ -1006,10 +1003,72 @@ function tab_optimizeSize()
  		}, 'json');
 		$.ajaxSetup({async: true});
 		//console.log(egroupslist);
-		$('#printlistdiv').html(egroupslist.toString());
+		$('#egroupstable tr').remove();
+		egroupslist.toString().split(",").forEach(function (item) {
+			//keep only the part before the cern.ch domain
+			var egrname=item.trim().split("@");
+			var ismemberOf = checkMemberOfEgroup(egrname[0]);
+			if(ismemberOf==='Subscribe') {
+				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"subscribeEGroup(this,'"+egrname[0]+"');\" /></td><td class='td3'></td></tr>";
+			}
+			else if(ismemberOf==='Unsubscribe') {
+				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "<img src=\"<c:url value='/images/member.png'></c:url>\" style=\"vertical-align: middle;float: right;\" height=25 width=25></img></td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"unsubscribeEGroup(this,'"+egrname[0]+"');\" /></td><td class='td3'></td></tr>";
+			}
+			else if(ismemberOf.startsWith("NOT_MEMBER")) {
+				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"Subscribe\" onclick=\"subscribeEGroup(this,'"+egrname[0]+"');\" />"+ismemberOf+"</td><td class='td3'></td></tr>";
+			}
+			else {
+				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'>" + ismemberOf + "</td><td class='td3'></td></tr>";
+			}
+			$('#egroupstable').append(str);
+		});
     }
-    
-	//console.timeStamp("stop initTHRTable");	console.timeEnd("initTHTable");//console.profileEnd();
+	function subscribeEGroup(elem,egroup) {
+		var resp="";
+		var mails="";
+		$.ajaxSetup({async: false});
+		$.get("addEmailToEgroup", {egroupName:egroup, emails:mails}, function(result) {
+			//console.log(result);
+			resp=result;
+ 		}, 'text');
+		$.ajaxSetup({async: true});
+		var pn=$(elem).parent().next().text(resp);
+	}
+
+	function unsubscribeEGroup(elem,egroup) {
+		var resp="";
+		var mails="";
+		$.ajaxSetup({async: false});
+		$.get("removeFromEgroup", {egroupName:egroup, emails:mails}, function(result) {
+			//console.log(result);
+			resp=result;
+ 		}, 'text');
+		$.ajaxSetup({async: true});
+		var pn=$(elem).parent().next().text(resp);
+	}
+
+	function searchEGroup(egroup) {
+		var resp;
+		$.ajaxSetup({async: false});
+		$.get("searchEGroupByName", {name:egroup}, function(result) {
+			//console.log(result);
+			resp=result;
+ 		}, 'text');
+		$.ajaxSetup({async: true});
+		return resp;
+	}
+	function checkMemberOfEgroup(egroup) {
+		var resp;
+		$.ajaxSetup({async: false});
+		$.get("checkMemberOfEgroup", {name:egroup}, function(result) {
+			//console.log(result);
+			resp=result;
+ 		}, 'text');
+		$.ajaxSetup({async: true});
+		return resp;
+	}
+
+//console.timeStamp("stop initTHRTable");	console.timeEnd("initTHTable");//console.profileEnd();
 	$(document).ready(function() {
 	    
 		//default flat table
@@ -1060,7 +1119,7 @@ function tab_optimizeSize()
 		$(document).on("click", "#toggleAll", function() {
 			//find the direct parent with id divlevel1mt or divlevel2mt and then the descendants input checkbox
 			var all = $(this).parents('#divlevel1mt,#divlevel2mt').find($("label > input")).prop('checked', this.checked);
-  		});
+		});
 
 		$('#exampleThread tbody td:not(.tdDate)').live('click',function() {
 			var nTr=this.parentNode;

@@ -714,3 +714,30 @@ font-style: italic;
 	color: red;
 	background: white;
 }
+
+#egroupstable {
+	/*width:60%;*/
+	border-collapse:collapse;
+}
+#egroupstable .td1 {
+	padding-top:3px;
+	padding-right:5px;
+	white-space: nowrap;
+	border: 1px solid darkgrey;
+	width:350px;
+}
+#egroupstable .td2 {
+	padding-top:3px;
+	padding-right:15px;
+	white-space: nowrap;
+	border: 1px solid darkgrey;
+}
+#egroupstable .td3 {
+	padding-top:3px;
+	padding-right:15px;
+	white-space: nowrap;
+	border: 1px solid darkgrey;
+}
+#egroupstable .td0 {
+	width: 50px;
+}
