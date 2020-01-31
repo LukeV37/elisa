@@ -58,11 +58,11 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
             log.trace("getAuthentication is not null");
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-            log.debug("principal "+principal.toString());
+            //log.debug("principal "+principal.toString());
             if(principal instanceof org.springframework.security.core.userdetails.User) {
                 //SSO authentication
                 if (request.getHeader("x-forwarded-fullname") != null && !request.getHeader("x-forwarded-fullname").contains("(null)")) {
-                    log.debug("header found.");
+                    log.trace("header found.");
                     if (principal instanceof UserDetails) {
                         displayName = request.getHeader("x-forwarded-fullname");
                         log.info("SSO authentication for: " + displayName);
