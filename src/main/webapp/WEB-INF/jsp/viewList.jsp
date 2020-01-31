@@ -324,6 +324,7 @@ function tab_optimizeSize()
     var tableWidth;	
     var oT;
     //var tableDom;
+	var RCFiltered;
 
 	/* Formating function for row details */
 	function fnFormatDetails ( oT, nTr )
@@ -904,6 +905,7 @@ function tab_optimizeSize()
     }
 
     function filterRunControl() {
+
     if (RCFiltered === true) {
             RCFiltered = false;
             $('[name="search_messageType"]').val("");
