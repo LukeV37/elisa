@@ -346,34 +346,30 @@ public class RestServerController {
     }
 
     @GetMapping("checkMemberOfEgroup")
-    public String checkMemberOfEgroup(FindEgroupByNameRequest request, HttpServletRequest httprequest) {
+    public String checkMemberOfEgroup(FindEgroupByNameRequest request, String useremail) {
         String response = "Subscribe";
         FindEgroupByNameResponse resp = soapClient.searchEgroupByName(request);
         if(resp.getError()!=null) {
             return resp.getError().getCode()+" : "+resp.getError().getMessage();
         }
-        logger.debug("username: "+httprequest.getAttribute("userEmail"));
-        String user= (String) httprequest.getAttribute("userEmail");
+
         List<MemberType> memberlist = resp.getResult().getMembers();
-        for (MemberType member:memberlist) {
-            //logger.debug("type: "+member.getType()+ "; mail: "+member.getEmail());
-            //check if username is in this list
-            if(member.getType()!= MemberTypeCode.STATIC_EGROUP && member.getEmail().equalsIgnoreCase(user)){
+        for (MemberType member : memberlist) {
+            if (member.getType() != MemberTypeCode.STATIC_EGROUP && member.getEmail().equalsIgnoreCase(useremail)) {
                 response = "Unsubscribe";
                 break;
-            }
-            else if(member.getType()==MemberTypeCode.STATIC_EGROUP && !member.getName().equalsIgnoreCase("atlas-atlog")) {
-                response = "NOT_MEMBER: You may receive the notification because you are member of the following sub-egroups: "+member.getName();
+            } else if (member.getType() == MemberTypeCode.STATIC_EGROUP && !member.getName().equalsIgnoreCase("atlas-atlog")) {
+                response = "NOT_MEMBER: You may receive the notification because you are member of the following sub-egroups: " + member.getName();
                 break;
             }
         }
+
         return response;
     }
 
     @GetMapping("addEmailToEgroup")
-    public String addEmailToEgroup(AddEgroupEmailMembersRequest request, HttpServletRequest httprequest) {
+    public String addEmailToEgroup(AddEgroupEmailMembersRequest request, @RequestParam("useremail") String useremail) {
         String response ="Success";
-        String useremail= (String) httprequest.getAttribute("userEmail");
         AddEgroupEmailMembersResponse resp = soapClient.addEmailToEgroup(request, useremail);
         if(resp.getError()!=null) {
             logger.error("return error");
@@ -392,8 +388,8 @@ public class RestServerController {
         return response;
     }
 
-    @GetMapping("removeFromEgroup")
-    public String removeFromEgroup(RemoveEgroupMembersRequest request, HttpServletRequest httprequest) {
+    @GetMapping("removeEmailFromEgroup")
+    public String removeFromEgroup(RemoveEgroupMembersRequest request, @RequestParam("useremail") String useremail) {
         String response= "Success";
         FindEgroupByNameRequest findreq = new FindEgroupByNameRequest();
         findreq.setName(request.getEgroupName());
@@ -402,12 +398,10 @@ public class RestServerController {
             logger.error("error on find");
             return findresp.getError().getCode() + " : " + findresp.getError().getMessage();
         }
-        String user = (String) httprequest.getAttribute("userEmail");
+
         List<MemberType> memberlist = findresp.getResult().getMembers();
         for (MemberType member : memberlist) {
-            //logger.debug("type: " + member.getType() + "; mail: " + member.getEmail());
-            //check if username is in this list
-            if (member.getType() != MemberTypeCode.STATIC_EGROUP && member.getEmail().equalsIgnoreCase(user)) {
+           if (member.getType() != MemberTypeCode.STATIC_EGROUP && member.getEmail().equalsIgnoreCase(useremail)) {
                 //member found. unsubscribe it
                 logger.debug("found the member ID "+member.getID());
                 RemoveEgroupMembersResponse removeresp = soapClient.removeFromEgroup(request, member.getID());

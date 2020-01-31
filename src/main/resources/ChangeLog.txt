@@ -2,9 +2,10 @@ ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
 !! Do not use browser Back button !!
 
- LS2 development - v 9.1.*
+ LS2 development - v 9.*
  -Merging WebInterface and RestAPI in one application
  -adding MySQL backend
+ -use egroups web services to manage user subscription to egroups used in the logbook email notification
 
  06.08.2018 (8.5.5)
  -change system affected "Beam Conditions" to "Lumi/Beam Conditions"

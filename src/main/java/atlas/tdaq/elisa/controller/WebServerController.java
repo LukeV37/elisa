@@ -840,8 +840,6 @@ public class WebServerController {
         String username = (String) request.getAttribute("username");
         myModel.put("userLogged", username);
 
-        myModel.put("userEmail",request.getAttribute("userEmail"));
-
         logger.debug(request.getRemoteAddr());
         myModel.put("remHost", request.getRemoteAddr());
 

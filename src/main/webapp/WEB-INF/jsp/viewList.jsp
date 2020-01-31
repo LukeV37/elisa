@@ -221,7 +221,7 @@
 	<div id="tabs-6">
 		    <div> 
 		    <h3>Check email notification configuration</h3>		    
-			Choose a message type, options and one or more systems affected and check the configuration of the email notification. You can subscribe or unsubscribe to different egroups in the list below.
+			Choose a message type, options and one or more systems affected and check the configuration of the email notification. You can subscribe or unsubscribe to different egroups in the list below if you provide an email address.
 			<hr>
 			<table id="notificationconfig" style="width:80%;">		
 			<tr><td style="width:15%;">System Affected:</td>
@@ -230,7 +230,7 @@
                    <option value="${sa}">${sa}</option>			
                 </c:forEach>
 				</select></td>
-				<td style="padding-left: 10%;"><input type="button" id="checkNotificationConfig" value="Check" onclick="checkNotificationConfig();" /></td>
+				<td style="padding-left: 10%;"><input type="button" id="checkNotificationConfig" value="Check" onclick="checkNotificationConfig();" title="Get the list of notification egroups for the chosen configuration. Provide an email address if you wish to check the subscription to each egroup."/></td>
 				</tr>
 			<tr name="insert_after"><td style="width:15%;">Message Type:</td>
 				<td><select id="selectboxMT-NC" name="messType" multiple="multiple">			
@@ -238,6 +238,7 @@
 					   <option value="${mt}">${mt}</option>
 			        </c:forEach>				
 				</select></td>
+				<td style="padding-left: 10%;"><input type="text" id="useremail"/> Provide your email address to check egroups subscription</td>
 				</tr>
 		    </table>
 		    <hr>
@@ -933,6 +934,9 @@ function tab_optimizeSize()
 	    //console.log("valueMT "+valueMT);
 		var valuesSA = $("#selectboxSA-NC").val();
 	    //console.log("valuesSA "+valuesSA);
+		//get email input from user. If set it will be used to check if subscribed or not. Else no subscribe buttons will be displayed.
+		var useremail = $("#useremail").val();
+		//console.log("useremail:"+useremail+"!");
 
         var valuesL1=[];
         var namesL1=[];
@@ -1007,27 +1011,30 @@ function tab_optimizeSize()
 		egroupslist.toString().split(",").forEach(function (item) {
 			//keep only the part before the cern.ch domain
 			var egrname=item.trim().split("@");
-			var ismemberOf = checkMemberOfEgroup(egrname[0]);
-			if(ismemberOf==='Subscribe') {
-				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"subscribeEGroup(this,'"+egrname[0]+"');\" /></td><td class='td3'></td></tr>";
-			}
-			else if(ismemberOf==='Unsubscribe') {
-				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "<img src=\"<c:url value='/images/member.png'></c:url>\" style=\"vertical-align: middle;float: right;\" height=25 width=25></img></td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"unsubscribeEGroup(this,'"+egrname[0]+"');\" /></td><td class='td3'></td></tr>";
-			}
-			else if(ismemberOf.startsWith("NOT_MEMBER")) {
-				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"Subscribe\" onclick=\"subscribeEGroup(this,'"+egrname[0]+"');\" />"+ismemberOf+"</td><td class='td3'></td></tr>";
+			if(useremail) {
+				//check subscription of the email provided and add buttons
+				var ismemberOf = checkMemberOfEgroup(egrname[0], useremail);
+				if (ismemberOf === 'Subscribe') {
+					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"subscribeEGroup(this,'" + egrname[0] + "','" + useremail + "');\" /></td><td class='td3'></td></tr>";
+				} else if (ismemberOf === 'Unsubscribe') {
+					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "<img src=\"<c:url value='/images/member.png'></c:url>\" style=\"vertical-align: middle;float: right;\" height=25 width=25></img></td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"unsubscribeEGroup(this,'" + egrname[0] + "','" + useremail + "');\" /></td><td class='td3'></td></tr>";
+				} else if (ismemberOf.startsWith("NOT_MEMBER")) {
+					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"Subscribe\" onclick=\"subscribeEGroup(this,'" + egrname[0] + "','" + useremail + "');\" />" + ismemberOf + "</td><td class='td3'></td></tr>";
+				} else {
+					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'>" + ismemberOf + "</td><td class='td3'></td></tr>";
+				}
 			}
 			else {
-				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'>" + ismemberOf + "</td><td class='td3'></td></tr>";
+				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td></tr>";
 			}
 			$('#egroupstable').append(str);
 		});
     }
-	function subscribeEGroup(elem,egroup) {
+	function subscribeEGroup(elem,egroup,useremail) {
 		var resp="";
 		var mails="";
 		$.ajaxSetup({async: false});
-		$.get("addEmailToEgroup", {egroupName:egroup, emails:mails}, function(result) {
+		$.get("addEmailToEgroup", {egroupName:egroup, emails:mails, useremail:useremail}, function(result) {
 			//console.log(result);
 			resp=result;
  		}, 'text');
@@ -1035,11 +1042,11 @@ function tab_optimizeSize()
 		var pn=$(elem).parent().next().text(resp);
 	}
 
-	function unsubscribeEGroup(elem,egroup) {
+	function unsubscribeEGroup(elem,egroup,useremail) {
 		var resp="";
 		var mails="";
 		$.ajaxSetup({async: false});
-		$.get("removeFromEgroup", {egroupName:egroup, emails:mails}, function(result) {
+		$.get("removeEmailFromEgroup", {egroupName:egroup, emails:mails, useremail:useremail}, function(result) {
 			//console.log(result);
 			resp=result;
  		}, 'text');
@@ -1057,10 +1064,10 @@ function tab_optimizeSize()
 		$.ajaxSetup({async: true});
 		return resp;
 	}
-	function checkMemberOfEgroup(egroup) {
+	function checkMemberOfEgroup(egroup,useremail) {
 		var resp;
 		$.ajaxSetup({async: false});
-		$.get("checkMemberOfEgroup", {name:egroup}, function(result) {
+		$.get("checkMemberOfEgroup", {name:egroup,useremail:useremail}, function(result) {
 			//console.log(result);
 			resp=result;
  		}, 'text');
