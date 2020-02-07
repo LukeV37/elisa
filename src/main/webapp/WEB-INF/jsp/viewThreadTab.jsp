@@ -150,7 +150,7 @@ function loadPrev(th) {
  								</c:choose>
  								<c:choose>
  									<c:when test="${fileExtension=='docx'||fileExtension=='doc'||fileExtension=='xls'||fileExtension=='ppt'||fileExtension=='pptx'|| fileExtension=='ps' || fileExtension=='eps' || fileExtension=='pdf' || fileExtension=='tiff' || fileExtension=='tif' || fileExtension=='txt' || fileExtension=='err' || fileExtension=='out' || fileExtension=='null'}">
-  			    						<c:set var="linkURL" value="${pageContext.request.contextPath}/api/${logbookName}/messages/${displayEntry.id}/attachments/${attachmentObj.attach_ID}"></c:set>
+  			    						<c:set var="linkURL" value="${pageContext.request.contextPath}/api/${logbookName}/messages/${displayEntry.id}/attachments/${attachmentObj.ID}"></c:set>
 							 			<a href="${linkURL}" title="Display in another window" target="_blank">${fn:substring(attachmentObj.fileName,14,-1)}</a>
  									</c:when>
 									<c:otherwise>
@@ -159,7 +159,7 @@ function loadPrev(th) {
 								</c:choose>
 							</c:forEach>
 						</div>
-						
+
 						<div class="attach_view">
 							${displayEntry.body}
 						</div>
