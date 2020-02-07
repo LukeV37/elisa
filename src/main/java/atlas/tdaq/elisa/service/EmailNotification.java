@@ -5,6 +5,6 @@ import java.net.UnknownHostException;
 import java.util.List;
 
 public interface EmailNotification {
-	void sendNotification(Email entry, boolean sendit) throws UnknownHostException;
+	void sendNotification(Email entry) throws UnknownHostException;
     public List<String> MatchAddresses (String mail_to);
 }

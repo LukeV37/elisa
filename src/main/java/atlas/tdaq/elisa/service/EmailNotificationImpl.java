@@ -14,6 +14,7 @@ import atlas.tdaq.elisa.model.Option;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -29,6 +30,13 @@ public class EmailNotificationImpl implements EmailNotification {
 	
 	@Autowired
     private JavaMailSender mailSender;
+
+	@Value("${elisa.mail.sender}")
+    private String elisa_mail_sender;
+    @Value("${elisa.mail.replyto}")
+    private String elisa_mail_replyto;
+    @Value("${elisa.mail.delivery}")
+    private String elisa_mail_delivery;
 
     //MatchAddresses-algo taken from atlogd
     public List<String> MatchAddresses (String mail_to) {
@@ -146,15 +154,12 @@ public class EmailNotificationImpl implements EmailNotification {
     }
     
     @Override
-	public void sendNotification(Email em, boolean sendit) throws UnknownHostException {
+	public void sendNotification(Email em) throws UnknownHostException {
         // Create a thread safe "copy" of the template message and customize it
         log.debug("logbook "+em.getLogbookName());
         SimpleMailMessage msg = new SimpleMailMessage();
-        //tune sender for logbooks external to ATLAS
-        if(em.getLogbookName().contains("Proto") || em.getLogbookName().contains("epdtdi") ){
-            msg.setFrom("logbook-sender@cern.ch");
-        }
-        else msg.setFrom("atlas-atlog@cern.ch");
+        //get mail sender from application.properties
+        msg.setFrom(elisa_mail_sender);
 
         final List<String> ToRecipients=MatchAddresses(em.getToRecipients());
         if(ToRecipients.size()!=0){
@@ -164,25 +169,23 @@ public class EmailNotificationImpl implements EmailNotification {
 			log.debug("hostname="+hostname);
 			log.debug("server hostip="+serverip);
 			String[] ToRecipientsArray = ToRecipients.toArray(new String[ToRecipients.size()]);
-			if(hostname.contains("atd-elisa")||hostname.contains("pcatd")){
-				String[] recip= new String[] { "alina.radu@cern.ch"};
-				msg.setBcc(recip);
-				msg.setReplyTo("alina.radu@cern.ch");
-				log.info("Test instance - email sent to: alina.radu@cern.ch");				
-			}
+
+			//get mail replyto from application.properties
+			msg.setReplyTo(elisa_mail_replyto);
+
+			//check if is a test instance or not for mail delivery
+			if(elisa_mail_delivery.equals("off")){
+			   String[] recip= new String[] { "alina.radu@cern.ch"};
+			   msg.setBcc(recip);
+			   //msg.setReplyTo("alina.radu@cern.ch");
+			   log.info("Test instance - email sent to: alina.radu@cern.ch");
+            }
+			else if(elisa_mail_delivery.equals("on")) {
+			    msg.setBcc(ToRecipientsArray);
+            }
 			else {
-				msg.setBcc(ToRecipientsArray);
-				if(em.getLogbookName().contains("ProtoDUNE-SP")){
-                    msg.setReplyTo("pdsp-elog-replyTo@cern.ch");
-                }
-				else if(em.getLogbookName().contains("ProtoDUNE-DP")){
-                    msg.setReplyTo("pddp-elog-replyTo@cern.ch");
-                }
-				else if(em.getLogbookName().contains("epdtdi")){
-                    msg.setReplyTo("epdtdi-elog-replyTo@cern.ch");
-                }
-                else msg.setReplyTo("atlas-tdaq-elisa-replyTo@cern.ch");
-			}
+			    log.error("Wrong configuration value for elisa.mail.delivery");
+            }
 
 		String subject="";
 		if (em.getLogbookName().equals("ADC")){
@@ -213,10 +216,7 @@ public class EmailNotificationImpl implements EmailNotification {
             	subject=subject.concat("[").concat(em.getMessageType()).concat("] ");        		
         	}
         }  
-        /*if (em.getLogbookName().equals("FTK")){
-        	subject = subject.concat("[LAB4] ");
-        }
-        else*/
+
         if (em.getLogbookName().equals("TEST")){
         	subject = subject.concat("[TEST] ");
         }
@@ -304,17 +304,12 @@ public class EmailNotificationImpl implements EmailNotification {
         
         msg.setText(text);
         try{
-        	if(sendit==true)  {          
-        		mailSender.send(msg);
-        		log.debug("replyTo: "+msg.getReplyTo());
-        	}
-        	else {
-        		log.info("Email NOT sent to recipients");
-        	}
+        	mailSender.send(msg);
+        	log.debug("replyTo: "+msg.getReplyTo());
         }
         catch(MailException ex) {
             // simply log it and go on...
-           log.error(ex.getMessage());            
+            log.error(ex.getMessage());
         }
         }
         else log.info("No sender specified.");

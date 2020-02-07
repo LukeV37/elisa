@@ -219,11 +219,11 @@
 	</div> <!-- Test wrapper end -->
 
 	<div id="tabs-6">
-		    <div> 
+		    <div style="font-size: larger;">
 		    <h3>Check email notification configuration</h3>		    
 			Choose a message type, options and one or more systems affected and check the configuration of the email notification. You can subscribe or unsubscribe to different egroups in the list below if you provide an email address.
 			<hr>
-			<table id="notificationconfig" style="width:80%;">		
+			<table id="notificationconfig" style="width:90%;">
 			<tr><td style="width:15%;">System Affected:</td>
 				<td style="width:20%;"><select id="selectboxSA-NC" name="sysAff" multiple="multiple">
 				<c:forEach items="${salist}" var="sa">
@@ -238,10 +238,11 @@
 					   <option value="${mt}">${mt}</option>
 			        </c:forEach>				
 				</select></td>
-				<td style="padding-left: 10%;"><input type="text" id="useremail"/> Provide your email address to check egroups subscription</td>
+				<td style="padding-left: 10%;"><input type="text" id="useremail"/> Provide your email address if you want to subscribe or unsubscribe to any of the egroups listed below.</td>
 				</tr>
 		    </table>
 		    <hr>
+			<div id="egoupslistmessage"></div>
 			<table id="egroupstable"></table>
      </div> 
 	</div>	
@@ -1010,6 +1011,7 @@ function tab_optimizeSize()
 		$.ajaxSetup({async: true});
 		//console.log(egroupslist);
 		$('#egroupstable tr').remove();
+		$('#egoupslistmessage').html("List of egroups used by ELisA for the email notification:");
 		egroupslist.toString().split(",").forEach(function (item) {
 			//keep only the part before the cern.ch domain
 			var egrname=item.trim().split("@");

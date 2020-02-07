@@ -279,7 +279,6 @@ public class WebServerController {
 
                 } else {
                     logger.info("Email notification is switched off for entry: " + Long.parseLong(request.getParameter("messID")));
-                    //this.emailNotification.sendNotification(email, false);
                 }
             } catch (EmptyResultDataAccessException erDAE) {
                 logger.error("Exception in Controller: " + erDAE.getMessage());

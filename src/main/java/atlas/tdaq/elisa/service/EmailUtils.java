@@ -81,7 +81,7 @@ public class EmailUtils {
         //return email_obj;
         
         try {
-			emailNotification.sendNotification(email_obj, true);
+			emailNotification.sendNotification(email_obj);
 		} catch (UnknownHostException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
