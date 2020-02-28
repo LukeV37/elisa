@@ -299,7 +299,6 @@
 
 
 <!-- unordered lists -->
-
 <xsl:template match="ul" mode="markdown">
 	<xsl:apply-templates select="*" mode="markdown"/>
 	<xsl:text>&#xA;</xsl:text>
@@ -311,12 +310,12 @@
 	<xsl:text>&#xA;</xsl:text>
 </xsl:template>
 
-<xsl:template match="ul/li/ul"  mode="markdown" priority="1">
+<xsl:template match="ul/li/ul" mode="markdown" priority="1">
 	<xsl:text>&#xA;</xsl:text>
 	<xsl:apply-templates select="*" mode="markdown"/>
 </xsl:template>
 
-<xsl:template match="ul/li/ul/li|ul/ul/li" mode="markdown" priority="1">
+<xsl:template match="ul/li/ul/li" mode="markdown" priority="1">
 	<xsl:text>&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
 	<xsl:apply-templates select="* | text()" mode="markdown"/>
 	<xsl:if test="position() != last()">
@@ -324,141 +323,104 @@
 	</xsl:if>
 </xsl:template>
 
-
-
-<xsl:template match="ul/li/ol" mode="markdown" priority="1">
-	<xsl:text>&#xA;</xsl:text>
-	<xsl:apply-templates select="*" mode="markdown"/>
-</xsl:template>
-
-<xsl:template match="ul/li/ol/li|ul/ol/li" mode="markdown" priority="1">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;</xsl:text>
-	<xsl:value-of select="position()"/>
-	<xsl:text>.&#x20;</xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
-		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
-
-
-<xsl:template match="ul/li/ul/li/ul/li|ul/ul/ul/li" mode="markdown" priority="2">
+<xsl:template match="ul/li/ul/li/ul/li" mode="markdown" priority="2">
 	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
 	<xsl:apply-templates select="* | text()" mode="markdown"/>
 	<xsl:if test="position() != last()">
 		<xsl:text>&#xA;</xsl:text>
 	</xsl:if>
 </xsl:template>
-<xsl:template match="ul/li/ul/li/ol/li|ul/ul/ol/li" mode="markdown" priority="2">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</xsl:text>
-	<xsl:value-of select="position()"/>
-	<xsl:text>. </xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
-		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
-<xsl:template match="ul/li/ol/li/ul/li|ul/ol/ul/li" mode="markdown" priority="2">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</xsl:text>
-	<xsl:value-of select="position()"/>
-	<xsl:text>. </xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
-		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
-<xsl:template match="ul/li/ol/li/ol/li|ul/ol/ol/li" mode="markdown" priority="2">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</xsl:text>
-	<xsl:value-of select="position()"/>
-	<xsl:text>. </xsl:text>
+
+<xsl:template match="ul/li/ul/li/ul/li/ul/li" mode="markdown" priority="3">
+	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
 	<xsl:apply-templates select="* | text()" mode="markdown"/>
 	<xsl:if test="position() != last()">
 		<xsl:text>&#xA;</xsl:text>
 	</xsl:if>
 </xsl:template>
 
-
-
+<xsl:template match="ul/li/ul/li/ul/li/ul/li/ul/li" mode="markdown" priority="4">
+		<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
+		<xsl:apply-templates select="* | text()" mode="markdown"/>
+		<xsl:if test="position() != last()">
+			<xsl:text>&#xA;</xsl:text>
+		</xsl:if>
+</xsl:template>
+	<xsl:template match="ul/li/ul/li/ul/li/ul/li/ul/li/ul/li" mode="markdown" priority="5">
+		<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
+		<xsl:apply-templates select="* | text()" mode="markdown"/>
+		<xsl:if test="position() != last()">
+			<xsl:text>&#xA;</xsl:text>
+		</xsl:if>
+	</xsl:template>
 
 
 <!-- ordered lists -->
 
-<xsl:template match="ol" mode="markdown">
-	<xsl:apply-templates select="*" mode="markdown"/>
-	<xsl:text>&#xA;</xsl:text>
-</xsl:template>
-
-<xsl:template match="ol/li" mode="markdown">
-	<xsl:value-of select="position()"/>
-	<xsl:text>.&#x20;</xsl:text>
-	
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:text>&#xA;</xsl:text>
-</xsl:template>
- 
-<xsl:template match="ol/li/ol" mode="markdown" priority="1">
-	<xsl:text>&#xA;</xsl:text>
-	<xsl:apply-templates select="*" mode="markdown"/>
-</xsl:template>
-
-<xsl:template match="ol/li/ul/li|ol/ul/li" mode="markdown" priority="1">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
+	<xsl:template match="ol" mode="markdown">
+		<xsl:apply-templates select="*" mode="markdown"/>
 		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
+	</xsl:template>
 
-<xsl:template match="ol/li/ul" mode="markdown" priority="1">
-	<xsl:text>&#xA;</xsl:text>
-	<xsl:apply-templates select="*" mode="markdown"/>
-</xsl:template>
-
-<xsl:template match="ol/li/ol/li|ol/ol/li" mode="markdown" priority="1">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;</xsl:text>
-	<xsl:value-of select="position()"/>
-	<xsl:text>.&#x20;</xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
+	<xsl:template match="ol/li" mode="markdown">
+		<xsl:value-of select="position()"/>
+		<xsl:text>.&#x20;</xsl:text>
+		<xsl:apply-templates select="* | text()" mode="markdown"/>
 		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
+	</xsl:template>
 
-
-
-
-<xsl:template match="ol/li/ol/li/ol/li|ol/ol/ol/li" mode="markdown" priority="2">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</xsl:text>
-	<xsl:value-of select="position()"/>
-	<xsl:text>. </xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
+	<xsl:template match="ol/li/ol" mode="markdown" priority="1">
 		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
+		<xsl:apply-templates select="*" mode="markdown"/>
+	</xsl:template>
 
-<xsl:template match="ol/li/ul/li/ul/li|ol/ul/ul/li" mode="markdown" priority="2">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
-		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
+	<xsl:template match="ol/li/ol/li" mode="markdown" priority="1">
+		<xsl:text>&#x20;&#x20;&#x20;&#x20;</xsl:text>
+		<xsl:value-of select="position()"/>
+		<xsl:text>.&#x20;</xsl:text>
+		<xsl:apply-templates select="* | text()" mode="markdown"/>
+		<xsl:if test="position() != last()">
+			<xsl:text>&#xA;</xsl:text>
+		</xsl:if>
+	</xsl:template>
 
-<xsl:template match="ol/li/ol/li/ul/li|ol/ol/ul/li" mode="markdown" priority="2">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
-		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
-<xsl:template match="ol/li/ul/li/ol/li|ol/ul/ol/li" mode="markdown" priority="2">
-	<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;*&#x20;</xsl:text>
-	<xsl:apply-templates select="* | text()" mode="markdown"/>
-	<xsl:if test="position() != last()">
-		<xsl:text>&#xA;</xsl:text>
-	</xsl:if>
-</xsl:template>
+	<xsl:template match="ol/li/ol/li/ol/li" mode="markdown" priority="2">
+		<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</xsl:text>
+		<xsl:value-of select="position()"/>
+		<xsl:text>. </xsl:text>
+		<xsl:apply-templates select="* | text()" mode="markdown"/>
+		<xsl:if test="position() != last()">
+			<xsl:text>&#xA;</xsl:text>
+		</xsl:if>
+	</xsl:template>
+	<xsl:template match="ol/li/ol/li/ol/li/ol/li" mode="markdown" priority="3">
+		<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</xsl:text>
+		<xsl:value-of select="position()"/>
+		<xsl:text>. </xsl:text>
+		<xsl:apply-templates select="* | text()" mode="markdown"/>
+		<xsl:if test="position() != last()">
+			<xsl:text>&#xA;</xsl:text>
+		</xsl:if>
+	</xsl:template>
+	<xsl:template match="ol/li/ol/li/ol/li/ol/li/ol/li" mode="markdown" priority="4">
+		<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</xsl:text>
+		<xsl:value-of select="position()"/>
+		<xsl:text>. </xsl:text>
+		<xsl:apply-templates select="* | text()" mode="markdown"/>
+		<xsl:if test="position() != last()">
+			<xsl:text>&#xA;</xsl:text>
+		</xsl:if>
+	</xsl:template>
+	<xsl:template match="ol/li/ol/li/ol/li/ol/li/ol/li/ol/li" mode="markdown" priority="5">
+		<xsl:text>&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;&#x20;</xsl:text>
+		<xsl:value-of select="position()"/>
+		<xsl:text>. </xsl:text>
+		<xsl:apply-templates select="* | text()" mode="markdown"/>
+		<xsl:if test="position() != last()">
+			<xsl:text>&#xA;</xsl:text>
+		</xsl:if>
+	</xsl:template>
+
 
 
 
