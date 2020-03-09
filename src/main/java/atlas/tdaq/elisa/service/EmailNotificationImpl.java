@@ -177,11 +177,16 @@ public class EmailNotificationImpl implements EmailNotification {
 			if(elisa_mail_delivery.equals("off")){
 			   String[] recip= new String[] { "alina.radu@cern.ch"};
 			   msg.setBcc(recip);
-			   //msg.setReplyTo("alina.radu@cern.ch");
 			   log.info("Test instance - email sent to: alina.radu@cern.ch");
             }
 			else if(elisa_mail_delivery.equals("on")) {
-			    msg.setBcc(ToRecipientsArray);
+			    //ADC wants to see to whom the email notification has been sent
+			    if(em.getLogbookName().equals("ADC")){
+			        msg.setTo(ToRecipientsArray);
+                }
+			    else {
+                    msg.setBcc(ToRecipientsArray);
+                }
             }
 			else {
 			    log.error("Wrong configuration value for elisa.mail.delivery");
