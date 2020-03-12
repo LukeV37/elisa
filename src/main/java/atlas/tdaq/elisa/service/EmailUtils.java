@@ -1,7 +1,6 @@
 package atlas.tdaq.elisa.service;
 
 import java.net.UnknownHostException;
-
 import atlas.tdaq.elisa.model.Email;
 import atlas.tdaq.elisa.model.Message;
 import atlas.tdaq.elisa.model.Option;
@@ -11,6 +10,8 @@ import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import javax.mail.MessagingException;
+
 @Component
 public class EmailUtils {
     
@@ -18,7 +19,7 @@ public class EmailUtils {
     
     @Autowired
     private ConfigDAO configurationDAO;
-    @Autowired 
+    @Autowired
     private  Utils utils;
     @Autowired
     private  EmailNotification emailNotification;
@@ -67,7 +68,7 @@ public class EmailUtils {
         email_obj.setSystemAffected(entry.getSystemAffectedAsString());
         email_obj.setStatus(entry.getStatus());
         if(entry.getBody()!=null) {
-            email_obj.setBody(utils.markdownUnescaping(entry.getBody()));
+            email_obj.setBody(utils.markdown2html(entry.getBody()));
         }
         if(entry.getHasAttachments()==1&&entry.getAttachments()!=null)
             email_obj.setAttachmentList(entry.getAttachments());
@@ -82,7 +83,7 @@ public class EmailUtils {
         
         try {
 			emailNotification.sendNotification(email_obj);
-		} catch (UnknownHostException e) {
+		} catch (UnknownHostException | MessagingException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}        

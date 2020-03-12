@@ -36,9 +36,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Value("${ldap.urls}")
     private String ldapUrls;
 
-    @Value("${ldap.base.dn}")
-    private String ldapBaseDn;
-
     @Value("${ldap.username}")
     private String ldapPrincipal;
 
@@ -78,7 +75,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .userDnPatterns(ldapUserDnPattern).userDetailsContextMapper(ldapUser)
             .groupSearchBase(ldapGroupSearchBase)
             .contextSource()
-            .url(ldapUrls+ldapBaseDn)
+            .url(ldapUrls)
             .managerDn(ldapPrincipal)
             .managerPassword(ldapPrincipalPassword);
          auth.inMemoryAuthentication()

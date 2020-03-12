@@ -35,13 +35,15 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
         String username = getUserName();
         String displayname = getDisplayName(request);
+        String email = getUserEmail(request);
         
         //Setting user information as HTTP request attribute to be available
         // to the Controller for further processing
         request.setAttribute("full-name",displayname);
         request.setAttribute("username",username);
+        request.setAttribute("useremail",email);
 
-        log.info("Username: "+username+", Full-name: "+displayname);
+        log.info("Username: "+username+", Full-name: "+displayname +", email: "+email);
 
         return true;
     }
@@ -98,6 +100,32 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             return SecurityContextHolder.getContext().getAuthentication().getName();
         }
         return "NOBODY";
+    }
+
+    private String getUserEmail(HttpServletRequest request) {
+        String email = "NOEMAIL";
+        if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
+            Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            //log.debug("principal "+principal.toString());
+            if(principal instanceof org.springframework.security.core.userdetails.User) {
+                //get email from SSO
+                if (request.getHeader("x-forwarded-email") != null && !request.getHeader("x-forwarded-email").contains("(null)")) {
+                    log.trace("header found.");
+                    if (principal instanceof UserDetails) {
+                        email = request.getHeader("x-forwarded-email");
+                    }
+                }
+            }
+            //get email from LDAP
+            else if(principal instanceof InetOrgPerson) {
+                email=((InetOrgPerson)principal).getMail();
+            }
+            //log.info("user email: "+email);
+        }
+        else {
+            log.trace("get authentication is NULL");
+        }
+        return email;
     }
 
      private void logRequest(HttpServletRequest request) {
