@@ -346,12 +346,13 @@ public class RestServerController {
     }
 
     @GetMapping("checkMemberOfEgroup")
-    public String checkMemberOfEgroup(FindEgroupByNameRequest request, String useremail) {
+    public String checkMemberOfEgroup(FindEgroupByNameRequest request, HttpServletRequest httprequest) {
         String response = "Subscribe";
         FindEgroupByNameResponse resp = soapClient.searchEgroupByName(request);
         if(resp.getError()!=null) {
             return resp.getError().getCode()+" : "+resp.getError().getMessage();
         }
+        String useremail= (String) httprequest.getAttribute("useremail");
 
         List<MemberType> memberlist = resp.getResult().getMembers();
         for (MemberType member : memberlist) {
@@ -368,8 +369,9 @@ public class RestServerController {
     }
 
     @GetMapping("addEmailToEgroup")
-    public String addEmailToEgroup(AddEgroupEmailMembersRequest request, @RequestParam("useremail") String useremail) {
+    public String addEmailToEgroup(AddEgroupEmailMembersRequest request, HttpServletRequest httprequest) {
         String response ="Success";
+        String useremail= (String) httprequest.getAttribute("useremail");
         AddEgroupEmailMembersResponse resp = soapClient.addEmailToEgroup(request, useremail);
         if(resp.getError()!=null) {
             logger.error("return error");
@@ -389,7 +391,7 @@ public class RestServerController {
     }
 
     @GetMapping("removeEmailFromEgroup")
-    public String removeFromEgroup(RemoveEgroupMembersRequest request, @RequestParam("useremail") String useremail) {
+    public String removeFromEgroup(RemoveEgroupMembersRequest request, HttpServletRequest httprequest) {
         String response= "Success";
         FindEgroupByNameRequest findreq = new FindEgroupByNameRequest();
         findreq.setName(request.getEgroupName());
@@ -398,7 +400,7 @@ public class RestServerController {
             logger.error("error on find");
             return findresp.getError().getCode() + " : " + findresp.getError().getMessage();
         }
-
+        String useremail = (String) httprequest.getAttribute("useremail");
         List<MemberType> memberlist = findresp.getResult().getMembers();
         for (MemberType member : memberlist) {
            if (member.getType() != MemberTypeCode.STATIC_EGROUP && member.getEmail().equalsIgnoreCase(useremail)) {

@@ -637,8 +637,7 @@
             <div style="font-size: larger;">
                 <h3>Check email notification configuration</h3>
                 Choose a message type, options and one or more systems affected and check the configuration of the
-                email notification. You can subscribe or unsubscribe to different egroups in the list below if you
-                provide an email address.
+                email notification. You can subscribe or unsubscribe to different egroups in the list below.
                 <hr>
                 <table id="notificationconfig" style="width:90%;">
                     <tr>
@@ -650,7 +649,7 @@
                         </select></td>
                         <td style="padding-left: 10%;"><input type="button" id="checkNotificationConfig"
                                                               value="Check" onclick="checkNotificationConfig();"
-                                                              title="Get the list of notification egroups for the chosen configuration. Provide an email address if you wish to check the subscription to each egroup."/>
+                                                              title="Get the list of notification egroups for the chosen configuration."/>
                         </td>
                     </tr>
                     <tr name="insert_after">
@@ -660,9 +659,6 @@
                                 <option value="${mt}">${mt}</option>
                             </c:forEach>
                         </select></td>
-                        <td style="padding-left: 10%;"><input type="text" id="useremail"/> Provide your email
-                            address if you want to subscribe or unsubscribe to any of the egroups listed below.
-                        </td>
                     </tr>
                 </table>
                 <hr>

@@ -16,10 +16,12 @@ import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
+import javax.mail.MessagingException;
+import javax.mail.internet.MimeMessage;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
@@ -154,12 +156,14 @@ public class EmailNotificationImpl implements EmailNotification {
     }
     
     @Override
-	public void sendNotification(Email em) throws UnknownHostException {
+	public void sendNotification(Email em) throws UnknownHostException, MessagingException {
         // Create a thread safe "copy" of the template message and customize it
         log.debug("logbook "+em.getLogbookName());
-        SimpleMailMessage msg = new SimpleMailMessage();
+        MimeMessage msg = mailSender.createMimeMessage();
+        MimeMessageHelper msg_helper;
+        msg_helper = new MimeMessageHelper(msg, false,"utf-8");
         //get mail sender from application.properties
-        msg.setFrom(elisa_mail_sender);
+        msg_helper.setFrom(elisa_mail_sender);
 
         final List<String> ToRecipients=MatchAddresses(em.getToRecipients());
         if(ToRecipients.size()!=0){
@@ -171,17 +175,22 @@ public class EmailNotificationImpl implements EmailNotification {
 			String[] ToRecipientsArray = ToRecipients.toArray(new String[ToRecipients.size()]);
 
 			//get mail replyto from application.properties
-			msg.setReplyTo(elisa_mail_replyto);
+			msg_helper.setReplyTo(elisa_mail_replyto);
 
 			//check if is a test instance or not for mail delivery
 			if(elisa_mail_delivery.equals("off")){
 			   String[] recip= new String[] { "alina.radu@cern.ch"};
-			   msg.setBcc(recip);
-			   //msg.setReplyTo("alina.radu@cern.ch");
+			   msg_helper.setBcc(recip);
 			   log.info("Test instance - email sent to: alina.radu@cern.ch");
             }
 			else if(elisa_mail_delivery.equals("on")) {
-			    msg.setBcc(ToRecipientsArray);
+			    //ADC wants to see to whom the email notification has been sent
+			    if(em.getLogbookName().equals("ADC")){
+			        msg_helper.setTo(ToRecipientsArray);
+                }
+			    else {
+                    msg_helper.setBcc(ToRecipientsArray);
+                }
             }
 			else {
 			    log.error("Wrong configuration value for elisa.mail.delivery");
@@ -248,64 +257,57 @@ public class EmailNotificationImpl implements EmailNotification {
         if(em.getBody()!=null) {
             body = em.getBody();
         }
-        String body_simplify_url=simplifyURL(body);
-        log.debug("body_simplify_url: "+body_simplify_url);
+        //String body_simplify_url=simplifyURL(body);
+        //String body_simplify_url = body;
+        //log.debug("body_simplify_url: "+body_simplify_url);
 
         String text=
-        	"------- WRITE YOUR REPLY ABOVE ------\r\n"+
-        	"Author:            "+em.getAuthor()+"\r\n"+
-        	"Status:            "+em.getStatus()+"\r\n"+
-        	"System Affected:   "+em.getSystemAffected()+"\r\n"+
-        	"Message type:      "+em.getMessageType()+"\r\n";
-			/*for(Iterator<String> it= (em.getOptions()).iterator();it.hasNext();) {
-				  String nv=(String)it.next();
-				  String[] nvsplit=nv.split("=");
-				  //log.info(nvsplit[0]+" and the value "+nvsplit[1]);
-                  text+=
-            nvsplit[0]+":      "+nvsplit[1]+"\r\n";
-			}*/
+        	"------- WRITE YOUR REPLY ABOVE ------<br>"+
+        	"Author:&emsp;"+em.getAuthor()+"<br>"+
+        	"Status:&emsp;;"+em.getStatus()+"<br>"+
+        	"System Affected:&emsp;"+em.getSystemAffected()+"<br>"+
+        	"Message type:&emsp;"+em.getMessageType()+"<br>";
 			if(em.getOptions()!=null){
             for(Option o:em.getOptions().getList()) {
-                text+= o.getName()+":      "+o.getValue()+"\r\n";
+                text+= o.getName()+":&emsp;"+o.getValue()+"<br>";
             }
             }
             if(em.getLogbookName().equals(DEFAULT_LOGBOOK_NAME)){
             	text+=
-            	"Display:           " +mail_link+"display/"+em.getMessageID()+"\r\n"+
-            	"Reply to:          " +mail_link+"replyTo/" +em.getMessageID()+"\r\n"+
-            	"Edit:              " +mail_link+"edit/"+em.getMessageID()+"\r\n";
+            	"Display:&emsp;" +mail_link+"display/"+em.getMessageID()+"<br>"+
+            	"Reply:&emsp;" +mail_link+"replyTo/" +em.getMessageID()+"<br>"+
+            	"Edit:&emsp;" +mail_link+"edit/"+em.getMessageID()+"<br>";
 		        if(em.getAttachments()!=null){
-                        text+="Attachments:       ";
+                        text+="Attachments:&emsp;";
                         for(Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext();){
                                 Attachment a=(Attachment)it.next();
-                                text+=mail_link+"api/messages/"+em.getMessageID()+"/attachments/"+a.getID()+" \r\n";
-                                if(it.hasNext()==true) text+="                   ";
+                                text+=mail_link+"api/messages/"+em.getMessageID()+"/attachments/"+a.getID()+" <br>";
+                                if(it.hasNext()==true) text+="&emsp;";
                         }
                 }
             }
             else {			
 				text+=
-	        	"Display:           " +mail_link+"display/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n"+
-				"Reply to:          " +mail_link+"replyTo/" +em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n"+
-	     	    "Edit:              " +mail_link+"edit/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"\r\n";
+	        	"Display:&emsp;" +mail_link+"display/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"<br>"+
+				"Reply:&emsp;" +mail_link+"replyTo/" +em.getMessageID()+"?logbook="+em.getLogbookName()+"<br>"+
+	     	    "Edit:&emsp;" +mail_link+"edit/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"<br>";
 		        if(em.getAttachments()!=null){
-                        text+="Attachments:       ";
+                        text+="Attachments:&emsp;";
                         for(Iterator<Attachment> it=em.getAttachments().getList().iterator();it.hasNext();){
                                 Attachment a=(Attachment)it.next();
-                                text+=mail_link+"api/"+em.getLogbookName()+"/messages/"+em.getMessageID()+"/attachments/"+a.getID()+" \r\n";
-                            if(it.hasNext()==true) text+="                   ";
+                                text+=mail_link+"api/"+em.getLogbookName()+"/messages/"+em.getMessageID()+"/attachments/"+a.getID()+" <br>";
+                            if(it.hasNext()==true) text+="&emsp;";
                     }
                 }
             }
-		text+="----------------------------------\r\n"+
-			body_simplify_url+"\r\n"+
-        	"----------------------------------\n"+
-        	"This is an automatically generated email by ELisA (ATLAS electronic logbook).";
+		text+="----------------------------------<br>"+
+			body+"<br>"+
+        	"----------------------------------<br>"+
+        	"This is an automatically generated email by ELisA electronic logbook.";
         
-        msg.setText(text);
+        msg_helper.setText(text, true);
         try{
         	mailSender.send(msg);
-        	log.debug("replyTo: "+msg.getReplyTo());
         }
         catch(MailException ex) {
             // simply log it and go on...
