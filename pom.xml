@@ -25,6 +25,8 @@ if built as a war it finds correctly all jsp files, but we can't run war on the 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>1.8</java.version>
+        <!--update for Java 11
+        <maven.compiler.release>11</maven.compiler.release> -->
     </properties>
 
     <dependencies>
@@ -195,6 +197,19 @@ if built as a war it finds correctly all jsp files, but we can't run war on the 
             <groupId>org.apache.httpcomponents</groupId>
             <artifactId>httpclient</artifactId>
         </dependency>
+        <!-- updates for Java11
+        API
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+            <version>2.3.2</version>
+        </dependency>
+         Runtime
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+            <version>2.3.2</version>
+        </dependency> -->
     </dependencies>
 
     <build>
