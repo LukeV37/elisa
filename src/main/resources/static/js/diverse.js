@@ -309,6 +309,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
         }
         else {
             var x=document.createElement("INPUT");x.name=attrib_name;x.type="text";s.appendChild(x);
+	    x.value=optDefaultValue; x.setAttribute("class","hasDefaultValue");
         }
     }
     td2.appendChild(s);

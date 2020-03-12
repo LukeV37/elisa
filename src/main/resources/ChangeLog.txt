@@ -1,6 +1,6 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
-!! Do not use browser Back button !!
+Currently supported browsers: Firefox, Safari
 
  LS2 development - v 9.*
  -Merging WebInterface and RestAPI in one application
