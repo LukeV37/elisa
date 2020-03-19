@@ -248,6 +248,8 @@ public class EmailNotificationImpl implements EmailNotification {
                 mail_link = "https://pc-atd-elisa.cern.ch/elisa/";
             } else if (hostname.contains("pcatd")) {
                 mail_link = "http://localhost:8090/elisa/";
+            } else if (hostname.contains("vm-tdq-web-test")) {
+                mail_link = "https://vm-tdq-web-test.cern.ch/elisa";
             }
         }
         log.debug("mail_link: "+mail_link);
