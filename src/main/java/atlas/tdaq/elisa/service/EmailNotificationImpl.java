@@ -263,49 +263,49 @@ public class EmailNotificationImpl implements EmailNotification {
         //String body_simplify_url = body;
         //log.debug("body_simplify_url: "+body_simplify_url);
 
-        String text=
-        	"------- WRITE YOUR REPLY ABOVE ------<br>"+
-        	"Author:&emsp;"+em.getAuthor()+"<br>"+
-        	"Status:&emsp;;"+em.getStatus()+"<br>"+
-        	"System Affected:&emsp;"+em.getSystemAffected()+"<br>"+
-        	"Message type:&emsp;"+em.getMessageType()+"<br>";
-			if(em.getOptions()!=null){
-            for(Option o:em.getOptions().getList()) {
-                text+= o.getName()+":&emsp;"+o.getValue()+"<br>";
-            }
-            }
-            if(em.getLogbookName().equals(DEFAULT_LOGBOOK_NAME)){
-            	text+=
-            	"Display:&emsp;" +mail_link+"display/"+em.getMessageID()+"<br>"+
-            	"Reply:&emsp;" +mail_link+"replyTo/" +em.getMessageID()+"<br>"+
-            	"Edit:&emsp;" +mail_link+"edit/"+em.getMessageID()+"<br>";
-		        if(em.getAttachments()!=null){
-                        text+="Attachments:&emsp;";
-                        for(Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext();){
-                                Attachment a=(Attachment)it.next();
-                                text+=mail_link+"api/messages/"+em.getMessageID()+"/attachments/"+a.getID()+" <br>";
-                                if(it.hasNext()==true) text+="&emsp;";
-                        }
+            String text =
+                    "------- WRITE YOUR REPLY ABOVE ------<br>";
+            if (em.getLogbookName().equals(DEFAULT_LOGBOOK_NAME)) {
+                text +=
+                        "Display:&emsp;" + mail_link + "display/" + em.getMessageID() + "<br>" +
+                        "Reply:&emsp;" + mail_link + "replyTo/" + em.getMessageID() + "<br>" +
+                        "Edit:&emsp;" + mail_link + "edit/" + em.getMessageID() + "<br>";
+                if (em.getAttachments() != null) {
+                    text += "Attachments:&emsp;";
+                    for (Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext(); ) {
+                        Attachment a = (Attachment) it.next();
+                        text += mail_link + "api/messages/" + em.getMessageID() + "/attachments/" + a.getID() + " <br>";
+                        if (it.hasNext() == true) text += "&emsp;";
+                    }
                 }
-            }
-            else {			
-				text+=
-	        	"Display:&emsp;" +mail_link+"display/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"<br>"+
-				"Reply:&emsp;" +mail_link+"replyTo/" +em.getMessageID()+"?logbook="+em.getLogbookName()+"<br>"+
-	     	    "Edit:&emsp;" +mail_link+"edit/"+em.getMessageID()+"?logbook="+em.getLogbookName()+"<br>";
-		        if(em.getAttachments()!=null){
-                        text+="Attachments:&emsp;";
-                        for(Iterator<Attachment> it=em.getAttachments().getList().iterator();it.hasNext();){
-                                Attachment a=(Attachment)it.next();
-                                text+=mail_link+"api/"+em.getLogbookName()+"/messages/"+em.getMessageID()+"/attachments/"+a.getID()+" <br>";
-                            if(it.hasNext()==true) text+="&emsp;";
+            } else {
+                text +=
+                        "Display:&emsp;" + mail_link + "display/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "<br>" +
+                        "Reply:&emsp;" + mail_link + "replyTo/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "<br>" +
+                        "Edit:&emsp;" + mail_link + "edit/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "<br>";
+                if (em.getAttachments() != null) {
+                    text += "Attachments:&emsp;";
+                    for (Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext(); ) {
+                        Attachment a = (Attachment) it.next();
+                        text += mail_link + "api/" + em.getLogbookName() + "/messages/" + em.getMessageID() + "/attachments/" + a.getID() + " <br>";
+                        if (it.hasNext() == true) text += "&emsp;";
                     }
                 }
             }
-		text+="----------------------------------<br>"+
-			body+"<br>"+
-        	"----------------------------------<br>"+
-        	"This is an automatically generated email by ELisA electronic logbook.";
+            text += "----------------------------------<br>" +
+                    body +
+                    "--------Metadata------------------<br>" +
+                    "Author:&emsp;" + em.getAuthor() + "<br>" +
+                    "Status:&emsp;" + em.getStatus() + "<br>" +
+                    "System Affected:&emsp;" + em.getSystemAffected() + "<br>" +
+                    "Message type:&emsp;" + em.getMessageType() + "<br>";
+            if (em.getOptions() != null) {
+                for (Option o : em.getOptions().getList()) {
+                    text += o.getName() + ":&emsp;" + o.getValue() + "<br>";
+                }
+            }
+            text += "----------------------------------<br>" +
+                    "This is an automatically generated email by ELisA electronic logbook.";
         
         msg_helper.setText(text, true);
         try{
