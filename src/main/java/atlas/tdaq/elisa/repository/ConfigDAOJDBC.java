@@ -674,6 +674,9 @@ public class ConfigDAOJDBC implements ConfigDAO{
 			//remove the additional square brackets []
 			List<String> clean_list=removeBrackets(presetlist);
 			//take only the first element, there can be the same, several time. TO FIX configuration
+			if(clean_list.get(0).equals("null")){
+				return "";
+			}
 			return clean_list.get(0);
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	//don't report if there is no default value
