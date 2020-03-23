@@ -176,7 +176,7 @@
     function fillExistingAttribValue(mt) {
         //pass the filled attribute name_val list from jsp to js
         var num = "${replyToEntry.options.list}";
-        //console.log(num);
+        console.log(num);
         //minimal content is [], else it looks like this:
         // [name: ShiftSummary_Desk, value: Shift Leader]
         // [name: Trigger_Area, value: Trigger Group, options: ]
@@ -226,15 +226,24 @@
                                     fillAdditionalL2(mt, optvalue, "replytable",optname);
                                 }
                             }
+                            //a workaround for ATLAS P1 DQSummary message type
                             var textboxHiddenL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=level1mt_attr]");
                             var textboxL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=RunNumber]");
                             for (var i = 0; i <textboxHiddenL1 .length; i++) {
                                 if (typeof textboxHiddenL1[i] !== 'undefined') {
                                     if (textboxHiddenL1[i].value == optname) {
-                                        textboxL1[i].setAttribute('value', optvalue);
+                                        textboxL1[i].value=optvalue;
                                     }
                                 }
                             }
+                            var textboxL = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name="+optname+"]");
+                            if(textboxL.length!=0) {textboxL.setAttribute('value',optvalue);}
+
+                            var textboxLL = $("#replytable td[name=last-td2] div[name=level2mt_textbox] input[name="+optname+"]");
+                            for (var i=0; i< textboxLL.length; i++) {
+                                textboxLL[i].value=optvalue;
+                            }
+
                         }
                     });
                 }
