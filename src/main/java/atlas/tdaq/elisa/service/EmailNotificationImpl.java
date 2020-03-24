@@ -254,40 +254,36 @@ public class EmailNotificationImpl implements EmailNotification {
         }
         log.debug("mail_link: "+mail_link);
         //log.debug("email text in markdown:"+body);
-        //Simplify the url to be displayed in emails.
         String body="";
         if(em.getBody()!=null) {
             body = em.getBody();
         }
-        //String body_simplify_url=simplifyURL(body);
-        //String body_simplify_url = body;
-        //log.debug("body_simplify_url: "+body_simplify_url);
 
-            String text =
+        String text =
                     "------- WRITE YOUR REPLY ABOVE ------<br>";
             if (em.getLogbookName().equals(DEFAULT_LOGBOOK_NAME)) {
                 text +=
-                        "Display:&emsp;" + mail_link + "display/" + em.getMessageID() + "<br>" +
-                        "Reply:&emsp;" + mail_link + "replyTo/" + em.getMessageID() + "<br>" +
-                        "Edit:&emsp;" + mail_link + "edit/" + em.getMessageID() + "<br>";
+                        "Display:&emsp;<a href=\"" + mail_link + "display/" + em.getMessageID() + "\">"+ mail_link + "display/" + em.getMessageID() +"</a><br>" +
+                        "Reply:&emsp;<a href=\"" + mail_link + "replyTo/" + em.getMessageID() + "\">"+ mail_link + "replyTo/" + em.getMessageID() +"</a><br>" +
+                        "Edit:&emsp;<a href=\"" + mail_link + "edit/" + em.getMessageID() + "\">"+ mail_link + "edit/" + em.getMessageID() +"</a><br>";
                 if (em.getAttachments() != null) {
                     text += "Attachments:&emsp;";
                     for (Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext(); ) {
                         Attachment a = (Attachment) it.next();
-                        text += mail_link + "api/messages/" + em.getMessageID() + "/attachments/" + a.getID() + " <br>";
+                        text += "<a href=\"" + mail_link + "api/messages/" + em.getMessageID() + "/attachments/" + a.getID() + "\">"+mail_link + "api/messages/" + em.getMessageID() + "/attachments/" + a.getID()+"</a><br>";
                         if (it.hasNext() == true) text += "&emsp;";
                     }
                 }
             } else {
                 text +=
-                        "Display:&emsp;" + mail_link + "display/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "<br>" +
-                        "Reply:&emsp;" + mail_link + "replyTo/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "<br>" +
-                        "Edit:&emsp;" + mail_link + "edit/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "<br>";
+                        "Display:&emsp;<a href=\"" + mail_link + "display/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+ mail_link + "display/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>" +
+                        "Reply:&emsp;<a href=\"" + mail_link + "replyTo/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+ mail_link + "replyTo/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>" +
+                        "Edit:&emsp;<a href=\"" + mail_link + "edit/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+mail_link + "edit/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>";
                 if (em.getAttachments() != null) {
                     text += "Attachments:&emsp;";
                     for (Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext(); ) {
                         Attachment a = (Attachment) it.next();
-                        text += mail_link + "api/" + em.getLogbookName() + "/messages/" + em.getMessageID() + "/attachments/" + a.getID() + " <br>";
+                        text += "<a href=\"" + mail_link + "api/" + em.getLogbookName() + "/messages/" + em.getMessageID() + "/attachments/" + a.getID() + "\">"+ mail_link + "api/" + em.getLogbookName() + "/messages/" + em.getMessageID() + "/attachments/" + a.getID() +"</a><br>";
                         if (it.hasNext() == true) text += "&emsp;";
                     }
                 }
