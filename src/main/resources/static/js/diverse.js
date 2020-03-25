@@ -18,6 +18,9 @@ function loadTemplate(option_name) {
         tinyMCE.activeEditor.setContent("");
         tinyMCE.activeEditor.setContent(txt);
     }
+    else {
+        tinyMCE.activeEditor.setContent("");
+    }
 }
 
 
@@ -241,7 +244,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             //if the button has a default value, get it from the db configuration
             //console.log("attrib_name "+attrib_name+" ab "+ab);
             if(optDefaultValue==ab){
-                o.setAttribute("checked",true); o.setAttribute("class","hasDefaultValue");
+                o.setAttribute("checked",true); o.setAttribute("class","hasDefaultValue");o.setAttribute("onload","loadTemplate(this.value);");
             }
 
             if(table=="filtertable") {
