@@ -18,9 +18,6 @@ function loadTemplate(option_name) {
         tinyMCE.activeEditor.setContent("");
         tinyMCE.activeEditor.setContent(txt);
     }
-    else {
-        tinyMCE.activeEditor.setContent("");
-    }
 }
 
 
