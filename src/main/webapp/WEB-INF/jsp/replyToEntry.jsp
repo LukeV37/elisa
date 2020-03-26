@@ -227,21 +227,25 @@
                                 }
                             }
                             //a workaround for ATLAS P1 DQSummary message type
-                            var textboxHiddenL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=level1mt_attr]");
+                            /*var textboxHiddenL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=level1mt_attr]");
                             var textboxL1 = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name=RunNumber]");
-                            for (var i = 0; i <textboxHiddenL1 .length; i++) {
+                            for (var i = 0; i <textboxHiddenL1.length; i++) {
                                 if (typeof textboxHiddenL1[i] !== 'undefined') {
                                     if (textboxHiddenL1[i].value == optname) {
                                         textboxL1[i].value=optvalue;
                                     }
                                 }
-                            }
-                            var textboxL = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name="+optname+"]");
-                            if(textboxL.length!=0) {textboxL.setAttribute('value',optvalue);}
+                            }*/
 
-                            var textboxLL = $("#replytable td[name=last-td2] div[name=level2mt_textbox] input[name="+optname+"]");
-                            for (var i=0; i< textboxLL.length; i++) {
-                                textboxLL[i].value=optvalue;
+                            if($("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name='"+optname+"']").length > 0) {
+                                var textboxL = $("#replytable td[name=last-td2] div[name=level1mt_textbox] input[name='" + optname + "']");
+                                //console.log(textboxL);
+                                textboxL[0].value = optvalue;
+                            }
+                            if($("#replytable td[name=last-td2] div[name=level2mt_textbox] input[name='"+optname+"']").length > 0){
+                                var textboxLL = $("#replytable td[name=last-td2] div[name=level2mt_textbox] input[name='"+optname+"']");
+                                //console.log(textboxLL);
+                                textboxLL[0].value=optvalue;
                             }
 
                         }
