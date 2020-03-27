@@ -147,9 +147,17 @@ function fillL1Option(mt, table,elemSA) {
         insertRowAttrib_name_values(mt, attrib_name, arrayoptVal, elemType, table, idx, elemSA, "level1mt",mt);
         idx++;
     }
-    var type=$('.hasDefaultValue').attr("type"); //console.log(type);
-    if(type=="radio" || type=="checkbox" ) $('.hasDefaultValue').click();
-    else $('.hasDefaultValue').change();
+    if(table=="netable") {
+        var elems = $('.hasDefaultValue');
+        //console.log("elems" + elems.length);
+        for (i = 0; i < elems.length; i++) {
+            var type = elems[i].getAttribute("type");
+            //console.log(type);
+            if (type == "radio" || type == "checkbox") {
+                elems[i].onclick();
+            }
+        }
+    }
 }
 //level is always L2
 function fillAdditionalL2(mt, opt_name, table,parent_attrib) {
@@ -241,7 +249,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             //if the button has a default value, get it from the db configuration
             //console.log("attrib_name "+attrib_name+" ab "+ab);
             if(optDefaultValue==ab){
-                o.setAttribute("checked",true); o.setAttribute("class","hasDefaultValue");o.setAttribute("onload","loadTemplate(this.value);");
+                o.setAttribute("checked",true); o.setAttribute("class","hasDefaultValue");
             }
 
             if(table=="filtertable") {
@@ -305,13 +313,22 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
         var s=document.createElement("div");s.setAttribute("name",levelmt+"_textbox");s.id="div"+levelmt+"_textbox";
         var att=document.createElement('INPUT');att.name=levelmt+"_attr";att.value=attrib_name;att.type="text";att.setAttribute("style","display:none;");s.appendChild(att);
         if(table=="filtertable"){
-            var x=document.createElement("INPUT");x.name=attrib_name;x.type="text";x.setAttribute("value","*");s.appendChild(x);
+            var x=document.createElement("INPUT");x.name=attrib_name;x.type="text";x.setAttribute("value","*");
         }
         else {
-            var x=document.createElement("INPUT");x.name=attrib_name;x.type="text";s.appendChild(x);
-            x.value=optDefaultValue; x.setAttribute("class","hasDefaultValue");
+            var x=document.createElement("INPUT");x.name=attrib_name;x.type="text";
+            if(optDefaultValue!=null) {
+                x.value = optDefaultValue;
+                x.setAttribute("class", "hasDefaultValue");
+            }
         }
+        s.appendChild(x);
     }
+    /*else if(elemType=="date"){
+        var s = document.createElement("INPUT");
+        s.setAttribute("type", "date");
+        s.setAttribute("value", "2020-03-26");
+    }*/
     td2.appendChild(s);
     tr.appendChild(td1);tr.appendChild(td2);
     $($('table[id='+table+'] tr')[idx]).after(tr);
