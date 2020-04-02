@@ -950,9 +950,9 @@ public class WebServerController {
                 Entry one = (Entry) it.next();
 
                 one.setBody(utils.markdownUnescaping(one.getBody()));
-                String displayicons = "<img class=\"imgaction imgreply\" data-toggle=\"tooltip\" title=\"Reply\" src=\"images/reply.png\"><img class=\"imgaction imgedit\" data-toggle=\"tooltip\" title=\"Edit\" src=\"images/edit.png\">";
+                String displayicons = "<img class=\"imgdetail\" src=\"images/details_open.png\">";
                 if (one.getHasAttachments() == true) {
-                    displayicons += "<img class=\"imgaction imgattach\" data-toggle=\"tooltip\" title=\"View attachment\" src=\"images/attachment.png\">";
+                    displayicons = "<img class=\"imgdetail\" src=\"images/details_open.png\"><img src=\"images/attachment.png\">";
                 }
                 if (extra_columns != null && extra_columns.size() == 2) {
                     Object oneObj[] = {
