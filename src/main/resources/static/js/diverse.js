@@ -327,14 +327,15 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
         }
         s.appendChild(x);
     }
-    else if(elemType=="date"){
+    else if(elemType=="datetime"){
         var s=document.createElement("div");s.setAttribute("name",levelmt+"_textbox");s.id="div"+levelmt+"_textbox";
         var att=document.createElement('INPUT');att.name=levelmt+"_attr";att.value=attrib_name;att.type="text";att.setAttribute("style","display:none;");s.appendChild(att);
         if(table=="filtertable"){
-            var x=document.createElement("INPUT");x.name=attrib_name;x.type="date";x.setAttribute("value","*");
+            var x=document.createElement("INPUT"); x.name=attrib_name; x.type="datetime-local";
+            x.setAttribute("value","*");
         }
         else {
-            var x=document.createElement("INPUT");x.name=attrib_name;x.type="date";
+            var x=document.createElement("INPUT"); x.name=attrib_name; x.type="datetime-local";
             if(optDefaultValue!=null) {
                 x.setAttribute("value", optDefaultValue);
                 x.setAttribute("class", "hasDefaultValue");
@@ -346,6 +347,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
     tr.appendChild(td1);tr.appendChild(td2);
     $($('table[id='+table+'] tr')[idx]).after(tr);
 }
+
 
 function refreshSA4Option (option_name, option_parent,element)
 {
