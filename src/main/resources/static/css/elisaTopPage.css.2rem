@@ -1,0 +1,749 @@
+/*
+ *  File:         elisaTopPage.css
+ *  Description:  CSS description for ELisA top page made on top of DataTables demo pages
+ *  Author:       Allan Jardine
+ *  Created:      Tue May 12 06:47:22 BST 2009
+ *  Modified:     2.11.2012 by A. Corso-Radu
+ *  Language:     CSS
+ *  Project:      DataTables
+ *
+ *  Copyright 2009 Allan Jardine. All Rights Reserved.
+ *
+ * ***************************************************************************
+ * DESCRIPTION
+ *
+ * The styles given here are suitable for the demos that are used with the standard DataTables
+ * distribution (see www.datatables.net). You will most likely wish to modify these styles to
+ * meet the layout requirements of your site.
+ *
+ * Common issues:
+ *   'full_numbers' pagination - I use an extra selector on the body tag to ensure that there is
+ *     no conflict between the two pagination types. If you want to use full_numbers pagination
+ *     ensure that you either have "example_alt_pagination" as a body class name, or better yet,
+ *     modify that selector.
+ *   Note that the path used for Images is relative. All images are by default located in
+ *     ../images/ - relative to this CSS file.
+ */
+ 
+/*style the blockquote*/  
+blockquote {
+    border:2px #ccc; 
+    border-left: ridge; 
+    margin: 5px 0px 5px 15px; 
+    padding: 3px;
+}
+p{
+	/*to control the line spacing=normal*/
+	margin: 0px; padding: 2px; 
+}
+
+#dt_example {
+	font: 80%/1.4em "Lucida Grande", Verdana, Arial, Helvetica, sans-serif;
+	width: 99%;
+	background: url('../images/solid.png');
+	margin-left:5px; margin-bottom:0px;
+}
+.formbody {
+	font: 80%/1.4em "Lucida Grande", Verdana, Arial, Helvetica, sans-serif;
+	border: 1px solid #a6c9e2;
+	background: url('../images/solid.png'); 
+	color: #080807;
+}
+#dt_example h2{
+	font-size: 1.2em;
+	font-weight: normal;
+	line-height: 1.6em;
+	color: #6E6E6E; /* grey */
+	margin-top:0.2em;margin-bottom:0.2em;
+}
+#dt_example h4{
+	font-size: 1.8em;
+	font-weight: bold;
+	/*line-height: 1.6em;*/
+	color: #6E6E6E; /* grey */
+}
+.errorMessage{
+	font-size: 1.4em;
+	font-weight: normal;
+	line-height: 1.4em;
+	margin:2em;	
+}	
+#dt_example footerText{
+	font-size: 1em;
+	font-weight: normal;
+	color: #102263;
+	position: relative;right:-20%;
+}
+#dt_example table{
+	font-size: 1em;
+	font-weight: normal;
+	/*color: #6E6E6E; is too light*/
+}
+#dt_example #container {
+	margin: 0px 0px; /*top and bottom*/
+	padding: 0;padding-top:1px;
+}
+#test_wrapper/*Test wrapper*/
+{
+	overflow:auto;
+  top:0px;  
+  padding-top:3px;
+  padding-bottom:3px;
+  height:500px;
+  position:relative;
+  padding:3px;	
+}
+#exampleThread tbody tr {
+	cursor: pointer;
+}	
+#example tbody tr {
+	cursor: pointer;
+}
+	
+/*
+ * jQuery UI specific styling
+ */
+.paging_two_button .ui-button {
+	padding: 2px 6px;
+	float: left;
+	cursor: pointer;
+	* cursor: hand;
+}
+
+.paging_full_numbers .ui-button {
+	padding: 2px 6px;
+	margin: 0;
+	cursor: pointer;
+	* cursor: hand;
+}
+
+.dataTables_paginate .ui-button {
+	margin-right: -0.1em !important;
+}
+
+.paging_full_numbers {
+	/*width: 350px !important;*/
+}
+
+.dataTables_wrapper .ui-toolbar {
+	padding: 5px;
+	padding-bottom:2px;
+}
+
+.dataTables_paginate {
+	width: auto;
+	/*margin-top: 5px;*/
+}
+
+.dataTables_info {
+	padding-top: 3px;/*margin-top: 5px;*/
+}
+
+table.display thead th {
+	padding: 3px 0px 3px 10px;
+	cursor: pointer;
+	* cursor: hand;
+}
+
+div.dataTables_wrapper .ui-widget-header {
+	font-weight: normal;
+}
+/*
+ * Sort arrow icon positioning
+ */
+table.display thead th div.DataTables_sort_wrapper {
+	position: relative;
+	padding-right: 20px;
+}
+
+table.display thead th div.DataTables_sort_wrapper span {
+	position: absolute;
+	top: 50%;
+	margin-top: -8px;
+	right: 0;
+}
+
+.expanded-group{
+				background: url("../images/minus.jpg") no-repeat scroll left center transparent;
+				padding-left: 15px !important
+}
+
+.collapsed-group{
+				background: url("../images/plus.jpg") no-repeat scroll left center transparent;
+				padding-left: 15px !important
+}
+.pdf {
+	width: 800px;
+	height: 300px;
+	margin: 2em auto;
+	border: 3px solid #6699FF;
+}
+
+.pdf p {
+   padding: 1em;
+}
+
+.pdf object {
+   display: block;
+   border: solid 1px #666;
+}
+#logoimg {
+   height:25px;
+   margin:3px; margin-right:10px;
+   display: inline;
+   float:right;	
+   position:relative;top:20px;z-index:20;
+}
+#contactimg {
+   height:25px;
+   display: inline;
+   float:right;
+   position:relative;right:50px;top:20px;z-index:20;
+}
+#contactlabel {
+   cursor: pointer;
+   font-size:1.5em;
+   color: rgb(234, 245, 247);
+   font-weight: bold;
+   height:30px;	
+   display: inline;
+   float:right;
+   position:relative;right:55px;top:30px;z-index:20;
+}
+#logbookname {
+   font-size:1.7em;
+   color: rgb(234, 245, 247);
+   font-weight: bold;
+   height:25px;
+   display: inline;
+   float:right;
+   position:relative;right:35%;z-index:20;
+}
+#onlinehelp{
+   height:25px;
+   display: inline;
+   float:right;
+   position:relative;right:10px;top:20px;z-index:20;
+}
+#changeLogLink{
+   display: inline;
+   float:right;
+   position:relative;right:-18%;
+   font-size:1em;
+}	
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * DataTables features
+ */
+.dataTables_wrapper {
+	position: relative;
+	min-height: 302px;
+	/*_height: 302px;*/
+	clear: both;
+}
+
+.dataTables_processing {
+	position: absolute;
+	top: 25px;
+	left: 50%;
+	width: 250px;
+	margin-left: -125px;
+	border: 1px solid #ddd;
+	text-align: center;
+	/*color: #999;*/
+	font-size: 1.1em;
+	padding: 2px 0;
+}
+
+.dataTables_length {
+    float: right;
+    margin-left: 10px;
+    margin-right: 10px;
+    /*margin-top: 5px;*/
+}
+
+.dataTables_filter {
+	display:inline;
+	float: left; 
+}
+
+.dataTables_info {
+	float: right;
+	/*margin-top: 5px;*/
+	margin-right: 1%;
+}
+
+.dataTables_paginate {
+	float: right;
+	text-align: right;
+}
+
+/* Pagination nested */
+.paginate_disabled_previous, .paginate_enabled_previous, .paginate_disabled_next, .paginate_enabled_next {
+	height: 19px;
+	width: 19px;
+	margin-left: 3px;
+	float: left;
+}
+
+.paginate_disabled_previous {
+	background-image: url('../images/back_disabled.jpg');
+}
+
+.paginate_enabled_previous {
+	background-image: url('../images/back_enabled.jpg');
+}
+
+.paginate_disabled_next {
+	background-image: url('../images/forward_disabled.jpg');
+}
+
+.paginate_enabled_next {
+	background-image: url('../images/forward_enabled.jpg');
+}
+
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * DataTables display
+ */
+table.display {
+	margin: 0 auto;
+	width: 100%;
+	clear: both;
+	border-collapse: collapse;
+}
+
+table.display tfoot th {
+	padding: 3px 0px 3px 10px;
+	font-weight: bold;
+	font-weight: normal;
+}
+
+table.display tr.heading2 td {
+	border-bottom: 1px solid #aaa;
+}
+
+table.display td {
+	padding: 3px 10px;white-space: nowrap;
+}
+
+div.tddiv {
+	overflow:hidden;
+	display:block;
+	white-space:nowrap;
+	text-overflow:ellipsis;
+	-o-text-overflow:ellipsis;
+	-moz-binding:url('bindings.xml#ellipsis');
+}
+
+table.display td.center {
+	text-align: center;	
+}
+
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * DataTables sorting
+ */
+
+.sorting_asc {
+	background: url('images/sort_asc.jpg') no-repeat center right;
+}
+
+.sorting_desc {
+	background: url('images/sort_desc.jpg') no-repeat center right;
+}
+
+.sorting {
+	background: url('images/sort_both.jpg') no-repeat center right;
+}
+
+.sorting_asc_disabled {
+	background: url('images/sort_asc_disabled.png') no-repeat center right;
+}
+
+.sorting_desc_disabled {
+	background: url('images/sort_desc_disabled.png') no-repeat center right;
+}
+
+
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * DataTables row classes
+ */
+table.display tr.odd.gradeA {
+	background-color: #ddffdd;
+}
+
+table.display tr.even.gradeA {
+	background-color: #eeffee;
+}
+
+
+
+
+table.display tr.odd.gradeA {
+	background-color: #ddffdd;
+}
+
+table.display tr.even.gradeA {
+	background-color: #eeffee;
+}
+
+table.display tr.odd.gradeC {
+	background-color: #ddddff;
+}
+
+table.display tr.even.gradeC {
+	background-color: #eeeeff;
+}
+
+table.display tr.odd.gradeX {
+	background-color: #ffdddd;
+}
+
+table.display tr.even.gradeX {
+	background-color: #ffeeee;
+}
+
+table.display tr.odd.gradeU {
+	background-color: #ddd;
+}
+
+table.display tr.even.gradeU {
+	background-color: #eee;
+}
+
+
+tr.odd {
+	background-color: #E2E4FF;
+	height:41.5px;
+}
+
+tr.even {
+	background-color: white;
+	height:41.5px;	
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * Misc
+ */
+.dataTables_scroll {
+	clear: both;
+}
+
+.top, .bottom {
+	padding: 15px;
+	background-color: #F5F5F5;
+	border: 1px solid #CCCCCC;
+}
+
+.top .dataTables_info {
+	float: none;
+}
+
+.clear {
+	clear: both;
+}
+
+.dataTables_empty {
+	text-align: center;
+}
+
+tfoot input {
+	font-size: 0.8em;
+	width: 100%;
+	color: #444;
+}
+
+tfoot input.search_init {
+	color: #999;
+}
+thead input {
+	font-size: 0.8em;
+	width: 100%;
+	color: #444;
+	margin:0;
+}
+
+thead input.search_init {
+	color: #999;
+}
+
+td.group {
+	background-color: #C8F5E0; /* #d1cfd0; grey as row details background */
+	border-bottom: 2px solid #A19B9E;
+	border-top: 2px solid #A19B9E;
+}
+
+td.details {
+	background-color: #d1cfd0;
+	border: 2px solid #A19B9E;
+}
+/*this is to deal with the text wrapping*/ 
+div {
+	-ms-word-break: break-all;
+     word-break: normal;
+
+     /* Non standard for webkit */
+     word-break: break-word;
+
+	-webkit-hyphens: auto;
+    -moz-hyphens: auto;
+    hyphens: auto;
+}
+
+.paging_full_numbers span.paginate_button,
+ 	.paging_full_numbers span.paginate_active {
+	border: 1px solid #aaa;
+	-webkit-border-radius: 5px;
+	-moz-border-radius: 5px;
+	padding: 2px 5px;
+	margin: 0 3px;
+	cursor: pointer;
+	*cursor: hand;
+}
+
+.paging_full_numbers span.paginate_button {
+	background-color: #ddd;
+}
+
+.paging_full_numbers span.paginate_button:hover {
+	background-color: #ccc;
+}
+
+.paging_full_numbers span.paginate_active {
+	background-color: #99B3FF;
+}
+
+table.display tr.even.row_selected td {
+	background-color: #B0BED9;
+}
+
+table.display tr.odd.row_selected td {
+	background-color: #9FAFD1;
+}
+
+/* row headers for tables in replyTo and Edit forms
+*/
+td.replytable-th-row {
+	width:20%;font-weight:bold;color: #0000FF;
+}	
+td.edittable-th-row {
+	width:20%;font-weight:bold;color: #0000FF;
+}
+
+/*
+ * Sorting classes for columns
+ */
+/* For the standard odd/even */
+/*
+tr.odd td.sorting_1 {
+	background-color: #D3D6FF;
+}
+
+tr.odd td.sorting_2 {
+	background-color: #DADCFF;
+}
+
+tr.odd td.sorting_3 {
+	background-color: #E0E2FF;
+}
+
+tr.even td.sorting_1 {
+	background-color: #EAEBFF;
+}
+
+tr.even td.sorting_2 {
+	background-color: #F2F3FF;
+}
+
+tr.even td.sorting_3 {
+	background-color: #F9F9FF;
+}
+
+*/
+
+/*
+ * Row highlighting
+ * do not highlight if hover: the date, icons, details expand
+ */
+#example tbody td:not(.tdDate):not(.tdIcon):not(.details):not(.tddetails):hover{
+	background-color: #E1FFC2;
+	/*font-weight:bold;*/
+}
+#exampleThread tbody td:not(.tdDate):not(.tdIcon):hover{
+	background-color: #E1FFC2;
+	/*font-weight:bold;*/
+}
+/*#exampleThread tr.odd:hover 
+	/*background-color: #E6FF99;
+}*/
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * ColVis styles
+ */
+.ColVis  {
+	float: left;
+}
+.toolbarTableManip  {
+	display: inline;
+	margin-right: 5px;margin-left:2px;
+	float:left;
+}
+.toolbarFlatTableManip  {
+	display: inline;
+	margin-right: 2px;margin-left:2px;
+	float:left;
+}
+input.tableButton {
+	padding: .2em .4em !important;
+	margin: 0 0 0 0;	
+}	
+
+button.ColVis_Button {
+	/*position: relative;*/
+	float: left;
+	margin-right: 1px;
+	/*height: 24px;*/
+	background-color: #fff;
+	border: 1px solid #d0d0d0;
+	cursor: pointer;
+	*cursor: hand;
+	text-align: left;
+}
+
+button.ColVis_Button::-moz-focus-inner { 
+	border: none !important;
+	padding: 0;
+}
+
+.ColVis_text_hover {
+	border: 1px solid #999;
+	background-color: #f0f0f0;
+}
+
+div.ColVis_collectionBackground {
+	background-color: black;
+	z-index: 1100;
+}
+
+div.ColVis_collection {
+	position: relative;
+	width: 150px;
+	background-color: #f3f3f3;
+	padding: 3px;
+	border: 1px solid #ccc;
+	z-index: 1102;
+}
+
+div.ColVis_collection button.ColVis_Button {
+	background-color: white;
+	width: 100%;
+	float: none;
+	margin-bottom: 2px;
+}
+
+div.ColVis_catcher {
+	position: absolute;
+	z-index: 1101;
+}
+
+.disabled {
+	color: #999;
+}
+
+div.ColVis_collection button.ColVis_Button:hover {
+	border: 1px solid #999;
+	background-color: #f0f0f0;
+}
+
+span.ColVis_radio {
+	display: inline-block;
+	width: 20px;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * jquery.multiselect styles
+ */
+.ui-multiselect { padding:2px 0 2px 4px; text-align:left }
+.ui-multiselect span.ui-icon { float:right }
+.ui-multiselect-single .ui-multiselect-checkboxes input { position:absolute !important; top: auto !important; left:-9999px; }
+.ui-multiselect-single .ui-multiselect-checkboxes label { padding:5px !important }
+
+.ui-multiselect-header { margin-bottom:3px; padding:3px 0 3px 4px }
+.ui-multiselect-header ul { font-size:0.9em }
+.ui-multiselect-header ul li { float:left; padding:0 10px 0 0 }
+.ui-multiselect-header a { text-decoration:none }
+.ui-multiselect-header a:hover { text-decoration:underline }
+.ui-multiselect-header span.ui-icon { float:left }
+.ui-multiselect-header li.ui-multiselect-close { float:right; text-align:right; padding-right:0 }
+
+.ui-multiselect-menu { display:none; padding:3px; position:absolute; z-index:10000}
+.ui-multiselect-checkboxes { position:relative /* fixes bug in IE6/7 */; overflow-y:scroll }
+.ui-multiselect-checkboxes label { cursor:default; display:block; border:1px solid transparent; padding:3px 1px }
+.ui-multiselect-checkboxes label input { position:relative; top:1px }
+.ui-multiselect-checkboxes li { width: 160px; font-size:0.9em; float:left; padding:0 3px 5px 0; }
+.ui-multiselect-checkboxes li.ui-multiselect-optgroup-label { float:inherit; text-align:left; font-weight:bold; }
+.ui-multiselect-checkboxes li.ui-multiselect-optgroup-label a { display:block; padding:3px 3px 0 3px; margin:1px 0; text-decoration:none }
+
+/* remove label borders in IE6 because IE6 does not support transparency */
+* html .ui-multiselect-checkboxes label { border:none }
+
+.SA-button { width: 225px;}
+
+/*changes on top of themes/alina/jquery-ui-1.8.24.custom.css besides the color scheme changes*/
+.ui-tabs .ui-tabs-nav li a { padding-top: .4em;padding-bottom: .4em; }
+.ui-button .ui-button-text { line-height: 1.2;  }
+.ui-button-text-only .ui-button-text { padding-left: .8em; padding-right: .8em;}
+input.ui-button { padding: .3em .7em; }
+.ui-buttonset { margin-top: 3px; }
+.ui-tabs { padding: 0; }
+.ui-tabs .ui-tabs-panel { padding: 3px;}
+
+.NE-error {
+color: #ff0000;
+font-style: italic;
+}
+
+.notificationspan {
+	margin-left: 4em;
+	border: 2px solid;
+	border-radius: 5px;
+	padding: 0.15em;
+	color: red;
+	background: white;
+}
+
+#egroupstable {
+	/*width:60%;*/
+	border-collapse:collapse;
+}
+#egroupstable .td1 {
+	padding-top:3px;
+	padding-right:5px;
+	white-space: nowrap;
+	border: 1px solid darkgrey;
+	width:350px;
+	min-height: 30px;
+}
+#egroupstable .td2 {
+	padding-top:3px;
+	padding-right:15px;
+	white-space: nowrap;
+	border: 1px solid darkgrey;
+}
+#egroupstable .td3 {
+	padding-top:3px;
+	padding-right:15px;
+	white-space: nowrap;
+	border: 1px solid darkgrey;
+}
+#egroupstable .td0 {
+	width: 50px;
+	height:30px;
+}
+#egoupslistmessage {
+	padding:10px;
+	font-weight: bolder;
+}

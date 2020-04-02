@@ -1,8 +1,8 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
-!! Do not use browser Back button !!
+Currently supported browsers: Firefox, Safari
 
- LS2 development - v 9.*
+ LS2 development - rpm elisa-2.0.0-*
  -Merging WebInterface and RestAPI in one application
  -adding MySQL backend
  -use egroups web services to manage user subscription to egroups used in the logbook email notification
