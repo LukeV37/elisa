@@ -40,9 +40,9 @@ function wsdisconnect() {
 function showNotification(message) {
     if($("#greetings").text()==="New entry available!") {
         $("#greetings").html("");
-        $("#greetings").append("<span class=\"badge badge-info ml-4\">" + "New entries available!" + "</span>");
+        $("#greetings").append("<span class=\"notificationspan\">" + "New entries available!" + "</span>");
     }
     else if($("#greetings").text()==="") {
-        $("#greetings").append("<span class=\"badge badge-info ml-4\">" + message + "</span>");
+        $("#greetings").append("<span class=\"notificationspan\">" + message + "</span>");
     }
 }
