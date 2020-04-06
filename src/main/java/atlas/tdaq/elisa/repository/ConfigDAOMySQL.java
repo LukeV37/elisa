@@ -356,7 +356,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		String sql =
 	//		 "SELECT OPT_NAME FROM   MT2OPTIONS_VIEW "+
 	//		 "WHERE MT_NAME=:MTNAME ";
-		"SELECT MT2OPTIONS_VIEW.OPT_NAME FROM MT2OPTIONS_VIEW, OPTIONS WHERE MT_NAME=:MTNAME AND OPTIONS.id=MT2OPTIONS_VIEW.opt_id AND OPTIONS.opt_level='L1'";
+		"SELECT MT2OPTIONS_VIEW.OPT_NAME FROM MT2OPTIONS_VIEW, OPTIONS WHERE MT_NAME=:MTNAME AND OPTIONS.id=MT2OPTIONS_VIEW.opt_id AND OPTIONS.opt_level='L1' order by OPTIONS.id asc";
 
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 			.addValue("MTNAME", mt_type);
@@ -741,7 +741,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
         log.trace("Retrieving from DB the list of additional attributes metadata per message type: "+messageType);
         List<OptionMetadata> options = namedParameterJdbcTemplateMsg.query("SELECT OPTIONS.OPT_NAME, OPTIONS.OPT_VALUES, OPTIONS.OPT_TYPE, OPTIONS.ID " +
                 "FROM OPTIONS JOIN MT2OPTIONS_VIEW ON MT2OPTIONS_VIEW.OPT_ID = OPTIONS.ID "+
-                "WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name and OPTIONS.opt_level='L1' ",
+                "WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name and OPTIONS.opt_level='L1' order by OPTIONS.id asc",
                 new MapSqlParameterSource().addValue("mt_name", messageType),
                 new OptionMetadataMapper());
 
@@ -810,7 +810,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
                         "FROM OPTIONS WHERE OPTIONS.opt_parent_id IN " +
                         "(SELECT OPTIONS.ID FROM OPTIONS JOIN MT2OPTIONS_VIEW ON MT2OPTIONS_VIEW.OPT_ID = OPTIONS.ID "+
                         " WHERE MT2OPTIONS_VIEW.MT_NAME=:mt_name AND OPTIONS.OPT_NAME=:opt_name) "+
-                        " AND OPTIONS.opt_parent_value=:opt_value",
+                        " AND OPTIONS.opt_parent_value=:opt_value order by OPTIONS.id asc",
                         new MapSqlParameterSource().addValue("mt_name", messageType).
                         addValue("opt_name", parentOptionName).
                         addValue("opt_value", parentOptionValue),

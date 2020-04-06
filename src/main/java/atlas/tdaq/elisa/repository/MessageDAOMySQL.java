@@ -646,7 +646,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         String bsql =
                 "select OPTIONS.opt_name, D_OPTION4MESSAGE.option_value from D_OPTION4MESSAGE, OPTIONS where D_OPTION4MESSAGE.message_id = :MESSAGE_ID " +
-                        "and D_OPTION4MESSAGE.logbook_id=:LOGBOOK and D_OPTION4MESSAGE.option_id=OPTIONS.id and OPTIONS.opt_name IN (:names) ";
+                        "and D_OPTION4MESSAGE.logbook_id=:LOGBOOK and D_OPTION4MESSAGE.option_id=OPTIONS.id and OPTIONS.opt_name IN (:names) order by OPTIONS.id";
         try {
             OPTIONS = namedParameterJdbcTemplateMsg.query(bsql, new MapSqlParameterSource()
                             .addValue("names", optionNames)
@@ -683,7 +683,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
             String osql =
                     "select OPTIONS.opt_name, D_OPTION4MESSAGE.option_value from D_OPTION4MESSAGE, OPTIONS where D_OPTION4MESSAGE.message_id = :MESSAGE_ID " +
-                            "and D_OPTION4MESSAGE.logbook_id=:LOGBOOK and D_OPTION4MESSAGE.option_id=OPTIONS.id and OPTIONS.opt_name IN (:names) ";
+                            "and D_OPTION4MESSAGE.logbook_id=:LOGBOOK and D_OPTION4MESSAGE.option_id=OPTIONS.id and OPTIONS.opt_name IN (:names) order by OPTIONS.id";
             try {
                 innerOptions = namedParameterJdbcTemplateMsg.query(osql, new MapSqlParameterSource()
                                 .addValue("names", innerOptionNames)

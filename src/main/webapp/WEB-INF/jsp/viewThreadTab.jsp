@@ -111,14 +111,14 @@ function loadPrev(th) {
 			      <table style="font-size:1em;">
 			      <tr><td><b>ID</b>:</td><td>${displayEntry.id}</td></tr>
 			      <tr><td><b>Status</b>:</td><td>${displayEntry.status}</td></tr>
-			      <tr><td><b>Message Type</b>:</td><td>${displayEntry.messageType}</td></tr>
+				  <tr><td><b>System Affected</b>:</td><td>${displayEntry.systemAffected}</td></tr>
+				  <tr><td><b>Message Type</b>:</td><td>${displayEntry.messageType}</td></tr>
   				  <c:forEach items="${displayEntry.options.list}" var="option">
 					  <tr><td><b>${option.name}</b>:</td><td>${option.value}</td></tr>
 					  <c:forEach items="${option.options.list}" var="suboption">
 						  <tr><td><b>${suboption.name}</b>:</td><td>${suboption.value}</td></tr>
 					  </c:forEach>
 				  </c:forEach>
-			      <tr><td><b>System Affected</b>:</td><td>${displayEntry.systemAffected}</td></tr>
 			      </table>
 			   </div>
 			   <div id="sec${status.index}" class="fullview ui-widget ui-corner-all">
