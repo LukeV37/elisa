@@ -5,7 +5,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.sql.*;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.Date;
 
@@ -17,6 +19,7 @@ import net.sf.jmimemagic.MagicParseException;
 import org.apache.commons.io.IOUtils;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.DateUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -716,6 +719,20 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
     }
 
+    @Override
+    public String updateMessageDate(int logbookid, Long messageID, String newDateTime) throws ParseException {
+
+
+            SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT);
+            Date parsedDate = dateFormat.parse(newDateTime);
+            java.sql.Timestamp sqlTimestamp = new java.sql.Timestamp(parsedDate.getTime());
+
+            namedParameterJdbcTemplateMsg.update("UPDATE atl2_metadata SET DATE_TIME = :DATE_TIME where MESS_ID = :ID AND LOGBOOK=:LOGBOOKID",
+                new MapSqlParameterSource().addValue("ID", messageID).addValue("DATE_TIME", sqlTimestamp).addValue("LOGBOOKID", logbookid));
+
+        return getMessageBody(logbookid, messageID);
+
+    }
     /*
      * From the spring doc:
      * http://static.springsource.org/spring/docs/3.0.x/spring-framework-reference/html/jdbc.html

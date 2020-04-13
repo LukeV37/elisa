@@ -4,6 +4,7 @@ package atlas.tdaq.elisa.repository;
 import atlas.tdaq.elisa.model.*;
 
 import java.io.InputStream;
+import java.text.ParseException;
 import java.util.List;
 
 public interface MessageDAO {
@@ -14,6 +15,7 @@ public interface MessageDAO {
     //public void updateMessage(Long ID, Message m);
     public List<Message> findByQuery(QueryParams qp);
     public String updateMessageTextAndDate(int logbookid, Long messageID, String text);
+    public String updateMessageDate(int logbookid, Long messageID, String date) throws ParseException;
     public Attachment createAttachment(int logbookid, Long messageID, InputStream inputStream, long l, String originalFilename);
     public List<Attachment> getAttachmentsMetadata(int logbookid, Long messageID);
     public Attachment getAttachment(Long messageID, Long attachmentID);

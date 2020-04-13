@@ -2,6 +2,7 @@ package atlas.tdaq.elisa.controller;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -558,8 +559,70 @@ public class APIRestController {
         }
 
     }
-    
-    
+    /**
+     * Introduce logbook name
+     * Update the date of the message identified by the ID with the data provided as input
+     * <p/>
+     * Input can be sent as XML or JSON document (specifying HTTP "Content-Type" header to the proper value).
+     * <p/>
+     * Input data is validated with JSR-303 annotation on the un-marshaled class {@link MessageBody}.
+     * <p/>
+     * Protection from SQL injection attack is handled by the {@link JdbcMessageDAO} leveraging on {@link JdbcTemplate} functionalities.
+     * <p/>
+     * In case the message is not found for the corresponding ID, the {@link UnknownResourceException} is thrown and is
+     * handler by the {@link RestExceptionHanlder}, returning formatted information about the error.
+     * <p/>
+     * Return a representation of the updated text of the message identified by the ID.
+     * @param the only mandatory parameter is the ID of the message, specified as part of the URL
+     */
+
+    @ResponseStatus( HttpStatus.CREATED )
+    @RequestMapping(value={"/messages/{messageID:[0-9]+}/date","/{logbookName}/messages/{messageID:[0-9]+}/date"}, method = RequestMethod.PUT)
+    public Message updateMessageDate(HttpServletRequest request, /*@PathVariable Long messageID, @PathVariable String logbookName,*/
+                                     @Valid @RequestBody String newdate) {
+
+        log.info("Request handler: updateMessageDate");
+
+        String logbookName=DEFAULT_LOGBOOK_NAME;
+        Long messageID=null;
+        Map<String, String> pathVariablesMap = (Map<String, String>) request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        if(pathVariablesMap != null){
+            if (pathVariablesMap.containsKey("messageID")) {
+                messageID = Long.valueOf((String)pathVariablesMap.get("messageID")).longValue() ;
+                log.debug("mesageID="+messageID);
+            }
+            if (pathVariablesMap.containsKey("logbookName")) {
+                logbookName=(String) pathVariablesMap.get("logbookName");
+                log.debug("logbook="+logbookName);
+            }
+        }
+
+        //Get principal information populated by interceptor
+        String displayname= (String)request.getAttribute(FULL_NAME);
+        String username=  (String)request.getAttribute(USERNAME);
+
+        try {
+            String newText = messageDAO.updateMessageDate(configurationDAO.getLogbookID(logbookName), messageID, newdate);
+            Message message=messageDAO.getMessage(configurationDAO.getLogbookID(logbookName), messageID);
+
+            log.info("Message date updated for ID "+messageID+". Returning the updated full message.");
+
+            return message;
+
+        } catch (DataAccessException e) {
+            log.warn("Message with ID "+messageID+" not found.");
+            log.trace("Exception: "+e);
+            throw new UnknownResourceException("Message not found for ID "+messageID);
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+        } catch (ParseException e) {
+            log.error(e.getMessage());
+            throw new UnknownResourceException("Message "+messageID+" can not be updated: "+e.getMessage());
+        }
+
+    }
     
     /**
      * Introduce logbook name

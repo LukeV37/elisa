@@ -482,6 +482,24 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         return getMessageBody(logbookid, messageID);
     }
 
+    @Override
+    public String updateMessageDate(int logbookid, Long messageID, String newdatetime) throws ParseException, EmptyResultDataAccessException,DataAccessException {
+
+        String update_metadata =
+                "update D_MESSAGES set date_time=:DATE_TIME " +
+                        "where logbook_id=:LOGBOOK and message_id=:MESS_ID ";
+
+            SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT);
+            Date parsedDate = dateFormat.parse(newdatetime);
+            java.sql.Timestamp sqlTimestamp = new java.sql.Timestamp(parsedDate.getTime());
+            int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
+                    .addValue("LOGBOOK", logbookid)
+                    .addValue("MESS_ID", messageID)
+                    .addValue("DATE_TIME", sqlTimestamp));
+
+        return getMessageBody(logbookid, messageID);
+    }
+
     /*
      * From the spring doc:
      * http://static.springsource.org/spring/docs/3.0.x/spring-framework-reference/html/jdbc.html
