@@ -129,8 +129,14 @@ function loadPrev(th) {
 			     		<input type="button" value="Reply" onclick="messReply(${displayEntry.id})"/>
 			     		</c:if>
 			     		<c:if test="${Ddisplay!=0}">
+							<c:if test="${param.logbook!=null}">
+							<input type="button" value="Edit"  onclick="location.href='${pageContext.request.contextPath}/edit/'+${displayEntry.id}+'?logbook=${param.logbook}'" title="Edit this entry"/>
+							<input type="button" value="Reply" onclick="location.href='${pageContext.request.contextPath}/replyTo/'+${displayEntry.id}+'?logbook=${param.logbook}'" title="Reply to this entry"/>
+							</c:if>
+							<c:if test="${param.logbook==null}">
 							<input type="button" value="Edit"  onclick="location.href='${pageContext.request.contextPath}/edit/'+${displayEntry.id}+''" title="Edit this entry"/>
 							<input type="button" value="Reply" onclick="location.href='${pageContext.request.contextPath}/replyTo/'+${displayEntry.id}+''" title="Reply to this entry"/>
+							</c:if>
 						</c:if>
 			     		
 			     	</div>
