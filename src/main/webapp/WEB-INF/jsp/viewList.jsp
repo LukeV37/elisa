@@ -18,7 +18,7 @@
    <link rel="stylesheet" type="text/css"
  	href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
 </head>
-<body id="dt_example" class="example_alt_pagination" onload="calculateSize();initNewEntry();initSearch();wsconnect();">
+<body id="dt_example" class="example_alt_pagination" onload="calculateSize();initNewEntry();initSearch();/*wsconnect();*/">
    <img id="logoimg" src="<c:url value="/images/logoELISA.gif" />" />
    <input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://atlasdaq.cern.ch/onlinehelp/elisa/','_blank')" title="Online documentation">
    <input id="contactimg" type="image" src="<c:url value="/images/contact.png" />" value="contact" onclick="location.href='mailto:alina.radu@cern.ch'" title="Search for Help? Click here!">
@@ -27,7 +27,7 @@
    <h2><a id="changeLogLink" href="<c:url value="showChangeLog.jsp"/>">ChangeLog v<fmt:message key="versionNumber"/></a></h2>
    <h2 style="display: inline;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
    <a href="<c:url value="/logout"/>">Logout</a>
-	<span id="conversation" class="table table-striped"><span id="greetings"></span></span>
+	<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->
    </h2>
 
 
@@ -254,9 +254,9 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
 <script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
-<script src="webjars/sockjs-client/sockjs.min.js"></script>
+<!--<script src="webjars/sockjs-client/sockjs.min.js"></script>
 <script src="webjars/stomp-websocket/stomp.min.js"></script>
-<script src="js/app.js"></script>
+<script src="js/app.js"></script>-->
 
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
