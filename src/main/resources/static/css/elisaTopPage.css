@@ -219,6 +219,11 @@ table.display thead th div.DataTables_sort_wrapper span {
    float:right;
    position:relative;right:35%;z-index:20;
 }
+#chooseLogbook_div {
+   height:25px;
+   float:right;
+   position:relative;right:18%;z-index:20;
+}
 #onlinehelp{
    height:25px;
    display: inline;

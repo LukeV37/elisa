@@ -17,8 +17,6 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.oxm.jaxb.Jaxb2Marshaller;
 import java.util.HashMap;
 import java.util.Map;
-import atlas.tdaq.elisa.service.exhandler.DefaultRestErrorResolver;
-import atlas.tdaq.elisa.service.exhandler.RestExceptionHandler;
 import org.springframework.web.servlet.i18n.AcceptHeaderLocaleResolver;
 
 
@@ -52,8 +50,7 @@ public class MiscConfig {
     @Bean
     public Jaxb2Marshaller jaxb2Marshaller() {
         Jaxb2Marshaller marshaller = new Jaxb2Marshaller();
-        marshaller.setClassesToBeBound(new Class[]{
-                Message.class,
+        marshaller.setClassesToBeBound(Message.class,
                 MessageList.class,
                 InputMessage.class,
                 MessageTypeList.class,
@@ -63,11 +60,10 @@ public class MiscConfig {
                 OptionMetadata.class,
                 OptionMetadataList.class,
                 MessageBody.class,
-                AttachmentList.class,
-        });
+                AttachmentList.class);
         return marshaller;
     }
-
+/*
     @Autowired
     public AcceptHeaderLocaleResolver localeResolver;
 
@@ -118,5 +114,5 @@ public class MiscConfig {
         resolver.setExceptionMappingDefinitions(exceptionMappingDefinitions);
         return resolver;
     }
-
+*/
 }

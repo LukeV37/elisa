@@ -18,12 +18,12 @@
    <link rel="stylesheet" type="text/css"
  	href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
 </head>
-<body id="dt_example" class="example_alt_pagination" onload="calculateSize();initNewEntry();initSearch();/*wsconnect();*/">
+<body id="dt_example" class="example_alt_pagination" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
    <img id="logoimg" src="<c:url value="/images/logoELISA.gif" />" />
    <input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://atlasdaq.cern.ch/onlinehelp/elisa/','_blank')" title="Online documentation">
    <input id="contactimg" type="image" src="<c:url value="/images/contact.png" />" value="contact" onclick="location.href='mailto:alina.radu@cern.ch'" title="Search for Help? Click here!">
    <label id=contactlabel for="contactimg">Contact us</label>
-   <label id=logbookname><c:out value="${logbookName}"/> logbook</label>
+   <label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
    <h2><a id="changeLogLink" href="<c:url value="showChangeLog.jsp"/>">ChangeLog v<fmt:message key="versionNumber"/></a></h2>
    <h2 style="display: inline;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
    <a href="<c:url value="/logout"/>">Logout</a>
@@ -280,6 +280,39 @@ jQuery.ajax({
 </script>
 </c:if>
 <script type="text/javascript" charset="utf-8">
+	function getLogIDs() {
+		var logbooks="";
+		$.ajaxSetup({async: false});
+		$.get("getAllLogbookID", function(data) {
+			logbooks=data;
+		}, 'json');
+		$.ajaxSetup({async: true});
+		//add switch logbook dropdown only if there are more than one logbooks defined in the database.
+		var lineArrayALL = logbooks.toString().split(',');  // Split into lines
+		if(lineArrayALL.length > 1) {
+			var d = document.getElementById("chooseLogbook_div");
+			var s = document.createElement("SELECT");
+			s.id = "chooseLogbook";
+			s.setAttribute("style", "font-size:1.0em");
+			s.setAttribute("onchange", "changeLogbook(this.value);");
+			var o = document.createElement('option');
+			var m = document.createTextNode("Switch logbook");
+			o.appendChild(m);
+			s.appendChild(o);
+			for (var i = 0; i < lineArrayALL.length; i++) {
+				var sa = TrimString(lineArrayALL[i]); //remove spaces
+				var o = document.createElement('option');
+				var m = document.createTextNode(sa);
+				o.appendChild(m);
+				s.appendChild(o);
+			}
+			d.append(s);
+		}
+	}
+	function changeLogbook(log) {
+		var redir = "display?logbook="+log;
+		window.location.replace(redir);
+	}
 function calculateSize()
 {
 	//calculate size of the tabs: viewport - tab_labels_toolbar - changeLog height - footer - body margin(8+0) -22 (i don't know where from)

@@ -2,7 +2,7 @@ package atlas.tdaq.elisa.config;
 
 import atlas.tdaq.elisa.service.LdapUser;
 import atlas.tdaq.elisa.service.SSOUserDetailsService;
-import atlas.tdaq.elisa.service.exhandler.RestError;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
@@ -124,7 +124,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             	.deleteCookies("JSESSIONID")
             	.permitAll();
         http.sessionManagement().invalidSessionUrl("/login?timeout=true");
-        http.csrf().disable().requestCache().disable(); // do not preserve original request before redirecting to login page as we will return status code instead of redirect to login page (this is important to disable otherwise session will be created on every request (not containing sessionId/authToken) to non existing endpoint aka curl -i -X GET 'http://localhost:8080/unknown')
+        http.csrf().disable();//.requestCache().disable(); // do not preserve original request before redirecting to login page as we will return status code instead of redirect to login page (this is important to disable otherwise session will be created on every request (not containing sessionId/authToken) to non existing endpoint aka curl -i -X GET 'http://localhost:8080/unknown')
         /*http.exceptionHandling()
                     //Actually Spring already configures default AuthenticationEntryPoint - LoginUrlAuthenticationEntryPoint
                     //This one is REST-specific addition to default one, that is based on PathRequest
@@ -134,7 +134,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
        /* private AuthenticationEntryPoint getRestAuthenticationEntryPoint() {
             return new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
         }*/
-        http.exceptionHandling()
+        /*http.exceptionHandling()
             .accessDeniedHandler((req, resp, ex) -> resp.setStatus(HttpServletResponse.SC_FORBIDDEN)) // if someone tries to access protected resource but doesn't have enough permissions
             .authenticationEntryPoint((request, response, e) ->    // if someone tries to access protected resource without being authenticated (LoginUrlAuthenticationEntryPoint used by default)
                 {
@@ -143,13 +143,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 /*response.getWriter().write(
                         new RestError.Builder().setStatus(HttpStatus.UNAUTHORIZED.value()).setCode(404).setMessage("Access denied: check credentials.").toString()
                 );*/
-                response.getWriter().write(new JSONObject()
+               /* response.getWriter().write(new JSONObject()
                         .put("status", HttpStatus.UNAUTHORIZED.value())
                         .put("code",HttpStatus.UNAUTHORIZED)
                         .put("message", "Access denied: check credentials.")
                         .put("developerMessage", "Access denied: check credentials.")
                         .put("moreInfoUrl", "mailto:atlas-tdaq-cc-wg@cern.ch")
                         .toString());
-                });
+                });*/
         }
 }

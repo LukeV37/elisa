@@ -11,7 +11,7 @@ import java.util.Properties;
 @Configuration
 public class WebmvcConfig implements WebMvcConfigurer {
 
-    /*@Bean
+    @Bean
     public SimpleMappingExceptionResolver simpleMappingExceptionResolver() {
       SimpleMappingExceptionResolver resolver =
             new SimpleMappingExceptionResolver();
@@ -25,7 +25,7 @@ public class WebmvcConfig implements WebMvcConfigurer {
       resolver.setDefaultErrorView("errorPage");
       //resolver.setDefaultStatusCode(400);
       return resolver;
-    }*/
+    }
 
     @Override
     public void addInterceptors(final InterceptorRegistry registry) {
