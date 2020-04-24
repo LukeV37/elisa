@@ -2,6 +2,8 @@ package atlas.tdaq.elisa.config;
 
 import atlas.tdaq.elisa.model.*;
 import atlas.tdaq.elisa.service.Utils;
+import atlas.tdaq.elisa.service.exhandler.DefaultRestErrorResolver;
+import atlas.tdaq.elisa.service.exhandler.RestExceptionHandler;
 import com.fasterxml.jackson.module.jaxb.JaxbAnnotationModule;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
@@ -63,7 +65,7 @@ public class MiscConfig {
                 AttachmentList.class);
         return marshaller;
     }
-/*
+
     @Autowired
     public AcceptHeaderLocaleResolver localeResolver;
 
@@ -114,5 +116,5 @@ public class MiscConfig {
         resolver.setExceptionMappingDefinitions(exceptionMappingDefinitions);
         return resolver;
     }
-*/
+
 }

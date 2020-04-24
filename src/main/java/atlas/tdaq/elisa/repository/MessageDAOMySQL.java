@@ -492,10 +492,16 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT);
             Date parsedDate = dateFormat.parse(newdatetime);
             java.sql.Timestamp sqlTimestamp = new java.sql.Timestamp(parsedDate.getTime());
-            int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
-                    .addValue("LOGBOOK", logbookid)
-                    .addValue("MESS_ID", messageID)
-                    .addValue("DATE_TIME", sqlTimestamp));
+            try {
+                int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
+                        .addValue("LOGBOOK", logbookid)
+                        .addValue("MESS_ID", messageID)
+                        .addValue("DATE_TIME", sqlTimestamp));
+            } catch (EmptyResultDataAccessException erDAE) {
+                log.error(erDAE.getMessage());
+            } catch (DataAccessException eDAE) {
+                log.error(eDAE.getMessage());
+            }
 
         return getMessageBody(logbookid, messageID);
     }

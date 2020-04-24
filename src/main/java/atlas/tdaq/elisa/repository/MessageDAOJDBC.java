@@ -726,9 +726,14 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT);
             Date parsedDate = dateFormat.parse(newDateTime);
             java.sql.Timestamp sqlTimestamp = new java.sql.Timestamp(parsedDate.getTime());
-
+            try {
             namedParameterJdbcTemplateMsg.update("UPDATE atl2_metadata SET DATE_TIME = :DATE_TIME where MESS_ID = :ID AND LOGBOOK=:LOGBOOKID",
                 new MapSqlParameterSource().addValue("ID", messageID).addValue("DATE_TIME", sqlTimestamp).addValue("LOGBOOKID", logbookid));
+            } catch (EmptyResultDataAccessException erDAE) {
+                log.error(erDAE.getMessage());
+            } catch (DataAccessException eDAE) {
+                log.error(eDAE.getMessage());
+            }
 
         return getMessageBody(logbookid, messageID);
 

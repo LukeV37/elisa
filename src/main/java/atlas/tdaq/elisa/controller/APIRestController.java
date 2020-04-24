@@ -581,7 +581,7 @@ public class APIRestController {
     public Message updateMessageDate(HttpServletRequest request, /*@PathVariable Long messageID, @PathVariable String logbookName,*/
                                      @Valid @RequestBody String newdate) {
 
-        log.info("Request handler: updateMessageDate");
+        log.info("Request handler: updateMessageDate with new date: "+ newdate);
 
         String logbookName=DEFAULT_LOGBOOK_NAME;
         Long messageID=null;
