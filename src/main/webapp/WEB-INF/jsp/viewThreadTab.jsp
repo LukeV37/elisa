@@ -23,7 +23,8 @@ function loadNext(th) {
 			return false;
 		    }
 		else{
-			$('#tabs-5').load("displayNextThreadID.htm?currentThreadID="+th+"&target=0");
+			if(window.location.search.indexOf("logbook")==1) $('#tabs-5').load("displayNextThreadID.htm"+window.location.search+"&currentThreadID="+th+"&target=0");
+			else $('#tabs-5').load("displayNextThreadID.htm?currentThreadID="+th+"&target=0");
 		}		
 	});	
 }
@@ -35,7 +36,8 @@ function loadPrev(th) {
 			return false;
 		    }
 		else{
-			$('#tabs-5').load("displayPrevThreadID.htm?currentThreadID="+th+"&target=0");
+			if(window.location.search.indexOf("logbook")==1) $('#tabs-5').load("displayPrevThreadID.htm"+window.location.search+"&currentThreadID="+th+"&target=0");
+			else $('#tabs-5').load("displayPrevThreadID.htm?currentThreadID="+th+"&target=0");
 		}		
 	});	
 }

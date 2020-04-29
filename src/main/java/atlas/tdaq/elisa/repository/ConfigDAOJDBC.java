@@ -59,7 +59,6 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	 * Method to get a list of the message types for each logbook 
 	 */
     public List<String> getMT4LgName(String logname) {
-    	log.debug("logbook defined? "+logname);
     	final String sql = "select MT_NAME from LOGBOOK2MT_VIEW WHERE LOGBOOKNAME=:LOGNAME ORDER BY MT_ID ";
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("LOGNAME", logname);

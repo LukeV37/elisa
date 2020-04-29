@@ -55,7 +55,7 @@
 	<div id="tabs-3">
 		    <div>
 			    <form:form id="insertform" name="insert" action="insert" modelAttribute="ne" enctype="multipart/form-data">
-			    <table id="netable" style="width:100%">
+			    <table id="netable" style="width:100%"><form:input type="hidden" id="hiddenlogbook" name="logbook" path="logbook" value="${logbookName}"/>
 				<tr name="insert_after">		    
 			    <td style="width:17%"><b>Message Type:</b><label id="error_mt" class="NE-error" /></td> 
 			    <td>
@@ -102,8 +102,9 @@
 		    <div> 
 		    <h3>Search by entry attributes:</h3>
 		    <form name=search action="search.htm">
-		    <input type="submit" value="Do search" id="doSearch" title="Choose your filters, the time interval is mandatory" onclick="return checkSearchform()">
-		    <input type="button" value="Reset filters" onclick="resetFilters();<%session.setAttribute("cols",null);%>" title="Reset all filters">
+		    <input type="submit" value="Do search" id="doSearch" title="Choose your filters, the time interval is mandatory" onclick="return checkSearchform()"/>
+		    <input type="button" value="Reset filters" onclick="resetFilters();<%session.setAttribute("cols",null);%>" title="Reset all filters"/>
+			<input type="hidden" id="hiddensearchlogbook" name="searchlogbook" value="${logbookName}"/>
 			<hr>
 			<table id="filtertable" style="width:100%;">		
 			<tr><td><b>System Affected:</b></td>
@@ -369,7 +370,7 @@ function tab_optimizeSize()
 		var logbookName="${logbookName}";
 		//tell the post to be syncronous with the rest
 		$.ajaxSetup({async: false});
-		$.post("detailEntry.htm", { messID: aData[4]}, function(data) {
+		$.post("detailEntry.htm", { messID: aData[4], logbook: logbookName}, function(data) {
    			//txt=data.aaData;
    			txt=data.body;
    			filename=data.attach_filename;
@@ -378,13 +379,14 @@ function tab_optimizeSize()
 		$.ajaxSetup({async: true}); 				
 				
 		var bodyStr = txt;
+		var args = aData[4]+",\'"+logbookName+"\'";
 		var wHeight=$(window).height();	
 		//change details display
 		var sOut = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;">';
 		sOut += '<tr>';
 		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:3%;white-space:normal;">'+
-		'<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply('+aData[4]+')\"/>'+
-		'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit('+aData[4]+')\"/></td>';
+		'<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply('+args+')\"/>'+
+		'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit('+args+')\"/></td>';
 		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:'+wHeight*0.8+';">'+'<b><u>Subject</u>: '+aData[8]+'</b>'+bodyStr+'</div></td>';
 		if(filename.toString().length!=0){
 			sOut += '<td class="tddetails" valign="top" style="width:35%;white-space:normal;">';
@@ -671,7 +673,7 @@ function tab_optimizeSize()
 			     	  	var aTime = sValue.substr(sValue.lastIndexOf(" "),sValue.length);
 						var aDateF = aDate.split('-');
 						var formatDate = aDateF[2] + "-" + aDateF[1] + "-" + aDateF[0] +" "+aTime;
-			          return "<a href=\"display/"+o.aData[4]+"\" target=\"_blank\">"+formatDate+"</a>";
+			          return "<a href=\"display/"+o.aData[4]+window.location.search+"\" target=\"_blank\">"+formatDate+"</a>";
 			     }, "bUseRendered": false, "aTargets": [ 5 ]},
 			     //status
 			     { "sWidth": "5%", "aTargets": [ 6 ] },
@@ -816,7 +818,7 @@ function tab_optimizeSize()
 			     	  	var aTime = sValue.substr(sValue.lastIndexOf(" "),sValue.length);
 						var aDateF = aDate.split('-');
 						var formatDate = aDateF[2] + "-" + aDateF[1] + "-" + aDateF[0] +" "+aTime;
-			           return "<a href=\"display/"+o.aData[4]+"\" target=\"_blank\">"+formatDate+"</a>"
+			           return "<a href=\"display/"+o.aData[4]+window.location.search+"\" target=\"_blank\">"+formatDate+"</a>"
 			     }, "bUseRendered": false, "aTargets": [ 5 ]},
 			     //Message Type
 			     { "sWidth": "10%", "aTargets": [ 9] },		     
@@ -1156,12 +1158,16 @@ function tab_optimizeSize()
 		});
 
 		$('#exampleThread tbody td:not(.tdDate)').live('click',function() {
-			var nTr=this.parentNode;
+			var nTr = this.parentNode;
 			//use the visible table oT
-			var aData =	oTableThread.fnGetData( nTr );
+			var aData = oTableThread.fnGetData(nTr);
 			$('.errorMessage').html("Loading... please wait.");
 			$tabs.tabs('select', 4); // switch to thread tab
-			$('#tabs-5').load("display/"+aData[4]+"?target=0");
+			if (window.location.search.indexOf('logbook') == 1) {
+				$('#tabs-5').load("display/" + aData[4] + window.location.search + "&target=0");
+			} else {
+				$('#tabs-5').load("display/" + aData[4] + "?target=0");
+			}
 			return false;
 		});
 		 
@@ -1211,7 +1217,7 @@ function tab_optimizeSize()
 		});
 		
 		$("div.toolbarTableManip").html("\
-				<input type='image' src='<c:url value='/images/refresh.png'></c:url>' height='22px;' class='tableButton' value='Refresh table' onclick='location.href=\"display\"' title='Reload data table'/>");
+				<input type='image' src='<c:url value='/images/refresh.png'></c:url>' height='22px;' class='tableButton' value='Refresh table' onclick='window.location.reload(false)' title='Reload data table'/>");
 
 		if($('#logbookname').html()=="ProtoDUNE-SP logbook") {
 			$("div.dataTables_filter").append("\
@@ -1368,15 +1374,18 @@ function tab_optimizeSize()
 
 		$('#messDisplay').click(function() {
 		    var messID=document.getElementById('entryID').value;
-		    messDisplay(messID);		    
+		    var logbook=${logbookName};
+		    messDisplay(messID,logbook);
 		});
 		$('#messReply').click(function() {
 		    var messID=document.getElementById('entryID').value;
-		    messReply(messID);
+		    var logbook=${logbookName};
+		    messReply(messID,logbook);
 		});
 		$('#messEdit').click(function() {
 		    var messID=document.getElementById('entryID').value;
-		    messEdit(messID);
+		    var logbook=${logbookName};
+		    messEdit(messID,logbook);
 		});
 
 		var globalUploadFileSize=0;
@@ -1490,9 +1499,9 @@ function tab_optimizeSize()
 		});
 	}); //end document.ready()
 	
-function messDisplay(messID) {
+function messDisplay(messID,logbookname) {
 	  if(messID != "") {			
-			var r=window.open('display/'+messID,'displaywindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
+			var r=window.open('display/'+messID+'?logbook='+logbookname,'displaywindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
 			r.moveTo(100, 200);
 			r.focus();			
 			return false;
@@ -1501,9 +1510,9 @@ function messDisplay(messID) {
 			alert("Please specify a valid message ID");
 }
 
-function messReply(messID) {
+function messReply(messID,logbookname) {
 	  if(messID != "") {			
-			var r=window.open('replyTo/'+messID,'myreplywindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
+			var r=window.open('replyTo/'+messID+'?logbook='+logbookname,'myreplywindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
 			r.moveTo(100, 200);
 			r.focus();			
 			return false;
@@ -1512,9 +1521,9 @@ function messReply(messID) {
 			alert("Please specify a valid message ID");
 }
 
-function messEdit(messID) {
+function messEdit(messID,logbookname) {
 	  if(messID != "") {			
-		var w=window.open('edit/'+messID,'myeditwindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
+		var w=window.open('edit/'+messID+'?logbook='+logbookname,'myeditwindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
 		w.focus();			
 		return false;
 	  }
@@ -1560,9 +1569,10 @@ function refreshSA4MT (mt)
 	var saSEL="";
 	var saALL="";
 	var samap;
+	var logbook = "${logbookName}";
 	//tell the post to be syncronous with the rest
 	$.ajaxSetup({async: false});
-	$.get("retrieveSAbyMT", { mt_type: mt }, function(data) {
+	$.get("retrieveSAbyMT", { mt_type: mt ,logbook: logbook}, function(data) {
 			samap=data;
 		}, 'json');
 	$.ajaxSetup({async: true});

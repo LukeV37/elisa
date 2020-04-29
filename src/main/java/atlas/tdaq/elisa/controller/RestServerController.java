@@ -44,12 +44,12 @@ public class RestServerController {
 	private SoapClient soapClient;
 
     @GetMapping("retrieveSAbyMT")
-    public Map<String,Object> retrieveSAbyMT(@RequestParam("mt_type") String mt_type)
+    public Map<String,Object> retrieveSAbyMT(@RequestParam("mt_type") String mt_type, @RequestParam("logbook") String logbook)
             throws ServletException, IOException {
-        logger.info("Get html request for SA for message type: "+mt_type);
+        logger.info("Get html request for SA for message type: "+mt_type+" and logbook: "+logbook);
 
         try {
-            salist=configDAO.getSA();
+            salist=configDAO.getSA4LgName(logbook);
             saselected=configDAO.getSA4MT(mt_type);
         }catch(EmptyResultDataAccessException erDAE){
             logger.error("Exception in Controller: "+erDAE.getMessage());
@@ -120,12 +120,12 @@ public class RestServerController {
 	}
 
     @GetMapping("retrieveOptionPresetSA")
-    public Map<String,Object> retrieveOptionPresetSA(@RequestParam("option_name") String option_name,@RequestParam("option_parent") String option_parent )
+    public Map<String,Object> retrieveOptionPresetSA(@RequestParam("option_name") String option_name,@RequestParam("option_parent") String option_parent, @RequestParam("logbook") String logbook )
             throws ServletException, IOException {
         logger.info("Get request for SA for option: "+option_name);
 
         try {
-            salist=configDAO.getSA();
+            salist=configDAO.getSA4LgName(logbook);
             logger.debug("option_name "+option_name+" option_parent "+option_parent);
             saselected=configDAO.getPresetOptSA(option_name,option_parent);
 

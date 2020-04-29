@@ -372,9 +372,12 @@ function refreshSA4Option (option_name, option_parent,element)
     var saSEL="";
     var saALL="";
     var samap;
+    var logbook=document.getElementById("logbookname").innerHTML;
+    //remove " logbook" substring from the label innerHTML text
+    logbook=logbook.toString().slice(0,-8);
     //tell the post to be syncronous with the rest
     $.ajaxSetup({async: false});
-    $.get(contextPath+"/retrieveOptionPresetSA", { option_name: option_name, option_parent: option_parent }, function(data) {
+    $.get(contextPath+"/retrieveOptionPresetSA", { option_name: option_name, option_parent: option_parent, logbook: logbook }, function(data) {
         samap=data;
     }, 'json');
     $.ajaxSetup({async: true});

@@ -45,6 +45,7 @@ public class WebServerController {
 
     private List<String> extra_columns = new ArrayList<String>();
     private Integer target = 1;
+    private final static String DEFAULT_LOGBOOK_NAME ="ATLAS";
 
     @Autowired
     private ConfigDAO configDAO;
@@ -65,6 +66,30 @@ public class WebServerController {
     public ModelAndView mainredirect()
     {
         return new ModelAndView("redirect:display");
+    }
+
+    private String clientLogbook(@RequestParam(value = "logbook", required = false) String logbookname, HttpServletRequest request) {
+        if (logbookname != null) {
+            logger.debug("use url logbook:" + logbookname);
+        } else {
+            //get the setting from mail_link - a default LOGBOOK per host
+            List<String> maillinks = configDAO.getAllMailLink();
+            if (maillinks != null) {
+                //find first occurence in the list of mail_links that contains the serverName
+                Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
+                if (result.isPresent()) {
+                    logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : DEFAULT_LOGBOOK_NAME;
+                    logger.debug("use config logbook:" + logbookname);
+                } else {
+                    logbookname = DEFAULT_LOGBOOK_NAME;
+                    logger.debug("use default_logbook_name:" + logbookname);
+                }
+            } else {
+                logbookname = DEFAULT_LOGBOOK_NAME;
+                logger.debug("use default_logbook_name:" + logbookname);
+            }
+        }
+        return logbookname;
     }
 
     public List<Image> getFiles(HttpServletRequest request) throws Exception {
@@ -134,6 +159,9 @@ public class WebServerController {
             logger.error("Exception in Controller: " + eDAE.getMessage());
             throw eDAE;
         }
+        //check logbook to be used for insertion
+        logger.debug("new entry use logbook: "+ne.getLogbook());
+
         //TO DO: when to set it invalid??
         ne.setValid("valid");
 
@@ -162,7 +190,7 @@ public class WebServerController {
         }
         long nextidavailable = 0;
         try {
-            nextidavailable = messageDAO.retrieveNextIdAvailable(configDAO.getInputLogbookID());
+            nextidavailable = messageDAO.retrieveNextIdAvailable(configDAO.getLogbookID(ne.getLogbook()));
             logger.info("Next message id available is " + nextidavailable);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
@@ -172,7 +200,7 @@ public class WebServerController {
             throw eDAE;
         }
         try {
-            if (messageDAO.saveEntry(configDAO.getInputLogbookID(), nextidavailable, ne) == true) {
+            if (messageDAO.saveEntry(configDAO.getLogbookID(ne.getLogbook()), nextidavailable, ne) == true) {
                 /*websockets notification sent*/
                 logger.info("I should send notification here");
                 notificationService.notify("New entry available!");
@@ -185,7 +213,7 @@ public class WebServerController {
             throw eDAE;
         }
         try {
-            Message message = messageDAO.getMessage(configDAO.getInputLogbookID(), nextidavailable);
+            Message message = messageDAO.getMessage(configDAO.getLogbookID(ne.getLogbook()), nextidavailable);
             emailUtils.createEmail(message);
 
         } catch (EmptyResultDataAccessException erDAE) {
@@ -195,7 +223,10 @@ public class WebServerController {
             logger.error("Exception in Controller: " + eDAE.getMessage());
             throw eDAE;
         }
-        return new ModelAndView("redirect:display");
+        if(ne.getLogbook()!=null)
+            return new ModelAndView("redirect:display?logbook="+ne.getLogbook());
+        else
+            return new ModelAndView("redirect:display");
     }
 
     /**
@@ -209,33 +240,11 @@ public class WebServerController {
     public ModelAndView editEntryIDForm(@PathVariable long messID, @RequestParam(value = "logbook", required = false) String logbookname, HttpServletRequest request) {
 
         Map<String, Object> entryModel = new HashMap<String, Object>();
-
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        if (logbookname != null) {
-            logger.debug("use logbook:" + logbookname);
-        } else {
-            logbookname = configDAO.getInputLogbookname();
-            //if not set already meaning no web UI is started
-            if (logbookname == null) {
-                //get the setting from mail_link - a default LOGBOOK per host
-                List<String> maillinks = configDAO.getAllMailLink();
-                if(maillinks!=null) {
-                    //find first occurence in the list of mail_links that contains the serverName
-                    Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
-                    if(result.isPresent()) {
-                        logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : "ATLAS";
-                    }
-                    else logbookname = "ATLAS";
-                }
-                else
-                    logbookname = "ATLAS";
-            }
-            logger.debug("use already set logbook:" + logbookname);
-        }
+        String clientlogbook = clientLogbook(logbookname, request);
 
-
-        Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logbookname), messID);
-        entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logbookname), messID, entry.getBody()));
+        Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(clientlogbook), messID);
+        entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(clientlogbook), messID, entry.getBody()));
         entryModel.put("editEntry", entry);
 
         //user information is set by the UserInterceptor running before any request handler.
@@ -260,32 +269,12 @@ public class WebServerController {
             throws ServletException, IOException, Exception {
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        if (logbookname != null) {
-            logger.debug("use logbook:" + logbookname);
-        } else {
-            logbookname = configDAO.getInputLogbookname();
-            //if not set already meaning no web UI is started
-            if (logbookname == null) {
-                //get the setting from mail_link - a default LOGBOOK per host
-                List<String> maillinks = configDAO.getAllMailLink();
-                if(maillinks!=null) {
-                    //find first occurence in the list of mail_links that contains the serverName
-                    Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
-                    if(result.isPresent()) {
-                        logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : "ATLAS";
-                    }
-                    else logbookname = "ATLAS";
-                }
-                else
-                    logbookname = "ATLAS";
-            }
-            logger.debug("use already set logbook:" + logbookname);
-        }
+        String clientlogbook = clientLogbook(logbookname, request);
 
         if (Long.parseLong(request.getParameter("messID")) != 0) {  //update message id
             logger.info("in controller update message id= " + Long.parseLong(request.getParameter("messID")));
 
-            Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logbookname), Long.parseLong(request.getParameter("messID")));
+            Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(clientlogbook), Long.parseLong(request.getParameter("messID")));
 
             List<Image> imagelist = getFiles(request);
             for (Iterator<Image> it = (imagelist).iterator(); it.hasNext(); ) {
@@ -310,7 +299,7 @@ public class WebServerController {
             }
 
             try {
-                messageDAO.updateEntry(configDAO.getLogbookID(logbookname), Long.parseLong(request.getParameter("messID")), entry);
+                messageDAO.updateEntry(configDAO.getLogbookID(clientlogbook), Long.parseLong(request.getParameter("messID")), entry);
                 logger.info("email: " + request.getParameter("sendEmailNotification"));
 	    	/*String requestURL = request.getRequestURL().toString();
 	        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
@@ -322,7 +311,7 @@ public class WebServerController {
 	        } */
 
                 if (request.getParameter("sendEmailNotification") != null && request.getParameter("sendEmailNotification").equals("on")) {
-                    Message message = messageDAO.getMessage(configDAO.getLogbookID(logbookname), messID);
+                    Message message = messageDAO.getMessage(configDAO.getLogbookID(clientlogbook), messID);
                     emailUtils.createEmail(message);
 
                 } else {
@@ -338,8 +327,12 @@ public class WebServerController {
         } else {
             logger.error("in controller update messid null");
         }
-        return new ModelAndView("redirect:display");
-    }
+        if(logbookname!=null)
+            return new ModelAndView("redirect:display?logbook="+logbookname);
+        else
+            return new ModelAndView("redirect:display");
+
+}
 
     /**
      * Reply to entry ID user request form
@@ -354,35 +347,15 @@ public class WebServerController {
         Map<String, Object> entryModel = new HashMap<String, Object>();
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        if (logbookname != null) {
-            logger.debug("use logbook:" + logbookname);
-        } else {
-            logbookname = configDAO.getInputLogbookname();
-            //if not set already meaning no web UI is started
-            if (logbookname == null) {
-                //get the setting from mail_link - a default LOGBOOK per host
-                List<String> maillinks = configDAO.getAllMailLink();
-                if(maillinks!=null) {
-                    //find first occurence in the list of mail_links that contains the serverName
-                    Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
-                    if(result.isPresent()) {
-                        logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : "ATLAS";
-                    }
-                    else logbookname = "ATLAS";
-                }
-                else
-                    logbookname = "ATLAS";
-            }
-            logger.debug("use already set logbook:" + logbookname);
-        }
+        String clientlogbook = clientLogbook(logbookname, request);
 
         //user information is set by the UserInterceptor running before any request handler.
         String username = (String) request.getAttribute("username");
         entryModel.put("userLogged", username);
         entryModel.put("reply_author", request.getAttribute("full-name"));
 
-        Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logbookname), messID);
-        entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logbookname), messID, entry.getBody()));
+        Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(clientlogbook), messID);
+        entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(clientlogbook), messID, entry.getBody()));
 
         entryModel.put("replyToEntry", entry);
         String saStringsel = entry.getSystemAffected();
@@ -390,7 +363,7 @@ public class WebServerController {
         entryModel.put("sasel", saStringsel);
 
         try {
-            salist = this.configDAO.getSA();
+            salist = this.configDAO.getSA4LgName(clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
             throw erDAE;
@@ -420,32 +393,12 @@ public class WebServerController {
         logger.info("in submit reply.htm");
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        if (logbookname != null) {
-            logger.debug("use logbook:" + logbookname);
-        } else {
-            logbookname = configDAO.getInputLogbookname();
-            //if not set already meaning no web UI is started
-            if (logbookname == null) {
-                //get the setting from mail_link - a default LOGBOOK per host
-                List<String> maillinks = configDAO.getAllMailLink();
-                if(maillinks!=null) {
-                    //find first occurence in the list of mail_links that contains the serverName
-                    Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
-                    if(result.isPresent()) {
-                        logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : "ATLAS";
-                    }
-                    else logbookname = "ATLAS";
-                }
-                else
-                    logbookname = "ATLAS";
-            }
-            logger.debug("use already set logbook:" + logbookname);
-        }
+        String clientlogbook = clientLogbook(logbookname, request);
 
         if (Long.parseLong(request.getParameter("messID")) != 0) {  //update message id
             long replytoID = Long.parseLong(request.getParameter("messID"));
             logger.info("in controller reply mess id " + replytoID);
-            Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logbookname), replytoID);
+            Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(clientlogbook), replytoID);
 
             List<Image> imagelist = getFiles(request);
             for (Iterator<Image> it = (imagelist).iterator(); it.hasNext(); ) {
@@ -513,10 +466,10 @@ public class WebServerController {
             try {
 
                 logger.debug("which status now before reply " + entry.getStatus());
-                long nextidavailable = messageDAO.retrieveNextIdAvailable(configDAO.getLogbookID(logbookname));
+                long nextidavailable = messageDAO.retrieveNextIdAvailable(configDAO.getLogbookID(clientlogbook));
                 //update the ATL2_MID_SEQUENCE immediately after getting a next ID.
                 logger.info("Next message id available is " + nextidavailable);
-                if (messageDAO.replyToEntry(configDAO.getLogbookID(logbookname), replytoID, nextidavailable, entry) == true) {
+                if (messageDAO.replyToEntry(configDAO.getLogbookID(clientlogbook), replytoID, nextidavailable, entry) == true) {
                     /*websockets notification sent*/
                     logger.info("I should send notification here");
                     notificationService.notify("New entry available!");
@@ -528,7 +481,7 @@ public class WebServerController {
 		        	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
 		        	logger.info("baseURL: "+baseURL);
 		        } */
-                    Message message = messageDAO.getMessage(configDAO.getLogbookID(logbookname), nextidavailable);
+                    Message message = messageDAO.getMessage(configDAO.getLogbookID(clientlogbook), nextidavailable);
                     emailUtils.createEmail(message);
                 }
             } catch (EmptyResultDataAccessException erDAE) {
@@ -545,8 +498,10 @@ public class WebServerController {
         } else {
             logger.error("in controller reply.htm messid null");
         }
-
-        return new ModelAndView("redirect:display");
+        if(logbookname!=null)
+            return new ModelAndView("redirect:display?logbook="+logbookname);
+        else
+            return new ModelAndView("redirect:display");
     }
 
     /**
@@ -557,46 +512,26 @@ public class WebServerController {
      * @return
      */
     @RequestMapping("/display/{messID:[0-9]+}")
-    public ModelAndView displayEntryID(@PathVariable long messID, @RequestParam(value = "target", required = false) Integer target, @RequestParam(value = "logbook", required = false) String logbookname, HttpServletRequest request) {
+    public ModelAndView displayEntryID(@PathVariable long messID, @RequestParam(value = "logbook", required = false) String logbookname, @RequestParam(value = "target", required = false) Integer target, HttpServletRequest request) {
         logger.info("messId:" + messID + "in logbook: "+ logbookname+ " to display in:" + target);
         long threadID;
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        if (logbookname != null) {
-            logger.debug("use logbook:" + logbookname);
-        } else {
-            logbookname = configDAO.getInputLogbookname();
-            //if not set already meaning no web UI is started
-            if (logbookname == null) {
-                //get the setting from mail_link - a default LOGBOOK per host
-                List<String> maillinks = configDAO.getAllMailLink();
-                if(maillinks!=null) {
-                    //find first occurence in the list of mail_links that contains the serverName
-                    Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
-                    if(result.isPresent()) {
-                        logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : "ATLAS";
-                    }
-                    else logbookname = "ATLAS";
-                }
-                else
-                    logbookname = "ATLAS";
-            }
-            logger.debug("use already set logbook:" + logbookname);
-        }
+        String clientlogbook = clientLogbook(logbookname, request);
 
         try {
-            threadID = messageDAO.getEntryThID(this.configDAO.getLogbookID(logbookname), messID);
-            logger.info("Get threadID " + threadID +" from logbook "+ this.configDAO.getLogbookID(logbookname));
+            threadID = messageDAO.getEntryThID(this.configDAO.getLogbookID(clientlogbook), messID);
+            logger.info("Get threadID " + threadID +" from logbook "+ this.configDAO.getLogbookID(clientlogbook));
         } catch (EmptyResultDataAccessException erDAE) {
             logger.info(erDAE.getMessage());
             throw new NoMessageFoundException("No message found with id " + messID);
         }
 
         long startTime = System.currentTimeMillis();
-        List<Entry> thread_list = messageDAO.getThreadID(this.configDAO.getLogbookID(logbookname), threadID);
+        List<Entry> thread_list = messageDAO.getThreadID(this.configDAO.getLogbookID(clientlogbook), threadID);
         for (Iterator<Entry> thit = (thread_list).iterator(); thit.hasNext(); ) {
             Entry thit_obj = thit.next();
-            thit_obj.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logbookname), thit_obj.getId(), thit_obj.getBody()));
+            thit_obj.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(clientlogbook), thit_obj.getId(), thit_obj.getBody()));
         }
         logger.info("Time to decode entry text: " + (double) (System.currentTimeMillis() - startTime) / 1000 + " sec");
         Map<String, Object> entryModel = new HashMap<String, Object>();
@@ -616,7 +551,7 @@ public class WebServerController {
      * @return
      */
     @RequestMapping("displayNextThreadID.htm")
-    public ModelAndView displayNextThreadID(HttpServletRequest request, @RequestParam("currentThreadID") long currentThreadID, @RequestParam(value = "target", required = true) Integer target) {
+    public ModelAndView displayNextThreadID(HttpServletRequest request, @RequestParam(value="logbook", required = false) String logbookname, @RequestParam("currentThreadID") long currentThreadID, @RequestParam(value = "target", required = true) Integer target) {
         TreeMap<Date, Long> threadIds = (TreeMap<Date, Long>) request.getSession().getAttribute("threadIdsArray");
         //System.out.println(threadIds.size()+" "+currentThreadID);
         long nextThID = 0;
@@ -628,7 +563,10 @@ public class WebServerController {
             }
         }
         //logger.info(nextThID);
-        return new ModelAndView("redirect:display/" + nextThID + "?target=" + target);
+        if(logbookname!=null)
+            return new ModelAndView("redirect:display/" + nextThID + "?logbook="+logbookname+"&target=" + target);
+        else
+            return new ModelAndView("redirect:display/" + nextThID + "?target=" + target);
     }
 
     /**
@@ -639,7 +577,7 @@ public class WebServerController {
      * @return
      */
     @RequestMapping("displayPrevThreadID.htm")
-    public ModelAndView displayPrevThreadID(HttpServletRequest request, @RequestParam("currentThreadID") long currentThreadID, @RequestParam(value = "target", required = true) Integer target) {
+    public ModelAndView displayPrevThreadID(HttpServletRequest request, @RequestParam(value="logbook", required = false) String logbookname, @RequestParam("currentThreadID") long currentThreadID, @RequestParam(value = "target", required = true) Integer target) {
         TreeMap<Date, Long> threadIds = (TreeMap<Date, Long>) request.getSession().getAttribute("threadIdsArray");
         //System.out.println(threadIds.size()+" "+currentThreadID);
         long prevThID = 0;
@@ -651,13 +589,19 @@ public class WebServerController {
             }
         }
         //logger.info(nextThID);
-        return new ModelAndView("redirect:display/" + prevThID + "?target=" + target);
+        if(logbookname!=null)
+            return new ModelAndView("redirect:display/" + prevThID + "?logbook="+logbookname+"&target=" + target);
+        else
+            return new ModelAndView("redirect:display/" + prevThID+ "?target=" + target);
 
     }
 
     @RequestMapping("search.htm")
     public ModelAndView search(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
+        String clientlogbook = clientLogbook(request.getParameter("searchlogbook"), request);
+
         if (extra_columns.size() != 0) {
             extra_columns.clear();
         }
@@ -883,7 +827,7 @@ public class WebServerController {
         }
 
         try {
-            List<Entry> entrList = messageDAO.getEntriesWithFilter(this.configDAO.getInputLogbookID(), extra_columns);
+            List<Entry> entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
             logger.info("extra cols added " + extra_columns.size());
             request.getSession().setAttribute("cols", extra_columns);
             this.userDefaultList.put(SecurityContextHolder.getContext().getAuthentication().getName(), entrList);
@@ -895,8 +839,10 @@ public class WebServerController {
             logger.error("Exception in Controller: " + eDAE.getMessage());
             throw eDAE;
         }
-
-        return new ModelAndView("redirect:display?search_on=" + true);
+        if(clientlogbook!=null)
+            return new ModelAndView("redirect:display?logbook="+clientlogbook+"&search_on=" + true);
+        else
+            return new ModelAndView("redirect:display?search_on=" + true);
     }
 
 
@@ -920,29 +866,7 @@ public class WebServerController {
         logger.info("serverIP " + serverIP);
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        if (logbookname != null) {
-            configDAO.setInputLogbookname(logbookname);
-            logger.info("set logbook:" + logbookname);
-        } else {
-            logbookname = configDAO.getInputLogbookname();
-            //if not set already
-            if (logbookname == null) {
-                //get the setting from mail_link - a default LOGBOOK per host
-                List<String> maillinks = configDAO.getAllMailLink();
-                if(maillinks!=null) {
-                    //find first occurence in the list of mail_links that contains the serverName
-                    Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
-                    if(result.isPresent()) {
-                        logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : "ATLAS";
-                    }
-                    else logbookname = "ATLAS";
-                }
-                else
-                    logbookname = "ATLAS";
-                configDAO.setInputLogbookname(logbookname);
-            }
-            logger.info("get logbook:" + logbookname);
-        }
+        String clientlogbook = clientLogbook(logbookname, request);
 
         //just for info purpose print baseURL; will be passed to Email object in insert, update and replyTo methods
     	/*String requestURL = request.getRequestURL().toString();
@@ -977,7 +901,7 @@ public class WebServerController {
                 }
             } else {
                 logger.info("No entries list available yet for user '" + username + "', get data from DB.");
-                entrList = messageDAO.getAllList(configDAO.getInputLogbookID(), this.def_xmonths, this.def_rlimit);
+                entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), this.def_xmonths, this.def_rlimit);
                 this.userDefaultList.put(username, entrList);
             }
         } catch (EmptyResultDataAccessException erDAE) {
@@ -991,7 +915,7 @@ public class WebServerController {
         //myModel.put("entries",entrList);
 
         try {
-            mtlist = this.configDAO.getMT();
+            mtlist = this.configDAO.getMT4LgName(clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
             throw erDAE;
@@ -1005,7 +929,7 @@ public class WebServerController {
         try {
             // If salist is already filled in when starting the app, it will not be called again.
             // In case user accesses another logbook using a request parameter, the SA will not be filled accordingly.
-            salist = this.configDAO.getSA();
+            salist = this.configDAO.getSA4LgName(clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
             throw erDAE;
@@ -1023,7 +947,7 @@ public class WebServerController {
         if (request.getSession().getAttribute("cols") == null) extra_columns.clear();
         logger.info("extra cols " + extra_columns.size());
         myModel.put("addCols", extra_columns);
-        myModel.put("logbookName", logbookname);
+        myModel.put("logbookName", clientlogbook);
         return new ModelAndView("viewList", myModel);
 
     }
@@ -1041,14 +965,7 @@ public class WebServerController {
     List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type) throws ServletException, IOException, ParseException {
         logger.info("getEntries on view: " + view_type + " " + (new Date()).toString());
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        //if(userDefaultList.get(username)==null){
-        //logger.info("No entries list available yet for user '"+username+"', get data from DB.");
-        //entrList=messageDAO.getDisplayEntries(this.configDAO.getInputLogbookID(),this.def_xmonths,this.def_rlimit);
-        //replace last search result
-        //userDefaultList.put(username, entrList);
-        //}
-        //else {
-        //logger.info("Use existing entries list for user '"+username+"'.");
+
         List<Entry> locallist = new ArrayList<Entry>();
         if (this.userDefaultList.containsKey(username)) {
             locallist.addAll((List<Entry>) this.userDefaultList.get(username.toString()));
@@ -1288,11 +1205,11 @@ public class WebServerController {
 
 
     @RequestMapping("detailEntry.htm")
-    public ModelAndView detailEntry(@RequestParam("messID") long messID)
+    public ModelAndView detailEntry(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname)
             throws ServletException, IOException {
         logger.info("Post html request for details for message: " + messID);
-        Entry entryDetails = (Entry) messageDAO.getEntry(this.configDAO.getInputLogbookID(), messID);
-        entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getInputLogbookID(), messID, entryDetails.getBody()));
+        Entry entryDetails = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logboookname), messID);
+        entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entryDetails.getBody()));
 
         List<Attachment> images = entryDetails.getAttachmentData();
         //System.out.println("how many attachments: "+entryDetails.getAttachmentData().size());
@@ -1301,83 +1218,6 @@ public class WebServerController {
         detailsModel.put("images", images);
 
         return new ModelAndView("details", detailsModel);
-    }
-
-    @RequestMapping("emptyList.htm")
-    public ModelAndView emptyList(@RequestParam(value = "logbook", required = false) String logbookname)
-            throws ServletException, IOException, EmptyResultDataAccessException, DataAccessException {
-        //get the logbook name from the request url
-        if (logbookname != null) {
-            this.configDAO.setInputLogbookname(logbookname);
-            logger.info("logbook:" + logbookname);
-        }
-
-        Map<String, Object> myModel = new HashMap<String, Object>();
-
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-
-        logger.info("User logged in: " + username);
-        myModel.put("userLogged", username);
-        String startTime = (new Date()).toString();
-        logger.info("Start render the view at: " + startTime);
-        List<Entry> entrList = Collections.emptyList();
-
-        //keep the last users with their search results
-        //TO DO - should be limited to 10
-        //userDefaultList.put(username,entrList);
-
-        myModel.put("entries", entrList);
-        //myModel.put("entriesSize", entrList.size());
-
-        try {
-            mtlist = this.configDAO.getMT();
-        } catch (EmptyResultDataAccessException erDAE) {
-            logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
-        } catch (DataAccessException eDAE) {
-            logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
-        }
-        myModel.put("mt_list", mtlist);
-
-        salist = this.configDAO.getSA();
-
-        myModel.put("salist", salist);
-        myModel.put("ne", new NewEntry());
-        String now = (new Date()).toString();
-        logger.info("Finish render the list view at: " + now);
-        myModel.put("now", now);
-
-        return new ModelAndView("viewList", myModel);
-    }
-
-
-    /**
-     * ** Methods for backward compatibility for requests mapping**
-     */
-    @RequestMapping("displayEntryIDInThread.htm")
-    public ModelAndView displayEntryIDInThread(@RequestParam("messID") long messID, @RequestParam(value = "display", required = false) Integer display) {
-        //consider display=1 as all links will be opened as new page
-        //call displayEntryID
-        return new ModelAndView("redirect:display/" + messID);
-    }
-
-    @RequestMapping("replyToEntryID.htm")
-    public ModelAndView replyToEntryID(@RequestParam("messID") long messID, HttpServletRequest request) {
-        //call replyToEntryIDForm
-        return new ModelAndView("redirect:replyTo/" + messID);
-    }
-
-    @RequestMapping("editEntryID.htm")
-    public ModelAndView editEntryID(@RequestParam("messID") long messID, HttpServletRequest request) {
-        //call editEntryIDForm
-        return new ModelAndView("redirect:edit/" + messID);
-    }
-
-    @RequestMapping("displayThreadID.htm")
-    public ModelAndView displayThreadID(@RequestParam("threadID") long threadID, @RequestParam(value = "display", required = true) int display, @RequestParam(value = "expand", required = false) Long mID) {
-        //call displayEntryID
-        return new ModelAndView("redirect:display/" + mID);
     }
 
     //private List<Option> setOptionsFromRequestParameters(List<String> opt1List,List<String> opt2List,String mt, HttpServletRequest request) {

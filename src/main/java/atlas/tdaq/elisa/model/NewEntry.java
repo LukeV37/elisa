@@ -40,6 +40,15 @@ public class NewEntry {
     private OptionList options;
     private Image image;
     private List<Image> imagelist;
+    private String logbook;
+
+	public String getLogbook() {
+		return logbook;
+	}
+
+	public void setLogbook(String logbook) {
+		this.logbook = logbook;
+	}
 
 	public void setMt_type(String mt_type) {
 		this.mt_type = mt_type;
