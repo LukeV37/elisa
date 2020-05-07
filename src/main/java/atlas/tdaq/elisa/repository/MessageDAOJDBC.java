@@ -58,7 +58,7 @@ import atlas.tdaq.elisa.model.NewEntry;
 import java.util.List;
 
 @Repository
-@Profile({"test", "prod", "atlr", "int8r","pddp","pdsp","epdtdi","t2k"})
+@Profile({"test", "prod", "atlr", "int8r","pddp","pdsp","epdtdi","t2k","epdtdi-gral","epdtdi-piquet"})
 public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
     private static final Log log = LogFactory.getLog(MessageDAOJDBC.class.getName());
