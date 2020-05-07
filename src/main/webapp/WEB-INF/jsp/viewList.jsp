@@ -938,7 +938,7 @@ function tab_optimizeSize()
         })
     }
 
-    function filterRunControl() {
+/*    function filterRunControl() {
 
     if (RCFiltered === true) {
             RCFiltered = false;
@@ -962,7 +962,7 @@ function tab_optimizeSize()
             $('#hideRCBtn span').text("Show RunControl")
         }
     }
-
+*/
     //Used on click on "Check" button in Notification Configuration tab
     function checkNotificationConfig() {
 		//get list of selected SA, MT and eventually the options selected
@@ -1219,10 +1219,6 @@ function tab_optimizeSize()
 		$("div.toolbarTableManip").html("\
 				<input type='image' src='<c:url value='/images/refresh.png'></c:url>' height='22px;' class='tableButton' value='Refresh table' onclick='window.location.reload(false)' title='Reload data table'/>");
 
-		if($('#logbookname').html()=="ProtoDUNE-SP logbook") {
-			$("div.dataTables_filter").append("\
-                                <button id='hideRCBtn' height='22px;' class='tableButton' onclick='filterRunControl()'>Hide RunControl</button>");
-		}
 		$("div.toolbarFlatTableManip").html("\
 						<input type='image' src='<c:url value='/images/viewthread.png'></c:url>' height='22px;' class='tableButton' value='ExpandAll' onclick='expandAll()' title='Expand all rows on page'/>\
 						<input type='image' src='<c:url value='/images/hidethread.png'></c:url>' height='22px;' class='tableButton' value='CollapseAll' onclick='collapseAll()' title='Collapse all rows on page'/>");
