@@ -70,7 +70,7 @@ public class WebServerController {
 
     private String clientLogbook(@RequestParam(value = "logbook", required = false) String logbookname, HttpServletRequest request) {
         if (logbookname != null) {
-            logger.debug("use url logbook:" + logbookname);
+            logger.info("use url logbook:" + logbookname);
         } else {
             //get the setting from mail_link - a default LOGBOOK per host
             List<String> maillinks = configDAO.getAllMailLink();
@@ -79,14 +79,14 @@ public class WebServerController {
                 Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
                 if (result.isPresent()) {
                     logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : DEFAULT_LOGBOOK_NAME;
-                    logger.debug("use config logbook:" + logbookname);
+                    logger.info("use config logbook:" + logbookname);
                 } else {
                     logbookname = DEFAULT_LOGBOOK_NAME;
-                    logger.debug("use default_logbook_name:" + logbookname);
+                    logger.info("use default_logbook_name:" + logbookname);
                 }
             } else {
                 logbookname = DEFAULT_LOGBOOK_NAME;
-                logger.debug("use default_logbook_name:" + logbookname);
+                logger.info("use default_logbook_name:" + logbookname);
             }
         }
         return logbookname;
@@ -343,7 +343,7 @@ public class WebServerController {
      */
     @RequestMapping(value = "/replyTo/{messID:[0-9]+}", method = RequestMethod.GET)
     public ModelAndView replyToEntryIDForm(@PathVariable long messID, @RequestParam(value = "logbook", required = false) String logbookname, HttpServletRequest request) {
-        logger.info("in replyTo form " + messID);
+        logger.debug("in replyTo form " + messID);
         Map<String, Object> entryModel = new HashMap<String, Object>();
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
@@ -513,7 +513,7 @@ public class WebServerController {
      */
     @RequestMapping("/display/{messID:[0-9]+}")
     public ModelAndView displayEntryID(@PathVariable long messID, @RequestParam(value = "logbook", required = false) String logbookname, @RequestParam(value = "target", required = false) Integer target, HttpServletRequest request) {
-        logger.info("messId:" + messID + "in logbook: "+ logbookname+ " to display in:" + target);
+        logger.info("messId:" + messID + " in logbook: "+ logbookname+ " to display in: " + target);
         long threadID;
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
@@ -521,7 +521,7 @@ public class WebServerController {
 
         try {
             threadID = messageDAO.getEntryThID(this.configDAO.getLogbookID(clientlogbook), messID);
-            logger.info("Get threadID " + threadID +" from logbook "+ this.configDAO.getLogbookID(clientlogbook));
+            logger.info("Get threadID " + threadID +" from logbook "+ clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.info(erDAE.getMessage());
             throw new NoMessageFoundException("No message found with id " + messID);
@@ -862,8 +862,8 @@ public class WebServerController {
         response.setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
         Map<String, Object> myModel = new HashMap<String, Object>();
 
-        String serverIP = request.getLocalAddr();
-        logger.info("serverIP " + serverIP);
+        //String serverIP = request.getLocalAddr();
+        //logger.debug("serverIP " + serverIP);
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
         String clientlogbook = clientLogbook(logbookname, request);
@@ -882,7 +882,7 @@ public class WebServerController {
         String username = (String) request.getAttribute("username");
         myModel.put("userLogged", username);
 
-        logger.debug(request.getRemoteAddr());
+        logger.debug("RemoteAddr: "+request.getRemoteAddr());
         myModel.put("remHost", request.getRemoteAddr());
 
         myModel.put("authorName", request.getAttribute("full-name"));
@@ -895,12 +895,12 @@ public class WebServerController {
             if (search_on == true) {
                 //look in the hashTable for last entrList for a given user
                 if (this.userDefaultList.containsKey(username) == false) {
-                    logger.info("search=on No entries list available yet for user '" + username + "', get data from DB.");
+                    logger.debug("search=on No entries list available yet for user '" + username + "', get data from DB.");
                 } else {
-                    logger.info("Use existing entries list for user '" + username + "'.");
+                    logger.debug("Use existing entries list for user '" + username + "'.");
                 }
             } else {
-                logger.info("No entries list available yet for user '" + username + "', get data from DB.");
+                logger.trace("No entries list available yet for user '" + username + "', get data from DB.");
                 entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), this.def_xmonths, this.def_rlimit);
                 this.userDefaultList.put(username, entrList);
             }
@@ -945,7 +945,6 @@ public class WebServerController {
         //logger.info("Finish render the list view at: " + now);
         myModel.put("now", now);
         if (request.getSession().getAttribute("cols") == null) extra_columns.clear();
-        logger.info("extra cols " + extra_columns.size());
         myModel.put("addCols", extra_columns);
         myModel.put("logbookName", clientlogbook);
         return new ModelAndView("viewList", myModel);
@@ -963,7 +962,7 @@ public class WebServerController {
     @RequestMapping(value = "entries2json.htm", method = RequestMethod.GET)
     public @ResponseBody
     List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type) throws ServletException, IOException, ParseException {
-        logger.info("getEntries on view: " + view_type + " " + (new Date()).toString());
+        logger.trace("getEntries on view: " + view_type + " " + (new Date()).toString());
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
         List<Entry> locallist = new ArrayList<Entry>();
@@ -976,7 +975,7 @@ public class WebServerController {
         }
         //}
 
-        logger.info("get extra cols " + extra_columns.size());
+        logger.trace("get extra cols " + extra_columns.size());
 
         List<Object> entrObjList = new ArrayList<Object>();
         //process the entrList differently depending on the view_type
@@ -1057,7 +1056,7 @@ public class WebServerController {
                     entrObjList.add(oneObj);
                 }
             }
-            logger.info("time to build json flat OBJ: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec");
+            logger.trace("time to build json flat OBJ: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec");
         } else if (view_type.equals("thread")) {
             long start = System.currentTimeMillis();
             //TO DO: temporary workaround for the corrupted flat list
@@ -1183,14 +1182,14 @@ public class WebServerController {
         		System.out.println(entry.getValue());
         	}*/
                 request.getSession().setAttribute("threadIdsArray", threadIds);
-                logger.info("time to build json thread OBJ: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec");
+                logger.trace("time to build json thread OBJ: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec");
             } catch (InterruptedException ie) {
                 //If this thread was intrerupted by another thread
                 logger.error(ie);
             }
         } else
             logger.error("Not known view type specified");
-        logger.info("end getEntries view: " + view_type + " " + (new Date()).toString());
+        logger.trace("end getEntries view: " + view_type + " " + (new Date()).toString());
         return entrObjList;
     }
 
@@ -1207,7 +1206,7 @@ public class WebServerController {
     @RequestMapping("detailEntry.htm")
     public ModelAndView detailEntry(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname)
             throws ServletException, IOException {
-        logger.info("Post html request for details for message: " + messID);
+        logger.debug("Post html request for details for message: " + messID);
         Entry entryDetails = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logboookname), messID);
         entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entryDetails.getBody()));
 

@@ -825,11 +825,11 @@ public class ConfigDAOMySQL implements ConfigDAO{
 
         MapSqlParameterSource namedParameters = new MapSqlParameterSource("messType", messageType).addValue("optName", optionName);
 
-        log.debug("Looking for inner option for option name: "+optionName+", message type: "+messageType);
+        log.trace("Looking for inner option for option name: "+optionName+", message type: "+messageType);
 
         try{
             List<OptionMetadata> result = namedParameterJdbcTemplateMsg.query(sql, namedParameters, new OptionMetadataMapper());
-            log.debug("how many inner options:"+result.size());
+            log.trace("how many inner options:"+result.size());
             return result;
 
         }catch(EmptyResultDataAccessException erDAE){
@@ -885,7 +885,6 @@ public class ConfigDAOMySQL implements ConfigDAO{
 
 	@Override
 	public String getLogbookName(int logbookid) {
-    	log.debug("and again lid:"+logbookid);
     	final String sql = "select logbookname from LOGBOOK where LOGBOOKID = ? ";
     	try {
     		String lname=jdbcTemplateMsg.queryForObject(sql, String.class, logbookid);

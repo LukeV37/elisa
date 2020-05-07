@@ -85,11 +85,11 @@ public class RestServerController {
 	@GetMapping("retrieveElementType")
 	public String retrieveElementType(@RequestParam("attrib_name") String attrib_name, @RequestParam("opt_name") String opt_name)
 	{
-		logger.info("Get option type: attrib_name "+attrib_name +" opt_name "+opt_name);
+		logger.debug("Get option type: attrib_name "+attrib_name +" opt_name "+opt_name);
 		String elemType;
 		try{
 			elemType=configDAO.getOptionType(attrib_name, opt_name);
-			logger.info("got option element type:"+elemType);
+			logger.debug("got option element type:"+elemType);
 		}catch(EmptyResultDataAccessException erDAE){
 			logger.error("Exception in Controller: "+erDAE.getMessage());
 			throw erDAE;

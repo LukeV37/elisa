@@ -82,7 +82,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Cacheable("messages")
     @Override
     public Message getMessage(int logbookID, Long ID) throws DataAccessException {
-        log.debug("Retrieving from logbook " + logbookID + " the message ID= " + ID);
+        log.trace("Get from logbook " + this.configDAO.getLogbookName(logbookID) + " the message ID= " + ID);
 
         String sql =
                 "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
@@ -115,7 +115,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         if (OPTIONS != null && !OPTIONS.isEmpty()) {
             m.setOptionalAttributes(OPTIONS);
         }
-        log.debug("Message with ID " + ID + "from logbook " + m.getLogbook() + " successfully retrieved from DB with " + (OPTIONS == null ? "0" : OPTIONS.size()) + " optional paramters.");
+        log.debug("Message with ID " + ID + " from logbook " + this.configDAO.getLogbookName(m.getLogbook()) + " successfully retrieved from DB with " + (OPTIONS == null ? "0" : OPTIONS.size()) + " optional paramters.");
         return m;
     }
 
@@ -159,7 +159,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         }
 
         for (String sa : m.getSystemAffected().getList()) {
-            log.info("System affected to insert: " + sa);
+            log.trace("System affected to insert: " + sa);
             String insert_sa =
                     "insert into D_SA4MESSAGE(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) ";
             try {
@@ -656,14 +656,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         if (OPTIONSMetadata.isEmpty())
             return null;
         else
-            log.debug(OPTIONSMetadata.size() + " OPTIONS found from configuration for message type " + m.getMessageType());
+            log.trace(OPTIONSMetadata.size() + " OPTIONS found from configuration for message type " + m.getMessageType());
 
         List<String> optionNames = new LinkedList<String>();
         List<Option> OPTIONS = new LinkedList<>();
 
         for (OptionMetadata o : OPTIONSMetadata)
             optionNames.add(o.getName());
-        log.debug("Option names: " + StringUtils.join(optionNames, ", "));
+        log.debug(OPTIONSMetadata.size() + " OPTIONS found from configuration for MT=" + m.getMessageType()+" and Option names: " + StringUtils.join(optionNames, ", "));
 
         if (optionNames.isEmpty())
             return null;
@@ -679,12 +679,12 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                     new OptionMapper());
 
         } catch (EmptyResultDataAccessException erDAE) {
-            log.info("No additional attributes filled for this entry.");
+            log.debug("No additional attributes filled for this entry.");
         } catch (DataAccessException eDAE) {
             log.error(eDAE.getMessage());
         }
 
-        log.debug("Evaluating inner OPTIONS.");
+        log.trace("Evaluating inner OPTIONS.");
 
         //For every Option search for innerOpions
         for (Option opt : OPTIONS) {
@@ -870,7 +870,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         priv_logbookID = logbookid;
         priv_extra_cols = extra_cols;
         //log.info("size of extra cols"+extra_cols.size());
-        log.debug("size of priv_extra cols " + priv_extra_cols.size());
+        log.trace("size of priv_extra cols " + priv_extra_cols.size());
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
             //this.getJdbcTemplate().setQueryTimeout(10); //in sec. 5 minutes; does not work
@@ -926,7 +926,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     @Override
     public List<Entry> getAllList(int logbookid, int interval, int rowlimit) {
-        log.debug("rowlimit "+rowlimit);
+        log.trace("rowlimit "+rowlimit);
         priv_logbookID = logbookid;
         String metadataSql = "";
         if (interval != 0 && rowlimit != 0) {
@@ -1039,7 +1039,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
      */
     public List<Entry> getThreadID(int logbookid, long id) {
         //atrib arg not used in mysql
-        log.debug("Get messages with thread id=" + id);
+        log.trace("Get messages with thread id=" + id);
         priv_extra_cols.add("username");
         String sql =
                 "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
@@ -1079,7 +1079,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
 
     public Entry getEntry(int logbookid, long id) {
-        log.info("get entry");
+        log.trace("get entry");
         priv_extra_cols.add("username");
         String sql =
                 "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
@@ -1142,7 +1142,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             if (ne.getSaArr()[i].startsWith("[")) {
                 ne.getSaArr()[i] = ne.getSaArr()[i].substring(1, ne.getSaArr()[i].length() - 1);
             }
-            log.info("SA insert " + ne.getSaArr()[i]);
+            log.trace("SA insert " + ne.getSaArr()[i]);
 
             String insert_sa = "insert into D_SA4MESSAGE(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) ";
 
@@ -1364,7 +1364,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             if (e.getSaArr()[i].startsWith("[")) {
                 e.getSaArr()[i] = e.getSaArr()[i].substring(1, e.getSaArr()[i].length() - 1);
             }
-            log.info("SA reply " + e.getSaArr()[i]);
+            log.trace("SA reply " + e.getSaArr()[i]);
             String reply_sa = "insert into D_SA4MESSAGE(message_id,logbook_id,sa_id) values(:MESSAGEID, :LOGBOOKID, :SAID) ";
             try {
                 int count = namedParameterJdbcTemplateMsg.update(reply_sa, new MapSqlParameterSource()
@@ -1487,7 +1487,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         }*/
         //to do: depending on the output type (web-html, mail-txt,restapi-markdown
         output = utils.markdown2html(input);
-        log.debug("markdown2html body:\n" + output);
+        log.trace("markdown2html body:\n" + output);
         return output;
     }
 

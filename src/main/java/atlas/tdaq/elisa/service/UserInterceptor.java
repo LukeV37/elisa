@@ -43,7 +43,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         request.setAttribute("username",username);
         request.setAttribute("useremail",email);
 
-        log.info("Username: "+username+", Full-name: "+displayname +", email: "+email);
+        log.info(request.getAttribute("authenticationType")+" authentication for username: "+username+", full-name: "+displayname +", email: "+email);
 
         return true;
     }
@@ -67,19 +67,22 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                     log.trace("header found.");
                     if (principal instanceof UserDetails) {
                         displayName = request.getHeader("x-forwarded-fullname");
-                        log.info("SSO authentication for: " + displayName);
+                        request.setAttribute("authenticationType","SSO");
+                        log.trace("SSO authentication for: " + displayName);
                     }
                 }
                 //special API user authentication
                 else {
                     displayName = "Generic API user";
-                    log.info("API User authentication for: " + displayName);
+                    request.setAttribute("authenticationType","API");
+                    log.trace("API User authentication for: " + displayName);
                 }
             }
             //LDAP authentication
             else if(principal instanceof InetOrgPerson) {
                 displayName=((InetOrgPerson)principal).getDisplayName();
-                log.info("LDAP authentication for: "+displayName);
+                request.setAttribute("authenticationType","LDAP");
+                log.trace("LDAP authentication for: "+displayName);
             }
         }
         else {
@@ -130,16 +133,16 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
      private void logRequest(HttpServletRequest request) {
 
-        log.debug(request.getMethod()+" Request received: "+request.getRequestURL());
+        log.info(request.getMethod()+" Request received: "+request.getRequestURL());
         List<String> headers = Collections.list((Enumeration<String>)request.getHeaderNames());
-        log.debug("|-- Headers : "+ headers.size());
+        log.trace("|-- Headers : "+ headers.size());
 
         for (String headerName : headers){
             log.trace("|    |-- "+headerName+" : "+ request.getHeader(headerName));
         }
 
         List<String> requestParameterNames = Collections.list((Enumeration<String>)request.getParameterNames());
-        log.debug("|-- Parameters  : " + requestParameterNames.size()); 
+        log.debug("|-- Parameters  : " + requestParameterNames.size());
 
         for (String parameterName : requestParameterNames){
             log.debug("|    |-- "+parameterName + " : " + request.getParameter(parameterName));

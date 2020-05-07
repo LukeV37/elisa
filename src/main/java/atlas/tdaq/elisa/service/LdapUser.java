@@ -26,7 +26,7 @@ public class LdapUser extends InetOrgPersonContextMapper {
     public UserDetails mapUserFromContext(DirContextOperations ctx,String username, Collection<? extends GrantedAuthority> authorities)
 		throws UsernameNotFoundException {
 		
-		log.info("mapUser From Context is called ");
+		log.trace("mapUser From Context is called ");
 		String serverip = null;
 		try{
 		InetAddress addr = InetAddress.getLocalHost();
@@ -96,7 +96,7 @@ public class LdapUser extends InetOrgPersonContextMapper {
 				throw new UsernameNotFoundException("Invalid login credentials");
 			} 
 			else {
-				log.debug("login "+output.toString());
+				log.trace("login "+output.toString());
 			    return super.mapUserFromContext(ctx, username, authorities);
 			}
 	}

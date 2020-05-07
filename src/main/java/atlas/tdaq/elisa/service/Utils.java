@@ -83,7 +83,7 @@ public class Utils {
 	 * @return representation in markdown format
 	 */
 	public String cleanhtml2markdown(String html) {
-		log.debug("initial html:\n"+html);
+		log.trace("initial html:\n"+html);
 		//HTML 2 XHTML transformation
 		
 		//Workaround for ORACLE NON-UTF8 CHARSET
@@ -106,7 +106,7 @@ public class Utils {
 		String cleanedHTML = clean.body().html();
 
 		cleanedHTML="<div>"+cleanedHTML+"</div>";
-		log.debug("cleaned text:\n"+cleanedHTML);
+		log.trace("cleaned text:\n"+cleanedHTML);
 		
 		String md = html2markdown(cleanedHTML);
 		
@@ -130,7 +130,7 @@ public class Utils {
 	 */
 	public  String html2markdown(String xhtml) {
 		String markdown="";		      
-		log.debug("initial html:\n"+xhtml);
+		log.trace("initial html:\n"+xhtml);
 		//Markdown escaping
 		xhtml = markdownEscaping(xhtml);
 		Source xmlSource = new StreamSource(new StringReader(HTML_PREPEND+xhtml));
@@ -139,7 +139,7 @@ public class Utils {
 			Transformer trans = cachedXSLT.newTransformer();
 			StringWriter strresult = new StringWriter();
 			trans.transform(xmlSource, new StreamResult(strresult));
-			log.debug("XSLT "+strresult.getBuffer().toString());
+			log.trace("XSLT "+strresult.getBuffer().toString());
 			markdown=strresult.getBuffer().toString();
 
 		} catch (TransformerConfigurationException e) {
@@ -162,18 +162,18 @@ public class Utils {
 	 */
 	public  String markdown2html(String markdown) {
 		
-		log.debug("initial markdown text:\n"+markdown);
+		log.trace("initial markdown text:\n"+markdown);
 		//escape the markdown not to interpret wrongly < or "
 		markdown=LiteralEscaping(markdown);
-		log.debug("initial markdown text escaped:\n"+markdown);		
+		log.trace("initial markdown text escaped:\n"+markdown);
 		//Profile extended https://github.com/rjeschke/txtmark
 		String html = Processor.process("[$PROFILE$]: extended\n"+markdown);
 		//String html = Processor.process(markdown);
 		//MarkdownProcessor m = new MarkdownProcessor(); 
 		//String html = m.  markdown(markdown);
-		log.debug("final html text:\n"+html);
+		log.trace("final html text:\n"+html);
 		html = markdownUnescaping(html);
-		log.debug("final html text escaped:\n"+html);
+		log.trace("final html text escaped:\n"+html);
 		return html;
 	}
 	
