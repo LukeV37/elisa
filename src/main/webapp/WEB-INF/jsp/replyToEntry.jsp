@@ -282,7 +282,7 @@
         <tr>
             <td class="replytable-th-row">Entry ID:</td>
             <td><c:out value="${replyToEntry.id}"/>
-                <input type="hidden" id="replyTomessID" name="messID" value="${replyToEntry.id}"/></td>
+                <input type="hidden" id="replyTomessID" name="messID" value="${replyToEntry.id}"/><input type="hidden" id="replyTologbook" name="logbook" value="${logbook}"/></td>
         </tr>
         <tr>
             <td class="replytable-th-row">Date&Time:</td>

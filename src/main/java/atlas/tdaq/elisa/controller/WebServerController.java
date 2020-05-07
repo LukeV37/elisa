@@ -251,7 +251,7 @@ public class WebServerController {
         String username = (String) request.getAttribute("username");
         entryModel.put("editorUsername", username);
         entryModel.put("editorFullname", request.getAttribute("full-name"));
-
+        entryModel.put("logbook",clientlogbook);
         return new ModelAndView("editEntry", entryModel);
     }
 
@@ -265,7 +265,7 @@ public class WebServerController {
      * @throws IOException
      */
     @RequestMapping(value = "/update", method = RequestMethod.POST)
-    public ModelAndView update(HttpServletRequest request, @RequestParam("messID") long messID, @RequestParam(value = "logbook", required = false) String logbookname)
+    public ModelAndView update(HttpServletRequest request, @RequestParam("messID") long messID, @RequestParam("logbook") String logbookname)
             throws ServletException, IOException, Exception {
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
@@ -361,7 +361,7 @@ public class WebServerController {
         String saStringsel = entry.getSystemAffected();
 
         entryModel.put("sasel", saStringsel);
-
+        entryModel.put("logbook",clientlogbook);
         try {
             salist = this.configDAO.getSA4LgName(clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
@@ -388,9 +388,9 @@ public class WebServerController {
      * @throws Exception
      */
     @RequestMapping(value = "/reply", method = RequestMethod.POST)
-    public ModelAndView reply(@RequestParam("messID") long messID, @RequestParam(value = "logbook", required = false) String logbookname, HttpServletRequest request, HttpServletResponse response)
+    public ModelAndView reply(@RequestParam("messID") long messID, @RequestParam("logbook") String logbookname, HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException, Exception {
-        logger.info("in submit reply.htm");
+        logger.info("in submit reply for logbook: "+logbookname);
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
         String clientlogbook = clientLogbook(logbookname, request);

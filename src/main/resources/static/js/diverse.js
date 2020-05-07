@@ -372,7 +372,12 @@ function refreshSA4Option (option_name, option_parent,element)
     var saSEL="";
     var saALL="";
     var samap;
-    var logbook=document.getElementById("logbookname").innerHTML;
+    var logbook="";
+    if(document.getElementById("logbookname") == null) { //user is not on the new entry page, but on the reply form
+        logbook = document.getElementById("replyTologbook").value;
+    } else {
+       logbook=document.getElementById("logbookname").innerHTML;
+    }
     //remove " logbook" substring from the label innerHTML text
     logbook=logbook.toString().slice(0,-8);
     //tell the post to be syncronous with the rest
