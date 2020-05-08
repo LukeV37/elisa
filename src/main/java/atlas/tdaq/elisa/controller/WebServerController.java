@@ -882,7 +882,7 @@ public class WebServerController {
         String username = (String) request.getAttribute("username");
         myModel.put("userLogged", username);
 
-        logger.debug("RemoteAddr: "+request.getRemoteAddr());
+        logger.debug("requestRemoteAddr###Host: "+request.getRemoteAddr()+" ### "+request.getRemoteHost()+ " and requestLocalAddr###LocalName: "+request.getLocalAddr()+" ### "+request.getLocalName());
         myModel.put("remHost", request.getRemoteAddr());
 
         myModel.put("authorName", request.getAttribute("full-name"));

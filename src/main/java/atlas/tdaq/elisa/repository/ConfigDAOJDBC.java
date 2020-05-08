@@ -863,7 +863,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
 
 	@Override
 	public String getLogbookName(int logbookid) {
-    	log.debug("and again lid:"+logbookid);
+    	log.trace("and again lid:"+logbookid);
     	final String sql = "select logbookname from LOGBOOK_CONFIG where LOGBOOKID = ? ";
     	try {
     		String lname=jdbcTemplateConfig.queryForObject(sql, String.class, logbookid);
