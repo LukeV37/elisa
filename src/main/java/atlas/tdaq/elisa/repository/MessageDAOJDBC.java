@@ -96,7 +96,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     @Cacheable("messages")
     @Override
     public Message getMessage(int logbookID, Long ID) throws DataAccessException {
-        log.debug("Retrieving from logbook " + logbookID + " the message ID= " + ID);
+        log.debug("Retrieving from logbook " + this.configDAO.getLogbookName(logbookID) + " the message ID= " + ID);
 
         String sql = "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                 "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
@@ -311,7 +311,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 //        /*********************************/
 
         for (String sa : m.getSystemAffected().getList()) {
-            log.info("System affected to insert: " + sa);
+            log.debug("System affected to insert: " + sa);
             String insert_sa =
                     "INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
                             "SELECT :LOGBOOK, :MESS_ID, 14, ATL2_STRING2ID_ATTR_OPT.ID, NULL " +
@@ -968,14 +968,14 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         if (optionsMetadata.isEmpty())
             return null;
         else
-            log.debug(optionsMetadata.size() + " options found from configuration for message type " + m.getMessageType());
+            log.trace(optionsMetadata.size() + " options found from configuration for message type " + m.getMessageType());
 
         // GET LIST OF ATTR_NAME IDS from atl2string2is_attr_name for the list of names above
         List<String> optionNames = new LinkedList<String>();
         for (OptionMetadata o : optionsMetadata)
             optionNames.add(o.getName().toUpperCase()); //REMEMBER THE UPPERCASE!!!
 
-        log.debug("Option names: " + StringUtils.join(optionNames, ", "));
+        log.debug(optionsMetadata.size() + " options found from configuration for message type " + m.getMessageType()+" Option names: " + StringUtils.join(optionNames, ", "));
 
         if (optionNames.isEmpty())
             return null;
@@ -986,7 +986,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
         if (optionNameIDs.isEmpty())
             return null;
-        log.debug("Option ids: " + StringUtils.join(optionNameIDs, ", "));
+        log.trace("Option ids: " + StringUtils.join(optionNameIDs, ", "));
 
 
         // GET from ATL2ATTRIBUTES THE LIST OF ATTRIBUTES options FOR MESS_ID MATCHING IDs above
@@ -996,7 +996,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 new OptionMapper());
 
 
-        log.debug("Evaluating inner options.");
+        log.trace("Evaluating inner options.");
 
         //For every Option search for innerOpions
         for (Option opt : options) {
@@ -1006,20 +1006,20 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             if (innerOptionsMetadata == null || innerOptionsMetadata.isEmpty())
                 continue;
             else
-                log.debug(innerOptionsMetadata.size() + " inner options found from configuration for option " + opt.getName());
+                log.trace(innerOptionsMetadata.size() + " inner options found from configuration for option " + opt.getName());
 
             // GET LIST OF ATTR_NAME IDS from atl2string2is_attr_name for the list of names above
             List<String> innerOptionNames = new LinkedList<String>();
             for (OptionMetadata o : innerOptionsMetadata)
                 innerOptionNames.add(o.getName().toUpperCase()); //REMEMBER THE UPPERCASE!!!
-            log.debug("Inner Option names: " + StringUtils.join(innerOptionNames, ", "));
+            log.trace("Inner Option names: " + StringUtils.join(innerOptionNames, ", "));
 
             if (innerOptionNames.isEmpty())
                 return null;
             List<Long> innerOptionNameIDs = namedParameterJdbcTemplateMsg.queryForList("SELECT ID FROM ATL2_STRING2ID_ATTR_NAME WHERE STR IN (:names)",
                     new MapSqlParameterSource().addValue("names", innerOptionNames),
                     Long.class);
-            log.debug("Inner Option ids: " + StringUtils.join(innerOptionNameIDs, ", "));
+            log.trace("Inner Option ids: " + StringUtils.join(innerOptionNameIDs, ", "));
 
             if (innerOptionNameIDs.isEmpty())
                 return null;
@@ -1028,7 +1028,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                             "FROM ATL2_ATTRIBUTES_VERBOSE WHERE LOGBOOK=:logbook AND MESS_ID =:mess_id AND  ATTR_NAME IN (:nameIDs) ",
                     new MapSqlParameterSource().addValue("logbook", m.getLogbook()).addValue("mess_id", m.getID()).addValue("nameIDs", innerOptionNameIDs),
                     new OptionMapper());
-            log.debug("Inner Option values: " + StringUtils.join(innerOptions, ", "));
+            log.trace("Inner Option values: " + StringUtils.join(innerOptions, ", "));
 
             /**
              * Ugly Workaround for uppercase option name
@@ -1398,7 +1398,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         priv_logbookID = logbookid;
         priv_extra_cols = extra_cols;
         //log.info("size of extra cols"+extra_cols.size());
-        log.debug("size of priv_extra cols " + priv_extra_cols.size());
+        log.trace("size of priv_extra cols " + priv_extra_cols.size());
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
             //this.getJdbcTemplate().setQueryTimeout(10); //in sec. 5 minutes; does not work
@@ -1575,7 +1575,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     long attach_id;
 
     public long retrieveLastAttachId() {
-        log.info("Getting last attach_id");
+        log.trace("Getting last attach_id");
 
         //need to block the Oracle table when getting the last id.
         String lastattachID =
@@ -1605,7 +1605,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
         try {
             attach_id = retrieveLastAttachId() + 1;
-            log.info("attach_id to use:" + attach_id);
+            log.debug("attach_id to use:" + attach_id);
             String sql = "INSERT INTO   ATL2_BLOB ( ATTACH_ID,DATA ) VALUES (?, ?) ";
             //String generatedColumns[] = {"ATTACH_ID"};
             PreparedStatement stmt = jdbcTemplateMsg.getDataSource().getConnection().prepareStatement(sql);
@@ -1733,7 +1733,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         long start1 = System.currentTimeMillis();
         List<Entry> thread_list = namedParameterJdbcTemplateMsg.query(sql, namedParameters, new EntryMapper());
-        log.info("getThreadID-query DB: " + (double) (System.currentTimeMillis() - start1) / 1000 + " sec");
+        log.debug("getThreadID-query DB: " + (double) (System.currentTimeMillis() - start1) / 1000 + " sec");
         long start2 = System.currentTimeMillis();
         for (Iterator<Entry> thit = (thread_list).iterator(); thit.hasNext(); ) {
             Entry thit_obj = thit.next();
@@ -1746,14 +1746,13 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 thit_obj.setOptions(new OptionList(options));
             }
         }
-        log.info("getThreadID-build objects: " + (double) (System.currentTimeMillis() - start2) / 1000 + " sec");
+        log.trace("getThreadID-build objects: " + (double) (System.currentTimeMillis() - start2) / 1000 + " sec");
 
         return thread_list;
     }
 
 
     public Entry getEntry(int logbookid, long id) {
-        log.info("get entry");
         priv_extra_cols.add("username");
         String sql =
                 "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
@@ -1918,7 +1917,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             if (ne.getSaArr()[i].startsWith("[")) {
                 ne.getSaArr()[i] = ne.getSaArr()[i].substring(1, ne.getSaArr()[i].length() - 1);
             }
-            log.info("SA insert " + ne.getSaArr()[i]);
+            log.debug("SA insert " + ne.getSaArr()[i]);
 
             String insert_sa =
                     "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
@@ -2155,7 +2154,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         boolean return_value = false;
         Atl2Metadata at = new Atl2Metadata();
         at.setDateTime(now());
-        log.info("actual id=" + newid + " in reply to id " + replyID);
+        log.debug("actual id=" + newid + " in reply to id " + replyID);
         //System.out.println("attach_id ? "+attach_id);
 
         String reply_metadata =
@@ -2316,7 +2315,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             if (e.getSaArr()[i].startsWith("[")) {
                 e.getSaArr()[i] = e.getSaArr()[i].substring(1, e.getSaArr()[i].length() - 1);
             }
-            log.info("SA reply " + e.getSaArr()[i]);
+            log.debug("SA reply " + e.getSaArr()[i]);
             String reply_sa =
                     "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
                             "SELECT :LOGBOOK, :MESS_ID, 14, ATL2_STRING2ID_ATTR_OPT.ID, NULL " +
@@ -2491,7 +2490,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
             idavailable = (long) namedParameterJdbcTemplateMsg.queryForObject(nextIDAvailable, namedParameters, Long.class);
-            log.info("From the query next id available=" + idavailable);
+            log.debug("From the query next id available=" + idavailable);
 
             long updatedID = saveNextId(logbookid, idavailable);
 
@@ -2509,7 +2508,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     }
 
     public long saveNextId(long logbookid, long nextid) {
-        log.info("Updating Atl2MidSequence with ID: " + (nextid + 1));
+        log.debug("Updating Atl2MidSequence with ID: " + (nextid + 1));
 
         String sql_update =
                 "UPDATE " +
@@ -2518,7 +2517,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         //SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
             int count = jdbcTemplateMsg.update(sql_update, (nextid + 1), logbookid);
-            log.info("Rows affected: " + count);
+            log.trace("Rows affected: " + count);
             //idavailable=nextid;
             //return idavailable;
             return count;

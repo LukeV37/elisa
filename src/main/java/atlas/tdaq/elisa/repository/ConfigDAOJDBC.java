@@ -803,11 +803,11 @@ public class ConfigDAOJDBC implements ConfigDAO{
 
         MapSqlParameterSource namedParameters = new MapSqlParameterSource("messType", messageType).addValue("optName", optionName);
 
-        log.debug("Looking for inner option for option name: "+optionName+", message type: "+messageType);
+        log.trace("Looking for inner option for option name: "+optionName+", message type: "+messageType);
 
         try{
             List<OptionMetadata> result = namedParameterJdbcTemplateConfig.query(sql, namedParameters, new OptionMetadataMapper());
-            log.debug("how many inner options:"+result.size());
+            log.trace("how many inner options:"+result.size());
             return result;
 
         }catch(EmptyResultDataAccessException erDAE){

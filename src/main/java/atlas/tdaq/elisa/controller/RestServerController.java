@@ -145,7 +145,7 @@ public class RestServerController {
     @GetMapping("retrievePresetSubject")
     public String retrievePresetSubject(@RequestParam("option_name") String option_name,@RequestParam("option_parent") String option_parent )
     {
-        logger.info("Get request for preset subject for option: "+option_name);
+        logger.debug("Get request for preset subject for option: "+option_name);
         String preset_subject;
         try {
             preset_subject=configDAO.getPresetSubject(option_name,option_parent);
@@ -163,7 +163,7 @@ public class RestServerController {
     @GetMapping("getAdditionalOptions")
     public List<String> getAdditionalOptions(@RequestParam("opt_parent") String opt_parent, @RequestParam("mt") String mt, HttpServletRequest request)
             throws ServletException, IOException {
-        logger.debug("opt_parent "+opt_parent);
+        logger.trace("opt_parent "+opt_parent);
         try{
             attrib=configDAO.getAdditionalOptions(opt_parent, mt);
         }catch(EmptyResultDataAccessException erDAE){
@@ -192,7 +192,7 @@ public class RestServerController {
     @GetMapping("retrievePresetSubOption")
     public List<String> retrievePresetSubOption(@RequestParam("option_name") String option_name)
     {
-        logger.debug("Request to retrieve preset sub-option for option: "+option_name);
+        logger.trace("Request to retrieve preset sub-option for option: "+option_name);
         List<String> presets;
         try {
             presets=configDAO.getPresetSubOption(option_name);
@@ -272,7 +272,7 @@ public class RestServerController {
             @RequestParam(value="L2names[]",required=false) String[] L2name,
             @RequestParam(value="L2values[]",required=false) String[] L2)
             throws ServletException, IOException {
-        logger.info("Request for checking email notification");
+        logger.trace("Request for checking email notification");
         String allrecip="";
 
         //get emails for MT specific, SA specific and for MT-Option specific
@@ -337,7 +337,7 @@ public class RestServerController {
 
     @GetMapping("searchEGroupByName")
     public String searchEGroupByName(FindEgroupByNameRequest request) {
-        logger.debug("in search request:"+request.getName());
+        logger.trace("in search request:"+request.getName());
         FindEgroupByNameResponse resp = soapClient.searchEgroupByName(request);
         if(resp.getError()!=null) {
             return resp.getError().getCode()+" : "+resp.getError().getMessage();
