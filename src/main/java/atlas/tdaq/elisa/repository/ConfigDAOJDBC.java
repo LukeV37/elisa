@@ -99,7 +99,8 @@ public class ConfigDAOJDBC implements ConfigDAO{
 		try {
 			List sas = namedParameterJdbcTemplateConfig.query(sql,namedParameters,new OneObjRowMapper());
 			//remove the additional square brackets []
-			List<String> clean_list=removeBrackets(sas);Collections.sort(clean_list, new SACustomComparator());			
+			List<String> clean_list=removeBrackets(sas);
+			if(logname.equals(DEFAULT_LOGBOOK_NAME)) Collections.sort(clean_list, new SACustomComparator());
 			return clean_list;
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	log.error(erDAE.getMessage());
