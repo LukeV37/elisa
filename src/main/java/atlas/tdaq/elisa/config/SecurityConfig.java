@@ -18,13 +18,15 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
-import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.authentication.*;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 import org.springframework.security.web.authentication.preauth.RequestHeaderAuthenticationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.LinkedHashMap;
 
 @Configuration
 @EnableWebSecurity
@@ -98,6 +100,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
     @Override
     protected void configure(HttpSecurity http) throws Exception {
 
@@ -114,12 +117,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          .antMatchers("/api/**").hasRole("API_USER")
          .antMatchers("/api/**").authenticated()
          .antMatchers("/**").authenticated();
-        // http.exceptionHandling().authenticationEntryPoint(authenticationEntryPoint);
 
-         //http.formLogin().successHandler(authenticationSuccessHandler);
-         //http.formLogin().failureHandler(authenticationFailureHandler);
          http.formLogin().loginPage("/login")
-                .defaultSuccessUrl("/index", true)
+                .defaultSuccessUrl("/index",false) //will not always redirect to the default entry page, but will use previous page before authentication
                 .failureUrl("/login?fail=true");
          http.logout()
                 .logoutSuccessUrl("/login")
@@ -127,61 +127,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             	.deleteCookies("JSESSIONID")
             	.permitAll();
         http.sessionManagement().invalidSessionUrl("/login?timeout=true");
-        http.csrf().disable();//.requestCache().disable(); // do not preserve original request before redirecting to login page as we will return status code instead of redirect to login page (this is important to disable otherwise session will be created on every request (not containing sessionId/authToken) to non existing endpoint aka curl -i -X GET 'http://localhost:8080/unknown')
-        http.exceptionHandling()
-                    //Actually Spring already configures default AuthenticationEntryPoint - LoginUrlAuthenticationEntryPoint
-                    //This one is REST-specific addition to default one, that is based on PathRequest
-                   // .defaultAuthenticationEntryPointFor(getRestAuthenticationEntryPoint(), new AntPathRequestMatcher("/api/**"));
-                   // .defaultAuthenticationEntryPointFor(authenticationEntryPoint, new AntPathRequestMatcher("/api/**"));
-                    .defaultAuthenticationEntryPointFor(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), new AntPathRequestMatcher("/api/**"));
-       /* private AuthenticationEntryPoint getRestAuthenticationEntryPoint() {
-            return new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
-        }
-        /*http.exceptionHandling()
-            .accessDeniedHandler((req, resp, ex) -> resp.setStatus(HttpServletResponse.SC_FORBIDDEN)) // if someone tries to access protected resource but doesn't have enough permissions
-            //.authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login")) ;*/
-        /*.authenticationEntryPoint((request, response, e) ->    // if someone tries to access protected resource without being authenticated (LoginUrlAuthenticationEntryPoint used by default)
-                {
-                    logger.info("request content_type:"+request.getContentType()+" accept "+request.getAttribute("Accept"));
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    //elisa_client_api python do not have a request content_type set, in this case we return xml
-                if(request.getContentType()==null ) {
-                    response.setContentType("application/xml");
-                    response.getWriter().write("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
-                            "<error_report><error>" +
-                            "<entry key=\"status\">"+HttpStatus.UNAUTHORIZED.value()+"</entry>" +
-                            "<entry key=\"code\">"+HttpStatus.UNAUTHORIZED+"</entry>" +
-                            "<entry key=\"message\">"+e.getMessage()+"</entry>" +
-                            "<entry key=\"developerMessage\">"+e.getMessage()+"</entry>" +
-                            "<entry key=\"moreInfoUrl\">mailto:atlas-tdaq-cc-wg@cern.ch</entry>" +
-                            "</error></error_report>");
-                }
-                else {
-                    if (request.getContentType().contains("application/json")) {
-                        response.setContentType("application/json");
-                        //response.getWriter().write(
-                        //new RestError.Builder().setStatus(HttpStatus.UNAUTHORIZED.value()).setCode(404).setMessage("Access denied: check credentials.").toString()
-                        //);
-                        response.getWriter().write(new JSONObject()
-                                .put("status", HttpStatus.UNAUTHORIZED.value())
-                                .put("code", HttpStatus.UNAUTHORIZED)
-                                .put("message", "Access denied: check credentials.")
-                                .put("developerMessage", "Access denied: check credentials.")
-                                .put("moreInfoUrl", "mailto:atlas-tdaq-cc-wg@cern.ch")
-                                .toString());
-                    } else if (request.getContentType().contains("application/xml")) {
-                        response.setContentType("application/xml");
-                        response.getWriter().write("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" +
-                            "<error_report><error>" +
-                            "<entry key=\"status\">"+HttpStatus.UNAUTHORIZED.value()+"</entry>" +
-                            "<entry key=\"code\">"+HttpStatus.UNAUTHORIZED+"</entry>" +
-                            "<entry key=\"message\">"+e.getMessage()+"</entry>" +
-                            "<entry key=\"developerMessage\">"+e.getMessage()+"</entry>" +
-                            "<entry key=\"moreInfoUrl\">mailto:atlas-tdaq-cc-wg@cern.ch</entry>" +
-                            "</error></error_report>");
-                    }
-                }
-                });*/
+        http.csrf().disable();
+        http.exceptionHandling().authenticationEntryPoint(new CustomAuthenticationEntryPoint());
 
         }
 }
