@@ -1670,10 +1670,10 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             long thid = (long) namedParameterJdbcTemplateMsg.queryForObject(sql, namedParameters, Long.class);
             return thid;
         } catch (EmptyResultDataAccessException erDAE) {
-            log.info(erDAE.getMessage());
+            log.trace(erDAE.getMessage());
             throw erDAE;
         } catch (DataAccessException eDAE) {
-            log.info(eDAE.getMessage());
+            log.trace(eDAE.getMessage());
             throw eDAE;
         }
 

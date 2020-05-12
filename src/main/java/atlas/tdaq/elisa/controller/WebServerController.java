@@ -122,7 +122,7 @@ public class WebServerController {
                 bean.setFile(multipartFile.getInputStream());
             } catch (IOException erDAE) {
                 logger.error("Exception in Controller: " + erDAE.getMessage());
-                throw erDAE;
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
             }
             files.add(bean);
 
@@ -154,10 +154,10 @@ public class WebServerController {
             ne.setHost_ip(remHost);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
         }
         //check logbook to be used for insertion
         logger.debug("new entry use logbook: "+ne.getLogbook());
@@ -183,10 +183,10 @@ public class WebServerController {
             ne.setOptions(new OptionList(options));
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
         }
         long nextidavailable = 0;
         try {
@@ -194,10 +194,13 @@ public class WebServerController {
             logger.info("Next message id available is " + nextidavailable);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+        }catch (NoSuchLogbookException e) {
+            logger.error("Exception in Controller: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
         }
         try {
             if (messageDAO.saveEntry(configDAO.getLogbookID(ne.getLogbook()), nextidavailable, ne) == true) {
@@ -207,21 +210,28 @@ public class WebServerController {
             }
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+        }catch (NoSuchLogbookException e) {
+            logger.error("Exception in Controller: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
         }
+
         try {
             Message message = messageDAO.getMessage(configDAO.getLogbookID(ne.getLogbook()), nextidavailable);
             emailUtils.createEmail(message);
 
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+        }catch (NoSuchLogbookException e) {
+            logger.error("Exception in Controller: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
         }
         if(ne.getLogbook()!=null)
             return new ModelAndView("redirect:display?logbook="+ne.getLogbook());
@@ -319,10 +329,12 @@ public class WebServerController {
                 }
             } catch (EmptyResultDataAccessException erDAE) {
                 logger.error("Exception in Controller: " + erDAE.getMessage());
-                //throw erDAE;
             } catch (DataAccessException eDAE) {
                 logger.error("Exception in Controller: " + eDAE.getMessage());
-                throw eDAE;
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+            }catch (NoSuchLogbookException e) {
+                logger.error("Exception in Controller: " + e.getMessage());
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
             }
         } else {
             logger.error("in controller update messid null");
@@ -366,10 +378,10 @@ public class WebServerController {
             salist = this.configDAO.getSA4LgName(clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
         }
         entryModel.put("salist", salist);
         return new ModelAndView("replyToEntry", entryModel);
@@ -420,7 +432,7 @@ public class WebServerController {
             	entry.setSaArr(sas);
             } else {
                 logger.error("Data Validation error: SA=null");
-                throw new Exception("Data Validation error: reply entry SystemAffected is NULL");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data validation error: SA for reply entry is NULL.");
             }
 
             if (request.getParameter("replyToAuthor") != null) {
@@ -428,20 +440,20 @@ public class WebServerController {
                 entry.setAuthor(request.getParameter("replyToAuthor"));
             } else {
                 logger.error("Data Validation error: replyToAuthor=NULL");
-                throw new Exception("Data Validation error: reply entry Author is NULL");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data Validation error: reply entry Author is NULL");
             }
             if (request.getParameter("replyToSubject") != null) {
                 entry.setSubject(request.getParameter("replyToSubject"));
             } else {
                 logger.error("Data Validation error: replyToSubject=NULL");
-                throw new Exception("Data Validation error: reply entry Subject is NULL");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data Validation error: reply entry Subject is NULL");
             }
 
             if (request.getParameter("replyToStatus") != null) {
                 entry.setStatus(request.getParameter("replyToStatus"));
             } else {
                 logger.error("Data Validation error: replyToStatus=NULL");
-                throw new Exception("Data Validation error: reply entry Status is NULL");
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data Validation error: reply entry Status is NULL");
             }
 
             try {
@@ -449,13 +461,13 @@ public class WebServerController {
 				entry.setOptions(new OptionList(options));
             } catch (EmptyResultDataAccessException erDAE) {
                 logger.error("Exception in Controller: " + erDAE.getMessage());
-                throw erDAE;
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
             } catch (DataAccessException eDAE) {
                 logger.error("Exception in Controller: " + eDAE.getMessage());
-                throw eDAE;
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
             } catch (Exception e) {
                 logger.error("Other exception: " + e.getMessage());
-                throw e;
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
             }
 
             String username = (String) request.getAttribute("username");
@@ -489,10 +501,13 @@ public class WebServerController {
                 //throw erDAE;
             } catch (DataAccessException eDAE) {
                 logger.error("Exception in Controller: " + eDAE.getMessage());
-                throw eDAE;
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+            } catch (NoSuchLogbookException e) {
+                logger.error("Exception in Controller: " + e.getMessage());
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
             } catch (Exception e) {
                 logger.error("Other exception: " + e.getMessage());
-                throw e;
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
             }
 
         } else {
@@ -523,8 +538,12 @@ public class WebServerController {
             threadID = messageDAO.getEntryThID(this.configDAO.getLogbookID(clientlogbook), messID);
             logger.info("Get threadID " + threadID +" from logbook "+ clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
-            logger.info(erDAE.getMessage());
-            throw new NoMessageFoundException("No message found with id " + messID);
+            logger.error("No message found with ID "+messID);
+            //throw new NoMessageFoundException("No message found with ID " + messID);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No message found with ID " + messID,erDAE);
+        } catch (NoSuchLogbookException e) {
+            logger.error("Exception in Controller: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
         }
 
         long startTime = System.currentTimeMillis();
@@ -820,11 +839,15 @@ public class WebServerController {
             }
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+        } catch (Exception e) {
+            logger.error("Other: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
         }
+
 
         try {
             List<Entry> entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
@@ -834,11 +857,18 @@ public class WebServerController {
 
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+        }catch (NoSuchLogbookException e) {
+            logger.error("Exception in Controller: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }catch (Exception e) {
+            logger.error("Other: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
         }
+
         if(clientlogbook!=null)
             return new ModelAndView("redirect:display?logbook="+clientlogbook+"&search_on=" + true);
         else
@@ -906,10 +936,13 @@ public class WebServerController {
             }
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+        } catch (NoSuchLogbookException e) {
+            logger.error("Exception in Controller: " + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
         }
 
         //myModel.put("entries",entrList);
@@ -918,10 +951,10 @@ public class WebServerController {
             mtlist = this.configDAO.getMT4LgName(clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
         }
         myModel.put("mt_list", mtlist);
 
@@ -932,10 +965,10 @@ public class WebServerController {
             salist = this.configDAO.getSA4LgName(clientlogbook);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw erDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw eDAE;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
         }
 
         myModel.put("salist", salist);
