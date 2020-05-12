@@ -2,17 +2,17 @@
 <%-- should bring up a window with the exception message and then redirect--%>
 <html>
 <script type="text/javascript" language="javascript" src="js/jquery.js"></script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 
 <head>
 <title>ELisA Logbook: Index</title>
 <meta http-equiv="X-UA-Compatible" content="IE=9">
-<link rel="shortcut icon" type="image/ico" href="images/favicon.ico?ver=<fmt:message key="versionNumber"/>">
+<link rel="shortcut icon" type="image/ico" href="images/favicon.ico?ver=<fmt:message key="version"/>">
 </head>
-<link href="themes/alina/jquery-ui-1.8.24.custom.css?ver=<fmt:message key="versionNumber"/>" rel="stylesheet" type="text/css">
-<link href="css/elisaTopPage.css?ver=<fmt:message key="versionNumber"/>" rel="stylesheet" type="text/css">
-<script type="text/javascript" language="javascript" src="js/jquery.js?ver=<fmt:message key="versionNumber"/>"></script>
-<script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js?ver=<fmt:message key="versionNumber"/>"></script>
+<link href="themes/alina/jquery-ui-1.8.24.custom.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
+<link href="css/elisaTopPage.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
+<script type="text/javascript" language="javascript" src="js/jquery.js?ver=<fmt:message key="version"/>"></script>
+<script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js?ver=<fmt:message key="version"/>"></script>
 <script>
 $(window).load(function() {
 	$("input:button").button();

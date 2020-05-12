@@ -10,13 +10,13 @@
    </title>
    <meta http-equiv="X-UA-Compatible" content="IE=9">
    <link rel="shortcut icon" type="image/ico"
-	href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
+	href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
    <link rel="stylesheet" type="text/css" 
-	href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
+	href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
    <link rel="stylesheet" type="text/css"
- 	href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
+ 	href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
    <link rel="stylesheet" type="text/css"
- 	href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>">
+ 	href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
 </head>
 <body id="dt_example" class="example_alt_pagination" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
    <img id="logoimg" src="<c:url value="/images/logoELISA.gif" />" />
@@ -249,10 +249,10 @@
 	</div>  
   </div> <c:out value="${now}"/>
   <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.dataTables.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.dataTables.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
 <!--<script src="webjars/sockjs-client/sockjs.min.js"></script>
@@ -1723,10 +1723,10 @@ function checkEnable(radioObj){
 </script>
 <!--Script is blocking all the other scripts to load before the onload event thus adding waiting time
   <script type="text/javascript" src="https://its.cern.ch/jira/s/en_US-az7p2c/733/82/1.1.1/_/download/batch/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector.js?collectorId=7ff66113"></script>		-->	
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>	  
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" src="js/jquery-ui-tabs.js"></script>
-<script type="text/javascript" charset="utf-8" src="<c:url value="/js/ColVis.js"><c:param name="ver"><fmt:message key="versionNumber"/></c:param></c:url>"></script>
+<script type="text/javascript" charset="utf-8" src="<c:url value="/js/ColVis.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" src="js/jquery.tooltip.js"></script>
 </body> 
 </html>
