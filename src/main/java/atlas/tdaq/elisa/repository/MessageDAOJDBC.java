@@ -7,6 +7,7 @@ import java.io.OutputStream;
 import java.sql.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.Date;
@@ -720,13 +721,16 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     }
 
     @Override
-    public String updateMessageDate(int logbookid, Long messageID, String newDateTime) throws ParseException {
+    public String updateMessageDate(int logbookid, Long messageID, String newDateTime) {
+        //get the date-time in SQL format from cmdline and transform it to Oracle format
+        DateTimeFormatter currentformat = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+        DateTimeFormatter oracleformat = DateTimeFormatter.ofPattern(DATE_FORMAT);
+        LocalDateTime datetime = LocalDateTime.parse(newDateTime, currentformat);
+        String output = datetime.format(oracleformat);
 
-
-            SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT);
-            Date parsedDate = dateFormat.parse(newDateTime);
-            java.sql.Timestamp sqlTimestamp = new java.sql.Timestamp(parsedDate.getTime());
-            try {
+        LocalDateTime newdatetime = LocalDateTime.parse(output,oracleformat);
+        java.sql.Timestamp sqlTimestamp = Timestamp.valueOf(newdatetime);
+        try {
             namedParameterJdbcTemplateMsg.update("UPDATE atl2_metadata SET DATE_TIME = :DATE_TIME where MESS_ID = :ID AND LOGBOOK=:LOGBOOKID",
                 new MapSqlParameterSource().addValue("ID", messageID).addValue("DATE_TIME", sqlTimestamp).addValue("LOGBOOKID", logbookid));
             } catch (EmptyResultDataAccessException erDAE) {

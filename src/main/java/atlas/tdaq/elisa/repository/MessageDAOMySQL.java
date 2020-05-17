@@ -40,6 +40,8 @@ import java.io.OutputStream;
 import java.sql.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.*;
 
@@ -483,15 +485,16 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     }
 
     @Override
-    public String updateMessageDate(int logbookid, Long messageID, String newdatetime) throws ParseException, EmptyResultDataAccessException,DataAccessException {
+    public String updateMessageDate(int logbookid, Long messageID, String newdatetime) throws EmptyResultDataAccessException,DataAccessException {
 
         String update_metadata =
                 "update D_MESSAGES set date_time=:DATE_TIME " +
                         "where logbook_id=:LOGBOOK and message_id=:MESS_ID ";
 
-            SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT);
-            Date parsedDate = dateFormat.parse(newdatetime);
-            java.sql.Timestamp sqlTimestamp = new java.sql.Timestamp(parsedDate.getTime());
+        DateTimeFormatter sqlformat = DateTimeFormatter.ofPattern(DATE_FORMAT);
+        LocalDateTime datetime = LocalDateTime.parse(newdatetime, sqlformat);
+        java.sql.Timestamp sqlTimestamp = Timestamp.valueOf(datetime);
+
             try {
                 int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
                         .addValue("LOGBOOK", logbookid)
