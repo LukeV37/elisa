@@ -1201,7 +1201,7 @@ public class APIRestController {
         
         Message replyTo = null;
         
-        log.debug("Username: "+username+", Full name: "+displayname);
+        log.trace("Username: "+username+", Full name: "+displayname);
 
         /**
          * Set up server side parameters
@@ -1224,7 +1224,7 @@ public class APIRestController {
         long t = date.getTime();
         java.sql.Date sqlDate = new java.sql.Date(t);
         java.sql.Timestamp sqlTimestamp = new java.sql.Timestamp(t);
-        log.debug(sqlTimestamp);
+        log.trace(sqlTimestamp);
         
         m.setDate(sqlTimestamp);
         
@@ -1366,7 +1366,7 @@ public class APIRestController {
         Message new_message = messageDAO.createMessage(m);
         if (new_message !=null){
 			/*websockets notification sent*/
-			log.info("I should send notification here");
+			log.trace("I should send ws notification here");
 			notificationService.notify("New entry available!");
 		}
 

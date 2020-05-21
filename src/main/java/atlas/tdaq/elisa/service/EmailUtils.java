@@ -33,9 +33,9 @@ public class EmailUtils {
         Email email_obj=new Email();
         
         //get emails for MT specific, SA specific and for MT-Option specific
-        log.debug("mt "+entry.getMessageType() +" logbook "+entry.getLogbook());
+        log.debug("create entry with MT "+entry.getMessageType() +" in logbook "+entry.getLogbook());
         String MTemailRecipients=configurationDAO.getEmailrecipientsByMTName(entry.getMessageType());
-        log.debug("getEmailrecipientsByMTName " +MTemailRecipients);
+        log.trace("getEmailrecipientsByMTName " +MTemailRecipients);
         String SAemailRecipients="";
         String presetEmailRecipients="";
         String sa=entry.getSystemAffectedAsString();
@@ -44,19 +44,19 @@ public class EmailUtils {
         for (int i=0; i < eachSA.length; i++){
              eachSA[i]=eachSA[i].trim();
              String SAemail=configurationDAO.getEmailrecipientsBySAName(eachSA[i]);
-             log.debug("SAName " +eachSA[i]+" getEmailrecipientsBySAName " +SAemail);            
+             log.trace("SAName " +eachSA[i]+" getEmailrecipientsBySAName " +SAemail);
              if(SAemail!=null){
                  SAemailRecipients=SAemailRecipients.concat(SAemail).concat(", ");}
         }
         
         if(entry.getOptionalAttributes()!=null){
         for(Option o:entry.getOptionalAttributes().getList()) {
-            log.debug("o.getName() "+o.getName()+" o.getValue() "+o.getValue());
+            log.trace("o.getName() "+o.getName()+" o.getValue() "+o.getValue());
             presetEmailRecipients=presetEmailRecipients.concat(configurationDAO.getPresetEmailrecipients(o.getName(),o.getValue(),entry.getMessageType()));
             presetEmailRecipients=presetEmailRecipients.concat(", ");                        
         }
         }
-        log.debug("presetEmailRecipients " +presetEmailRecipients);     
+        log.trace("presetEmailRecipients " +presetEmailRecipients);
         String allrecip="";
         if(MTemailRecipients!=null) allrecip=SAemailRecipients.concat(MTemailRecipients); else allrecip=SAemailRecipients;
         if(!presetEmailRecipients.isEmpty()) allrecip=allrecip.concat(", ").concat(presetEmailRecipients);
