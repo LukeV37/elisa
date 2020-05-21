@@ -3,13 +3,12 @@ package atlas.tdaq.elisa.controller;
 import atlas.tdaq.elisa.model.*;
 import atlas.tdaq.elisa.repository.*;
 import atlas.tdaq.elisa.service.*;
-import net.bytebuddy.dynamic.scaffold.MethodGraph;
-import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
@@ -21,8 +20,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
-
-//import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
@@ -30,6 +27,7 @@ import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
 //@RequestMapping("/")
@@ -61,6 +59,9 @@ public class WebServerController {
 
     @Autowired
     private MessageDAO messageDAO;
+
+    @Autowired
+    private SessionRegistry sessionRegistry;
 
     @GetMapping("/")
     public ModelAndView mainredirect()
@@ -887,26 +888,25 @@ public class WebServerController {
      */
     @RequestMapping(value = "/display", method = RequestMethod.GET)
     public ModelAndView defaultList(@RequestParam(value = "logbook", required = false) String logbookname, @RequestParam(value = "search_on", required = false) boolean search_on, HttpServletRequest request, HttpServletResponse response) {
-        response.setHeader("Cache-Control", "max-age=0, no-cache, no-store");
-        response.setHeader("Pragma", "no-cache");
-        response.setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
+        //response.setHeader("Cache-Control", "max-age=0, no-cache, no-store");
+        //response.setHeader("Pragma", "no-cache");
+        //response.setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
         Map<String, Object> myModel = new HashMap<String, Object>();
 
-        //String serverIP = request.getLocalAddr();
-        //logger.debug("serverIP " + serverIP);
+        /*if(sessionRegistry.getAllPrincipals().size() != 0) {
+            logger.info("ACTIVE USER: " + sessionRegistry.getAllPrincipals().size());
+            myModel.put("activeuser",  sessionRegistry.getAllPrincipals().size());
+        }
+        else
+            logger.warn("EMPTY" );*/
+        List<String> activeusers = sessionRegistry.getAllPrincipals().stream()
+                .filter(u -> !sessionRegistry.getAllSessions(u, false).isEmpty())
+                .map(Object::toString)
+                .collect(Collectors.toList());
+        myModel.put("activeuser",activeusers.size());
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
         String clientlogbook = clientLogbook(logbookname, request);
-
-        //just for info purpose print baseURL; will be passed to Email object in insert, update and replyTo methods
-    	/*String requestURL = request.getRequestURL().toString();
-        if(requestURL!=null) logger.debug("request.getRequestURL(): "+requestURL);
-        String baseURL="";
-        if(request.getServletPath()!=null) {
-        	//logger.debug("request.getServletPath(): "+request.getServletPath());
-        	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
-        	//logger.debug("baseURL: "+baseURL);
-        } */
 
         //user information is set by the UserInterceptor running before any request handler.
         String username = (String) request.getAttribute("username");

@@ -246,8 +246,8 @@
 	</div>	
 
 	</div>  
-  </div> <c:out value="${now}"/>
-  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText><a id="changeLogLink">ELisA v<fmt:message key="version"/>-<fmt:message key="release"/></a>
+  </div> <c:out value="${now}"/> Active users:${activeuser}
+	  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText><a id="changeLogLink"><b>ELisA v<fmt:message key="version"/>-<fmt:message key="release"/></b></a>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.dataTables.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>

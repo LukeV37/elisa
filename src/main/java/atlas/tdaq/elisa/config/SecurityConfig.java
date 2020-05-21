@@ -16,12 +16,16 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.authentication.*;
+import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 import org.springframework.security.web.authentication.preauth.RequestHeaderAuthenticationFilter;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
@@ -93,12 +97,22 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) throws Exception {
-    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**", "/webjars/**", "/actuator/loggers/**");
+    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**");
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
+    }
+
+    @Bean
+    public HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
     }
 
     @Override
@@ -107,7 +121,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.addFilter(requestHeaderAuthenticationFilter());
         http.httpBasic().and().authorizeRequests()
 //        .anyRequest().permitAll() //this is to test server without authentication; comment out anyRequest().authenticated()
-         .antMatchers("/actuator/loggers").permitAll()
          .antMatchers("/login").permitAll()
          .antMatchers("/api/mt").permitAll()
          .antMatchers("/api/sa").permitAll()
@@ -117,7 +130,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          .antMatchers("/api/**").hasRole("API_USER")
          .antMatchers("/api/**").authenticated()
          .antMatchers("/**").authenticated();
-
+         http.authorizeRequests().antMatchers("/webjars/**").permitAll();
+         http.authorizeRequests().antMatchers("/actuator/**").permitAll();
          http.formLogin().loginPage("/login")
                 .defaultSuccessUrl("/index",false) //will not always redirect to the default entry page, but will use previous page before authentication
                 .failureUrl("/login?fail=true");
@@ -126,9 +140,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             	.invalidateHttpSession(true)
             	.deleteCookies("JSESSIONID")
             	.permitAll();
-        http.sessionManagement().invalidSessionUrl("/login?timeout=true");
+        http.sessionManagement().invalidSessionUrl("/login?timeout=true").maximumSessions(1).sessionRegistry(sessionRegistry());
         http.csrf().disable();
         http.exceptionHandling().authenticationEntryPoint(new CustomAuthenticationEntryPoint());
-
         }
 }
