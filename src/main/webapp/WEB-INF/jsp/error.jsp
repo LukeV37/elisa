@@ -26,13 +26,10 @@
     <c:set var="errmsg" value="${message}"/>
     <c:if test="${fn:contains(errmsg, 'There is no such a logbook ')}">
     <script type="text/javascript" language="javascript" src="js/jquery.js?ver=<fmt:message key="version"/>"></script>
-    <script type="text/javascript" language="javascript"
-            src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-    <link href="themes/alina/jquery-ui-1.8.24.custom.css?ver=<fmt:message key="version"/>" rel="stylesheet"
-          type="text/css">
+    <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+    <link href="themes/alina/jquery-ui-1.8.24.custom.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
     <link href="css/elisaTopPage.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
-    <script type="text/javascript" language="javascript"
-            src="js/jquery-ui-1.8.24.custom.min.js?ver=<fmt:message key="version"/>"></script>
+    <script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js?ver=<fmt:message key="version"/>"></script>
     <script>
         $(window).load(function() {
 	        $("input:button").button();
