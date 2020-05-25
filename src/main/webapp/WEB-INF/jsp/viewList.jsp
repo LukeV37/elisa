@@ -1216,7 +1216,7 @@ function tab_optimizeSize()
 		});
 		
 		$("div.toolbarTableManip").html("\
-				<input type='image' src='<c:url value='/images/refresh.png'></c:url>' height='22px;' class='tableButton' value='Refresh table' onclick='window.location.reload(false)' title='Reload data table'/>");
+				<input type='image' src='<c:url value='/images/refresh.png'></c:url>' height='22px;' class='tableButton' value='Refresh table' onclick='location.href=\"display?logbook="+"${logbookName}"+"\"' title='Reload data table'/>");
 
 		$("div.toolbarFlatTableManip").html("\
 						<input type='image' src='<c:url value='/images/viewthread.png'></c:url>' height='22px;' class='tableButton' value='ExpandAll' onclick='expandAll()' title='Expand all rows on page'/>\

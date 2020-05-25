@@ -893,12 +893,6 @@ public class WebServerController {
         //response.setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
         Map<String, Object> myModel = new HashMap<String, Object>();
 
-        /*if(sessionRegistry.getAllPrincipals().size() != 0) {
-            logger.info("ACTIVE USER: " + sessionRegistry.getAllPrincipals().size());
-            myModel.put("activeuser",  sessionRegistry.getAllPrincipals().size());
-        }
-        else
-            logger.warn("EMPTY" );*/
         List<String> activeusers = sessionRegistry.getAllPrincipals().stream()
                 .filter(u -> !sessionRegistry.getAllSessions(u, false).isEmpty())
                 .map(Object::toString)
