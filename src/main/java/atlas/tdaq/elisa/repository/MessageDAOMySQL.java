@@ -399,17 +399,28 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             if (qp.getAuthor() != null)
                 criteria.add(" LOWER(D_MESSAGES.AUTHOR) LIKE LOWER('%" + qp.getAuthor() + "%') ");
             if (qp.getUsername() != null)
-                criteria.add("D_MESSAGES.USERN='" + qp.getUsername() + "'");
-            if (qp.getSystemAffected() != null)
-                criteria.add("REGEXP_LIKE(SYSTEM_AFFECTED.SYSTEM_AFFECTED, '.*" + qp.getSystemAffected() + ".*')");
+                criteria.add("D_MESSAGES.USERNAME='" + qp.getUsername() + "'");
+            if (qp.getSystemAffected() != null) {
+                if(qp.getSystemAffected().contains(",")) {
+                    String[] sa = qp.getSystemAffected().split(",");
+                    String tmp = " (";
+                    for (int i = 0; i < sa.length; i++) {
+                        tmp = tmp.concat(" SYSTEM_AFFECTED.sa_name='" + sa[i] + "'");
+                        if (i < sa.length - 1) tmp = tmp.concat(" OR ");
+                    }
+                    tmp = tmp.concat(" )");
+                    criteria.add(tmp);
+                }
+                else
+                    criteria.add("SYSTEM_AFFECTED.sa_name='" + qp.getSystemAffected() + "'");
+            }
             if (qp.getMessageType() != null)
-                criteria.add("MESSAGE_TYPE='" + qp.getMessageType() + "'");
+                criteria.add("MESSAGE_TYPE.mt_name='" + qp.getMessageType() + "'");
             if (qp.getSubject() != null)
                 criteria.add(" LOWER(D_MESSAGES.SUBJECT) LIKE LOWER('%" + qp.getSubject() + "%') ");
             if (qp.getText() != null)
                 criteria.add(" LOWER(D_MESSAGES.body) LIKE LOWER('%" + qp.getText() + "%') ");
-            //if (qp.getRunNumber() != null)
-            //    criteria.add(" MESSAGE_TYPE='DQSummary' AND upper(D_MESSAGES.RUNNUMBER) LIKE '%" + qp.getRunNumber() + "%'");
+
 
             //Please note the data interval is handled directly in the SQL query below
             //BUG fix for default months interval that is filled in anyway

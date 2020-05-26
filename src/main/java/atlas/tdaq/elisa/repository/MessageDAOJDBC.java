@@ -576,8 +576,20 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 criteria.add(" LOWER(ATTRIBUTES.AUTHOR) LIKE LOWER('%" + qp.getAuthor() + "%') ");
             if (qp.getUsername() != null)
                 criteria.add("ATTRIBUTES.USERN='" + qp.getUsername() + "'");
-            if (qp.getSystemAffected() != null)
-                criteria.add("REGEXP_LIKE(ATTRIBUTES.SYSTEM_AFFECTED, '.*" + qp.getSystemAffected() + ".*')");
+            if (qp.getSystemAffected() != null) {
+                if(qp.getSystemAffected().contains(",")) {
+                    String[] sa = qp.getSystemAffected().split(",");
+                    String tmp = " (";
+                    for (int i = 0; i < sa.length; i++) {
+                        tmp = tmp.concat(" ATTRIBUTES.SYSTEM_AFFECTED='" + sa[i] + "'");
+                        if (i < sa.length - 1) tmp = tmp.concat(" OR ");
+                    }
+                    tmp = tmp.concat(" )");
+                    criteria.add(tmp);
+                }
+                else
+                    criteria.add("ATTRIBUTES.SYSTEM_AFFECTED='" + qp.getSystemAffected() + "'");
+            }
             if (qp.getMessageType() != null)
                 criteria.add("MESSAGE_TYPE='" + qp.getMessageType() + "'");
             if (qp.getSubject() != null)
