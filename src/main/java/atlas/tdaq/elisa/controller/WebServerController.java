@@ -4,6 +4,7 @@ import atlas.tdaq.elisa.model.*;
 import atlas.tdaq.elisa.repository.*;
 import atlas.tdaq.elisa.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
@@ -35,9 +36,11 @@ public class WebServerController {
 
     protected final Logger logger = LogManager.getLogger(getClass());
     private int xmonths;
-    private int def_rlimit = 500;
-    private int def_xmonths = 6;
-    //private List<Entry> entrList;
+    @Value("${elisa.default.entries.limit}")
+    private int def_rlimit;
+    @Value("${elisa.default.months.interval}")
+    private int def_xmonths;
+
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
 
@@ -166,8 +169,12 @@ public class WebServerController {
         //TO DO: when to set it invalid??
         ne.setValid("valid");
 
+        //convert to latin1
+        String body_latin = new String(ne.getBody().getBytes("UTF-8"), "ISO-8859-1");
+        logger.info("body_latin "+body_latin);
         //html2markdown body before inserting to DB
-        String markdown = utils.cleanhtml2markdown(ne.getBody());
+        String markdown = utils.cleanhtml2markdown(body_latin);
+        //String markdown = utils.cleanhtml2markdown(ne.getBody());
         logger.debug("markdown text: " + markdown);
         ne.setBody(markdown);
 
@@ -925,7 +932,7 @@ public class WebServerController {
                 }
             } else {
                 logger.trace("No entries list available yet for user '" + username + "', get data from DB.");
-                entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), this.def_xmonths, this.def_rlimit);
+                entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
                 this.userDefaultList.put(username, entrList);
             }
         } catch (EmptyResultDataAccessException erDAE) {

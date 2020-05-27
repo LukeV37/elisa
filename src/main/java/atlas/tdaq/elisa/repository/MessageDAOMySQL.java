@@ -953,7 +953,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
             "and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL " + interval + " month) group by D_MESSAGES.MESSAGE_ID LIMIT " + rowlimit;
         }
-        if (rowlimit == 0) {
+        else if (rowlimit == 0) {
             metadataSql =
           "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
             "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
@@ -972,6 +972,17 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             "and D_MESSAGES.logbook_id=:LOGBOOK " +
             "group by D_MESSAGES.message_id "; */
         }
+        else if (interval == 0) {
+            metadataSql =
+                    "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
+                            "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
+                            "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY " +
+                            "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
+                            "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
+                            "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
+                            "group by D_MESSAGES.MESSAGE_ID LIMIT " + rowlimit;
+        }
+
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         priv_extra_cols.clear();
         try {
