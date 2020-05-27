@@ -982,7 +982,6 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                             "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
                             "group by D_MESSAGES.MESSAGE_ID LIMIT " + rowlimit;
         }
-
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         priv_extra_cols.clear();
         try {

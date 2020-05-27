@@ -1587,7 +1587,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                             "ON MESSAGE.MESS_ID = ATTRIBUTES.MESS_ID " +
                             "WHERE rownum <= " + rowlimit;
         }
-
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         priv_extra_cols.clear();
         try {

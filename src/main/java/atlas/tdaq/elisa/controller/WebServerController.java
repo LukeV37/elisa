@@ -169,7 +169,7 @@ public class WebServerController {
         //TO DO: when to set it invalid??
         ne.setValid("valid");
 
-        //convert to latin1
+        //convert to latin1 - not sure it does something.
         String body_latin = new String(ne.getBody().getBytes("UTF-8"), "ISO-8859-1");
         logger.info("body_latin "+body_latin);
         //html2markdown body before inserting to DB
