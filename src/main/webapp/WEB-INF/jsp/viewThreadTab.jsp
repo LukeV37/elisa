@@ -126,21 +126,14 @@ function loadPrev(th) {
 			   <div id="sec${status.index}" class="fullview ui-widget ui-corner-all">
 			   		<div class="pre_but">
 			     		<input type="button" value="Info" onclick="change_info('${status.index}')"/>
-			     		<c:if test="${Ddisplay==0}">
-			   			<input type="button" value="Edit" onclick="messEdit(${displayEntry.id})"/>
-			     		<input type="button" value="Reply" onclick="messReply(${displayEntry.id})"/>
-			     		</c:if>
-			     		<c:if test="${Ddisplay!=0}">
-							<c:if test="${param.logbook!=null}">
+						<c:if test="${param.logbook!=null}">
 							<input type="button" value="Edit"  onclick="location.href='${pageContext.request.contextPath}/edit/'+${displayEntry.id}+'?logbook=${param.logbook}'" title="Edit this entry"/>
 							<input type="button" value="Reply" onclick="location.href='${pageContext.request.contextPath}/replyTo/'+${displayEntry.id}+'?logbook=${param.logbook}'" title="Reply to this entry"/>
-							</c:if>
-							<c:if test="${param.logbook==null}">
+						</c:if>
+						<c:if test="${param.logbook==null}">
 							<input type="button" value="Edit"  onclick="location.href='${pageContext.request.contextPath}/edit/'+${displayEntry.id}+''" title="Edit this entry"/>
 							<input type="button" value="Reply" onclick="location.href='${pageContext.request.contextPath}/replyTo/'+${displayEntry.id}+''" title="Reply to this entry"/>
-							</c:if>
 						</c:if>
-			     		
 			     	</div>
 			     		<!--Text-->
 			     		<c:if test="${displayEntry.hasAttachments == true}">

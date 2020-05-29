@@ -378,14 +378,14 @@ function tab_optimizeSize()
 		$.ajaxSetup({async: true}); 				
 				
 		var bodyStr = txt;
-		var args = aData[4]+",\'"+logbookName+"\'";
+		//var args = aData[4]+",\'"+logbookName+"\'";
 		var wHeight=$(window).height();	
 		//change details display
 		var sOut = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;">';
 		sOut += '<tr>';
 		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:3%;white-space:normal;">'+
-		'<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply('+args+')\"/>'+
-		'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit('+args+')\"/></td>';
+		'<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply('+aData[4]+')\"/>'+
+		'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit('+aData[4]+')\"/></td>';
 		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:'+wHeight*0.8+';">'+'<b><u>Subject</u>: '+aData[8]+'</b>'+bodyStr+'</div></td>';
 		if(filename.toString().length!=0){
 			sOut += '<td class="tddetails" valign="top" style="width:35%;white-space:normal;">';
@@ -1369,18 +1369,15 @@ function tab_optimizeSize()
 
 		$('#messDisplay').click(function() {
 		    var messID=document.getElementById('entryID').value;
-		    var logbook=${logbookName};
-		    messDisplay(messID,logbook);
+			messDisplay(messID);
 		});
 		$('#messReply').click(function() {
 		    var messID=document.getElementById('entryID').value;
-		    var logbook=${logbookName};
-		    messReply(messID,logbook);
+		    messReply(messID);
 		});
 		$('#messEdit').click(function() {
 		    var messID=document.getElementById('entryID').value;
-		    var logbook=${logbookName};
-		    messEdit(messID,logbook);
+		    messEdit(messID);
 		});
 
 		var globalUploadFileSize=0;
@@ -1494,36 +1491,25 @@ function tab_optimizeSize()
 		});
 	}); //end document.ready()
 	
-function messDisplay(messID,logbookname) {
-	  if(messID != "") {			
-			var r=window.open('display/'+messID+'?logbook='+logbookname,'displaywindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
-			r.moveTo(100, 200);
-			r.focus();			
-			return false;
-		  }
-		  else 
-			alert("Please specify a valid message ID");
+function messDisplay(messID) {
+	if(messID != "") {
+		var win = window.open("display/" + messID + "?logbook=" + "${logbookName}", "_blank");
+		win.focus();
+	} else alert ("Please specify a valid message ID");
 }
 
-function messReply(messID,logbookname) {
-	  if(messID != "") {			
-			var r=window.open('replyTo/'+messID+'?logbook='+logbookname,'myreplywindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
-			r.moveTo(100, 200);
-			r.focus();			
-			return false;
-		  }
-		  else 
-			alert("Please specify a valid message ID");
+function messReply(messID) {
+	if(messID != "") {
+		var win = window.open("replyTo/" + messID + "?logbook=" + "${logbookName}", "_blank");
+		win.focus();
+	} else alert("Please specify a valid message ID");
 }
 
-function messEdit(messID,logbookname) {
-	  if(messID != "") {			
-		var w=window.open('edit/'+messID+'?logbook='+logbookname,'myeditwindow','width=1000,height=800,toolbar=0,location=0,directories=0,status=0,menubar=0,scrollbars=yes,copyhistory=no,resizable=yes');
-		w.focus();			
-		return false;
-	  }
-	  else 
-		alert("Please specify a valid message ID");
+function messEdit(messID) {
+	if(messID != "") {
+		var win = window.open("edit/" + messID + "?logbook=" + "${logbookName}", "_blank");
+		win.focus();
+	} else alert("Please specify a valid message ID");
 }
 $(function() {
 	var dates = $( "#from, #to" ).datepicker({
