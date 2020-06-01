@@ -27,6 +27,8 @@ import org.apache.logging.log4j.LogManager;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -305,9 +307,7 @@ public class WebServerController {
                 logger.info("in controller update.htm body " + request.getParameter("editBody") + "And timestamp automatic is:" + request.getParameter("insertAutomTimestamp"));
                 String addBody = request.getParameter("editBody");
                 if (request.getParameter("insertAutomTimestamp") != null) {
-                    Calendar cal = Calendar.getInstance();
-                    SimpleDateFormat sdf = new SimpleDateFormat("[dd-MM-YYYY HH:mm:ss]");
-                    addBody = sdf.format(cal.getTime()) + "<br/>" + addBody;
+                    addBody = "["+LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY HH:mm:ss")) + "]<br/>" + addBody;
                 }
                 String origBody = utils.markdown2html(entry.getBody());
                 String html = origBody + "<br/>" + addBody;

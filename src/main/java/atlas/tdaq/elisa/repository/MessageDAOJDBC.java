@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.sql.*;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -39,7 +38,6 @@ import atlas.tdaq.elisa.model.*;
 import org.springframework.util.FileCopyUtils;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Iterator;
 
 
@@ -2488,15 +2486,11 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     }
 
     public static String now() {
-        Calendar cal = Calendar.getInstance();
-        SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT);
-        return sdf.format(cal.getTime());
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT));
     }
 
     public static String nowTrimmed() {
-        Calendar cal = Calendar.getInstance();
-        SimpleDateFormat sdf = new SimpleDateFormat(DATE_FORMAT_Trim);
-        return sdf.format(cal.getTime());
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern(DATE_FORMAT_Trim));
     }
 
 
