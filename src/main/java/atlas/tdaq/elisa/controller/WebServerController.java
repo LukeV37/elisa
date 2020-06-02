@@ -812,9 +812,9 @@ public class WebServerController {
             String[] textbox_attr_l1 = request.getParameterValues("level1mt_attr");
             if (textbox_attr_l1 != null) {
                 for (int k = 0; k < textbox_attr_l1.length; k++) {
-                    logger.info("this is a textbox attr name: " + textbox_attr_l1[k]);
                     String textbox_value = request.getParameter(textbox_attr_l1[k]);
-                    logger.info("this is a textbox value: " + textbox_value);
+                    if(textbox_value==null || textbox_value.equals("")) {textbox_value="*";}
+                    logger.info("this is a L1 input attr name: " + textbox_attr_l1[k]+" with value: " + textbox_value);
                     myCollection.add(textbox_attr_l1[k] + "_TEXTBOX" + "=" + textbox_value);
                 }
             }
@@ -822,8 +822,8 @@ public class WebServerController {
             if (textbox_attr_l2 != null) {
                 for (int k = 0; k < textbox_attr_l2.length; k++) {
                     String textbox_value = request.getParameter(textbox_attr_l2[k]);
-                    logger.info("this is a textbox attr name: " + textbox_attr_l2[k]);
-                    logger.info("this is a textbox value: " + textbox_value);
+                    if(textbox_value==null || textbox_value.equals("")) {textbox_value="*";}
+                    logger.info("this is a L2 input attr name: " + textbox_attr_l2[k] + " with  value: " + textbox_value);
                     myCollection.add(textbox_attr_l2[k] + "_TEXTBOX" + "=" + textbox_value);
                 }
             }
@@ -836,7 +836,7 @@ public class WebServerController {
                 String[] optsplit = optnameval.split("=");
                 logger.info(optsplit[0].toUpperCase() + " and the value " + optsplit[1]);
                 if (optsplit[0].contains("_TEXTBOX")) {
-                    optsplit[0] = optsplit[0].substring(0, optsplit[0].length() - 8);
+                    optsplit[0] = optsplit[0].substring(0, optsplit[0].length() - "_TEXTBOX".length());
                     messageDAO.addFilter("opt_attr_txt", optsplit[0] + "=" + optsplit[1]);
                 } else {
                     messageDAO.addFilter("opt_attr", optnameval);
@@ -1292,6 +1292,22 @@ public class WebServerController {
             for(int k=0;k<textbox_attr_l2.length;k++) {
                 String textbox_value=request.getParameter(textbox_attr_l2[k]);
                 if (textbox_value!=null) Collections.addAll(opt2List, textbox_attr_l2[k]);
+            }
+        }
+        //add date options with name level1_date
+        String[] date_attr_l1 = request.getParameterValues("level1mt_date");
+        if (date_attr_l1 != null) {
+            for(int k=0;k<date_attr_l1.length;k++) {
+                String value=request.getParameter(date_attr_l1[k]);
+                if (value!=null) Collections.addAll(opt1List, date_attr_l1[k]);
+            }
+        }
+        //add date options with name level2_date
+        String[] date_attr_l2 = request.getParameterValues("level2mt_date");
+        if (date_attr_l2 != null) {
+            for(int k=0;k<date_attr_l2.length;k++) {
+                String value=request.getParameter(date_attr_l2[k]);
+                if (value!=null) Collections.addAll(opt2List, date_attr_l2[k]);
             }
         }
 
