@@ -1,5 +1,5 @@
 [Unit]
-Description=ELisA logbook application (SpringBoot v2.1.4)
+Description=ELisA logbook application (SpringBoot v2.3.0)
 After=syslog.target
 
 [Service]
