@@ -140,7 +140,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             	.invalidateHttpSession(true)
             	.deleteCookies("JSESSIONID")
             	.permitAll();
-        http.sessionManagement().invalidSessionUrl("/login?timeout=true").maximumSessions(1).sessionRegistry(sessionRegistry());
+        http.sessionManagement().invalidSessionUrl("/login?timeout=true").maximumSessions(2).sessionRegistry(sessionRegistry());
         http.csrf().disable();
         http.exceptionHandling().authenticationEntryPoint(new CustomAuthenticationEntryPoint());
         }
