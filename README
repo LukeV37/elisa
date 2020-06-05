@@ -1,3 +1,5 @@
+More detailed information here: https://twiki.cern.ch/twiki/bin/view/Atlas/ELisAInstallation
+
 ELisA logbook is installed in /var/local/ and is running under 'logbook' user.
 The log files are in /var/local/elisa/logs/
 Required installed: Java >= 1.8
@@ -17,15 +19,19 @@ Check and change if needed the path to your installed java in /var/local/elisa/e
 Check the configuration you need to use in /var/local/elisa/elisa.conf
 Uncomment and change PROFILE="spring.profiles.active=test"
 Available profiles:
- test=INTR test
- prod=ATLAS ATONR
- atlr=ATLAS ATLR
- int8r=INT8R test
- mysql-local=local MySQL
- mysql-dbod = MySQL DBOnDemand ADC
- pdsp = DevDB11 ProtoDUNE-DP
- pdsp = DevDB11 ProtoDUNE-SP
- epdtdi = DevDB11 test
+test=ORACLE INTR test
+prod=ORACLE ATONR ATLAS
+atlr=ORACLE ATLR ATLAS
+int8r=ORACLE INT8R test
+pddp = ORACLE PDBR ProtoDUNE-DP
+pdsp = ORACLE PDBR ProtoDUNE-SP
+epdtdi = ORACLE DevDB11 test
+epdtdi-gral = ORACLE PDBR EPDTDI
+epdtdi-piquet = ORACLE PDBR EPDTDI
+t2k = ORACLE PDBR test EPDTDI
+mysql-local=MySQL local server (mariadb)
+mysql-dbod = MySQL DBOnDemand ADC
+
 Restart the service in this case. (systemctl restart elisa)
 
 If you want to overwrite some profile properties:
@@ -34,6 +40,9 @@ If you want to overwrite some profile properties:
 -modify the parameters values. Do not modify the file name.
 -restart elisa
 NB: your locally modified elisa.conf will not be overwritten if the RPM is updated.
+
+If none of the existing profiles is suitable for your configuration, please contact the developer.
+ELisA is accesible at URL: http://your.host:8090/elisa
 
 Manual installation
 ===================
