@@ -27,7 +27,7 @@ CREATE TABLE `D_ATTACH4MESSAGE` (
   `message_id` int(10) unsigned DEFAULT NULL,
   `logbook_id` int(10) unsigned DEFAULT NULL,
   `filename` varchar(1024) DEFAULT NULL,
-  `content` blob,
+  `content` mediumblob,
   PRIMARY KEY (`attach_id`),
   KEY `message_id` (`message_id`),
   KEY `logbook_id` (`logbook_id`)
