@@ -97,7 +97,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     @Override
     public void configure(WebSecurity web) throws Exception {
-    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**");
+    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**","/webjars/**");
     }
 
     @Bean
@@ -130,7 +130,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          .antMatchers("/api/**").hasRole("API_USER")
          .antMatchers("/api/**").authenticated()
          .antMatchers("/**").authenticated();
-         http.authorizeRequests().antMatchers("/webjars/**").permitAll();
+         //http.authorizeRequests().antMatchers("/webjars/**").permitAll();
          http.authorizeRequests().antMatchers("/actuator/**").permitAll();
          http.formLogin().loginPage("/login")
                 .defaultSuccessUrl("/index",false) //will not always redirect to the default entry page, but will use previous page before authentication
