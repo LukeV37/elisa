@@ -185,7 +185,7 @@ public class EmailNotificationImpl implements EmailNotification {
             }
 			else if(elisa_mail_delivery.equals("on")) {
 			    //ADC wants to see to whom the email notification has been sent
-			    if(em.getLogbookName().equals("ADC")){
+			    if(em.getLogbookName().equals("ADC") || em.getLogbookName().equals("ADCShiftReports") || em.getLogbookName().equals("ASD")) {
 			        msg_helper.setTo(ToRecipientsArray);
                 }
 			    else {
@@ -197,7 +197,7 @@ public class EmailNotificationImpl implements EmailNotification {
             }
 
 		String subject="";
-		if (em.getLogbookName().equals("ADC")){
+		if (em.getLogbookName().equals("ADC") || em.getLogbookName().equals("ADCShiftReports") || em.getLogbookName().equals("ASD")){
         	subject = subject.concat("[ELisA]");
         }
         if(em.getAuthor()!=null){
