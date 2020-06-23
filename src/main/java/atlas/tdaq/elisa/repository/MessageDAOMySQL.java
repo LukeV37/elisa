@@ -1078,9 +1078,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             List<Attachment> attach = getAttachmentsMetadata(logbookid, thit_obj.getId());
             thit_obj.setAttachmentData(attach);
             Message msg = getMessage(logbookid, thit_obj.getId());
-            List<Option> OPTIONS = getOptions(msg);
-            if (OPTIONS != null && !OPTIONS.isEmpty()) {
-                thit_obj.setOptions(new OptionList(OPTIONS));
+            if(msg.getOptionalAttributes() !=null && msg.getOptionalAttributes().getList().size()!=0) {
+                thit_obj.setOptions(new OptionList(msg.getOptionalAttributes().getList()));
             }
         }
         return thread_list;
@@ -1106,9 +1105,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         List<Attachment> attach = getAttachmentsMetadata(logbookid, id);
         entry.setAttachmentData(attach);
         Message msg = getMessage(logbookid,id);
-        List<Option> OPTIONS = getOptions(msg);
-        if (OPTIONS != null && !OPTIONS.isEmpty()) {
-            entry.setOptions(new OptionList(OPTIONS));
+        if(msg.getOptionalAttributes() !=null && msg.getOptionalAttributes().getList().size()!=0) {
+            entry.setOptions(new OptionList(msg.getOptionalAttributes().getList()));
         }
 
         return entry;

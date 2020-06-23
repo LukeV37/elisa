@@ -1784,9 +1784,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             List<Attachment> attach = getAttachmentsMetadata(logbookid, thit_obj.getId());
             thit_obj.setAttachmentData(attach);
             Message msg = getMessage(logbookid, thit_obj.getId());
-            List<Option> options = getOptions(msg);
-            if (options != null && !options.isEmpty()) {
-                thit_obj.setOptions(new OptionList(options));
+            if(msg.getOptionalAttributes() !=null && msg.getOptionalAttributes().getList().size()!=0) {
+                thit_obj.setOptions(new OptionList(msg.getOptionalAttributes().getList()));
             }
         }
         log.trace("getThreadID-build objects: " + (double) (System.currentTimeMillis() - start2) / 1000 + " sec");
@@ -1842,9 +1841,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         List<Attachment> attach = getAttachmentsMetadata(logbookid, id);
         entry.setAttachmentData(attach);
         Message msg = getMessage(logbookid,id);
-        List<Option> options = getOptions(msg);
-        if (options != null && !options.isEmpty()) {
-            entry.setOptions(new OptionList(options));
+        if(msg.getOptionalAttributes()!=null && msg.getOptionalAttributes().getList().size()!=0) {
+            entry.setOptions(new OptionList(msg.getOptionalAttributes().getList()));
         }
 
         return entry;
