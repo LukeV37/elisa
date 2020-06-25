@@ -375,15 +375,40 @@ function tab_optimizeSize()
    			filename=data.attach_filename;
    			attach_ID=data.attach_ID;
  		}, 'json');
-		$.ajaxSetup({async: true}); 				
-				
+		$.ajaxSetup({async: true});
+
+		var entry;
+		$.ajaxSetup({async: false});
+		$.get("getInfoEntry", { messID: aData[4] ,logbook: logbookName}, function(data) {
+			entry=data;
+		}, 'json');
+		$.ajaxSetup({async: true});
+
 		var bodyStr = txt;
-		//var args = aData[4]+",\'"+logbookName+"\'";
-		var wHeight=$(window).height();	
+		var wHeight=$(window).height();
+		var infoOut="";
+		var opt = entry.options;
+		infoOut =
+			'<div id="inf' + aData[4] + '" class="info ui-widget ui-corner-all" style="display:none;" onclick="change_info(\'' + aData[4] + '\')">' +
+			'<table style="font-size:1em;">';
+			if(opt!=null) {
+			for (var obj of opt.option) {
+				//console.log(obj.name +" "+ obj.value);
+				infoOut += '<tr><td><b>' + obj.name + '</b>:</td><td>' + obj.value + '</td></tr>';
+				//console.log(obj);
+				var subopt = obj.options;
+				if(subopt!=null){
+				for(var subobj of subopt.option) {
+					//console.log(subobj.name + " " +subobj.value);
+					infoOut += '<tr><td><b>' + subobj.name + '</b>:</td><td>' + subobj.value + '</td></tr>';
+				}}
+			}}
+		infoOut += '</table></div>';
 		//change details display
-		var sOut = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;">';
+		var sOut = infoOut+'<table cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;">';
 		sOut += '<tr>';
 		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:3%;white-space:normal;">'+
+		'<input type=\"button\" id=\"expandMessInfo\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Info\" onclick=\"change_info('+aData[4]+')\"/>'+
 		'<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply('+aData[4]+')\"/>'+
 		'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit('+aData[4]+')\"/></td>';
 		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:'+wHeight*0.8+';">'+'<b><u>Subject</u>: '+aData[8]+'</b>'+bodyStr+'</div></td>';
@@ -428,7 +453,6 @@ function tab_optimizeSize()
 		}
 		sOut += '</td>';
 		sOut += '</table>';
-		
 		return sOut;
 	}
 	
@@ -1243,7 +1267,7 @@ function tab_optimizeSize()
 				oTable.fnOpen( nTr, fnFormatDetails(oTable, nTr), 'details' );
 			}                                            						
 		});
-		
+
 		$('#example_wrapper .dataTables_scrollHeadInner thead img.showhide').live('click', function () {
 			var nTr = $('#example_wrapper .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
 			if ( this.src.match('zoom_in') )
@@ -1511,6 +1535,7 @@ function messEdit(messID) {
 		win.focus();
 	} else alert("Please specify a valid message ID");
 }
+
 $(function() {
 	var dates = $( "#from, #to" ).datepicker({
 	    dateFormat: "yy-mm-dd",	

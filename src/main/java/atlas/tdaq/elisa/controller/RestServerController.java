@@ -1,8 +1,10 @@
 package atlas.tdaq.elisa.controller;
 
 import atlas.tdaq.elisa.egroupsoap.*;
+import atlas.tdaq.elisa.model.Entry;
 import atlas.tdaq.elisa.repository.ConfigDAO;
 import atlas.tdaq.elisa.repository.ImageDatabase;
+import atlas.tdaq.elisa.repository.MessageDAO;
 import atlas.tdaq.elisa.service.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -42,6 +44,9 @@ public class RestServerController {
 
 	@Autowired
 	private SoapClient soapClient;
+
+    @Autowired
+    private MessageDAO messageDAO;
 
     @GetMapping("retrieveSAbyMT")
     public Map<String,Object> retrieveSAbyMT(@RequestParam("mt_type") String mt_type, @RequestParam("logbook") String logbook)
@@ -261,6 +266,23 @@ public class RestServerController {
             throw eDAE;
         }
         return defval;
+    }
+
+    @GetMapping("getInfoEntry")
+    public Entry getInfoEntry(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname)
+    {
+        logger.trace("Request for info for message: " + messID);
+        Entry entry;
+        try {
+            entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logboookname), messID);
+        }catch(EmptyResultDataAccessException erDAE){
+            logger.error("Exception in Controller: "+erDAE.getMessage());
+            throw erDAE;
+        }catch(DataAccessException eDAE){
+            logger.error("Exception in Controller: "+eDAE.getMessage());
+            throw eDAE;
+        }
+        return entry;
     }
 
     @GetMapping("checkNotificationConfig")
