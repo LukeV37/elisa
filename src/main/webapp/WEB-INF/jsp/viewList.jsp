@@ -748,7 +748,7 @@ function tab_optimizeSize()
                		}
                     });
                 $('td.tdSbj', nRow).each(function (){
-                	var sCellContent = $(this).html();
+                	var sCellContent = $(this).text();
                		if(sCellContent.indexOf("div style") !==-1) {
                	 		$('td.tdSbj div.tddiv').css("width",tableWidth*15/100);
                		}
@@ -770,7 +770,7 @@ function tab_optimizeSize()
                		}
                     });
                 $('td.tdTxt', nRow).each(function (){
-                	var sCellContent = $(this).html();
+                	var sCellContent = $(this).text();
                		if(sCellContent.indexOf("div style") !==-1) {
                	 		$('td.tdTxt div.tddiv').css("width",tableWidth*20/100);
                		}
@@ -886,7 +886,7 @@ function tab_optimizeSize()
                		}
                     });
                 $('td.tdSbj', nRow).each(function (){
-                	var sCellContent = $(this).html();
+                	var sCellContent = $(this).text();
                		if(sCellContent.indexOf("div style") !==-1) {
                	 		$('td.tdSbj div.tddiv').css("width",tableWidth*15/100);
                		}
@@ -908,7 +908,7 @@ function tab_optimizeSize()
                		}
                     });
                 $('td.tdTxt', nRow).each(function (){
-                	var sCellContent = $(this).html();
+                	var sCellContent = $(this).text();
                		if(sCellContent.indexOf("div style") !==-1) {
                	 		$('td.tdTxt div.tddiv').css("width",tableWidth*20/100);
                		}
