@@ -36,7 +36,7 @@ $(window).load(function() {
     </c:if>
     <c:if test="${not empty param.timeout}">
       <font color="red">
-        Your session timeout (current setting is 9h). Please login again.<br/><br/>
+        Your session timeout. Please login again.<br/><br/>
       </font>
     </c:if>
     <c:if test="${not empty param.logout}">
