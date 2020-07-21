@@ -19,7 +19,7 @@ Check and change if needed the path to your installed java in /var/local/elisa/e
 Check the configuration you need to use in /var/local/elisa/elisa.conf
 Uncomment and change PROFILE="spring.profiles.active=test"
 Available profiles:
-test=ORACLE INTR test
+test=ORACLE INT8R test (same as int8r)
 prod=ORACLE ATONR ATLAS
 atlr=ORACLE ATLR ATLAS
 int8r=ORACLE INT8R test
