@@ -1,4 +1,4 @@
-More detailed information here: https://twiki.cern.ch/twiki/bin/view/Atlas/ELisAInstallation
+More detailed information here: https://twiki.cern.ch/twiki/bin/view/Sandbox/ELisAInstallation
 
 ELisA logbook is installed in /var/local/ and is running under 'logbook' user.
 The log files are in /var/local/elisa/logs/
