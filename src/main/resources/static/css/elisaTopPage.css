@@ -243,10 +243,10 @@ table.display thead th div.DataTables_sort_wrapper span {
 
 .dataTables_processing {
 	position: absolute;
-	top: 25px;
+	top: 2px;
 	left: 50%;
 	width: 250px;
-	margin-left: -125px;
+	/*margin-left: -125px;*/
 	border: 1px solid #ddd;
 	text-align: center;
 	/*color: #999;*/
@@ -263,7 +263,8 @@ table.display thead th div.DataTables_sort_wrapper span {
 
 .dataTables_filter {
 	display:inline;
-	float: left; 
+	float: left;
+	margin-left: 100px;
 }
 
 .dataTables_info {
@@ -594,6 +595,9 @@ tr.even td.sorting_3 {
 .toolbarFlatTableManip  {
 	display: inline;
 	margin-right: 2px;margin-left:2px;
+	float:left;
+}
+.toolbarFetchEntries  {
 	float:left;
 }
 input.tableButton {

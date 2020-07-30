@@ -995,12 +995,25 @@ public class WebServerController {
      */
     @RequestMapping(value = "entries2json.htm", method = RequestMethod.GET)
     public @ResponseBody
-    List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type) throws ServletException, IOException, ParseException {
+    List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type, @RequestParam(value = "fetch", required = false) String fetch, @RequestParam(value = "clientlogbook", required = false) String clientlogbook) throws ServletException, IOException, ParseException {
         logger.trace("getEntries on view: " + view_type + " " + (new Date()).toString());
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
         List<Entry> locallist = new ArrayList<Entry>();
         if (this.userDefaultList.containsKey(username)) {
+            if(fetch!=null) {
+                if(fetch.contains("month")) {
+                    messageDAO.addFilter("lastXmonths", Integer.parseInt(fetch.split(" ")[0]));
+                }
+                else if (fetch.contains("day")) {
+                    messageDAO.addFilter("lastXdays", Integer.parseInt(fetch.split(" ")[0]));
+                }
+                else if (fetch.contains("week")) {
+                    messageDAO.addFilter("lastXweeks", Integer.parseInt(fetch.split(" ")[0]));
+                }
+                List<Entry> entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
+                this.userDefaultList.put(username, entrList);
+            }
             locallist.addAll((List<Entry>) this.userDefaultList.get(username.toString()));
             //System.out.println("locallist "+this.userDefaultList.get(username.toString()).size());
             //for(int i=0;i<this.userDefaultList.get(username.toString()).size();i++){
@@ -1012,6 +1025,7 @@ public class WebServerController {
         logger.trace("get extra cols " + extra_columns.size());
 
         List<Object> entrObjList = new ArrayList<Object>();
+
         //process the entrList differently depending on the view_type
         if (view_type.equals("flat")) {
             long start = System.currentTimeMillis();

@@ -789,7 +789,15 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     public void addFilter(String filter_type, int interval) {
         log.debug("Add interval filter " + filter_type + " = " + interval);
-        query1_tmp = query1_tmp.concat(" and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL " + interval + " month) ");
+        if(filter_type.equals("lastXmonths")) {
+            query1_tmp = query1_tmp.concat(" and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL " + interval + " month) ");
+        }
+        else if(filter_type.equals("lastXdays")) {
+            query1_tmp = query1_tmp.concat(" and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL " + interval + " day) ");
+        }
+        else if(filter_type.equals("lastXweeks")) {
+            query1_tmp = query1_tmp.concat(" and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL " + interval + " week) ");
+        }
     }
 
     public void addFilter(String filter_type, String[] valarray) {

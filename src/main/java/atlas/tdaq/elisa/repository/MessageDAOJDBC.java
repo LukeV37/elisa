@@ -1223,8 +1223,18 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
     public void addFilter(String filter_type, int interval) {
         log.info("Add int filter " + filter_type + " = " + interval);
-        query1_tmp = query1.concat("AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") ");
-        query22_tmp = query22.concat("AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") ");
+        if(filter_type.equals("lastXmonths")) {
+            query1_tmp = query1.concat("AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") ");
+            query22_tmp = query22.concat("AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") ");
+        }
+        else if(filter_type.equals("lastXdays")) {
+            query1_tmp = query1.concat("AND ATL2_METADATA.DATE_TIME >= SYSDATE - "+interval +" ");
+            query22_tmp = query22.concat("AND ATL2_METADATA.DATE_TIME >= SYSDATE - " + interval + " ");
+        }
+        else if(filter_type.equals("lastXweeks")) {
+            query1_tmp = query1.concat("AND ATL2_METADATA.DATE_TIME >= SYSDATE - " + 7*interval + " ");
+            query22_tmp = query22.concat("AND ATL2_METADATA.DATE_TIME >= SYSDATE - " + 7*interval + " ");
+        }
     }
 
     public void addFilter(String filter_type, String[] valarray) {

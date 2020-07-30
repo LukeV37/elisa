@@ -280,6 +280,51 @@ jQuery.ajax({
 </script>
 </c:if>
 <script type="text/javascript" charset="utf-8">
+//plugin to refresh the data
+$.fn.dataTableExt.oApi.fnReloadAjax = function ( oSettings, sNewSource, fnCallback, bStandingRedraw )
+{
+    if ( typeof sNewSource != 'undefined' && sNewSource != null )
+    {
+        oSettings.sAjaxSource = sNewSource;
+    }
+    this.oApi._fnProcessingDisplay( oSettings, true );
+    var that = this;
+    var iStart = oSettings._iDisplayStart;
+    var aData = [];
+
+    this.oApi._fnServerParams( oSettings, aData );
+
+    oSettings.fnServerData( oSettings.sAjaxSource, aData, function(json) {
+        /* Clear the old information from the table */
+        that.oApi._fnClearTable( oSettings );
+
+        /* Got the data - add it to the table */
+        var aData =  (oSettings.sAjaxDataProp !== "") ?
+            that.oApi._fnGetObjectDataFn( oSettings.sAjaxDataProp )( json ) : json;
+
+        for ( var i=0 ; i<aData.length ; i++ )
+        {
+            that.oApi._fnAddData( oSettings, aData[i] );
+        }
+
+        oSettings.aiDisplay = oSettings.aiDisplayMaster.slice();
+        that.fnDraw();
+
+        if ( typeof bStandingRedraw != 'undefined' && bStandingRedraw === true )
+        {
+            oSettings._iDisplayStart = iStart;
+            that.fnDraw( false );
+        }
+
+        that.oApi._fnProcessingDisplay( oSettings, false );
+
+        /* Callback user function - for event handlers etc */
+        if ( typeof fnCallback == 'function' && fnCallback != null )
+        {
+            fnCallback( oSettings );
+        }
+    }, oSettings );
+}
 	function getLogIDs() {
 		var logbooks="";
 		$.ajaxSetup({async: false});
@@ -662,10 +707,10 @@ function tab_optimizeSize()
 	//console.profile("init");
 	function initTable() {
 		return $('#example').dataTable({             
-			"sDom" : '<"H"C<"toolbarFlatTableManip"><"toolbarTableManip">fpli>rt<"F">',
+			"sDom" : '<"H"C<"toolbarFlatTableManip"><"toolbarTableManip"><"toolbarFetchEntries">fpli>rt<"F">',
 			"sAjaxSource": "entries2json.htm?view_type=flat",
 			"sAjaxDataProp": "",
-			"bProcessing": true, 
+			"bProcessing": true,
 			"bDeferRender": true,
 			"bJQueryUI" : true,
 			"oColVis": {
@@ -679,7 +724,7 @@ function tab_optimizeSize()
 			"aaSorting" : [ [ 5, "desc" ] ],"bSortCellsTop": true,
 			"bAutoWidth" : false,
 			"oLanguage" : {
-				"sSearch" : "Quick search:"
+				"sSearch" : "Search all cols:"
 			},
 			"aoColumnDefs": [	
 			     { "bSortable": false, "aTargets": [ 3, 11 ] },
@@ -1249,6 +1294,21 @@ function tab_optimizeSize()
 		$("div.toolbarFlatTableManip").html("\
 						<input type='image' src='<c:url value='/images/viewthread.png'></c:url>' height='22px;' class='tableButton' value='ExpandAll' onclick='expandAll()' title='Expand all rows on page'/>\
 						<input type='image' src='<c:url value='/images/hidethread.png'></c:url>' height='22px;' class='tableButton' value='CollapseAll' onclick='collapseAll()' title='Collapse all rows on page'/>");
+
+		$("div.toolbarFetchEntries").html("\
+			<label>Entries from last: </label>\
+			<select id=\"daterange\" name=\"daterange\">\
+			<option>None</option>\
+			<option>1 day</option>\
+			<option>1 week</option>\
+			<option>2 weeks</option>\
+			<option>1 month</option>\
+			<option>3 months</option>\
+			<option>6 months</option>\
+			<option>12 months</option></select>\
+			<input type='button' class='tableButton' height='28px;' value='Fetch' title='Fetch entries. Default data table is from the last 6 months or last 500 entries' \
+		        onclick='oTable.fnReloadAjax(\"entries2json.htm?view_type=flat&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\");\
+		        setTimeout(function(){oTableThread.fnReloadAjax(\"entries2json.htm?view_type=thread&fetch=\"+$(\"#daterange option:selected\").val()+\"&clientlogbook="+"${logbookName}"+"\");}, 500);'/>");
 
 		/* Add event listener for opening and closing details
 		 * Note that the indicator for showing which row is open is not controlled by DataTables,
