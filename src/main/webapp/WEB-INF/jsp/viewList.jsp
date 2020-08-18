@@ -9,16 +9,35 @@
      <fmt:message key="title"/>
    </title>
    <meta http-equiv="X-UA-Compatible" content="IE=9">
-   <link rel="shortcut icon" type="image/ico"
-	href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-   <link rel="stylesheet" type="text/css" 
-	href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-   <link rel="stylesheet" type="text/css"
- 	href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-   <link rel="stylesheet" type="text/css"
- 	href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+
+
+<link rel="stylesheet" type="text/css" href="webjars/datatables/css/dataTables.dataTables.min.css"/>
+<link rel="stylesheet" type="text/css" href="webjars/datatables/css/dataTables.jqueryui.min.css"/>
+<link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.dataTables.min.css"/>
+<link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.jqueryui.min.css"/>
+<link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+
+<script type="text/javascript" src="webjars/jquery/jquery.min.js"></script>
+<script type="text/javascript" src="webjars/datatables/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="webjars/datatables/js/dataTables.jqueryui.min.js"></script>
+<script type="text/javascript" src="webjars/datatables-buttons/js/dataTables.buttons.min.js"></script>
+<script type="text/javascript" src="webjars/datatables-buttons/js/buttons.jqueryui.min.js"></script>
+<script type="text/javascript" src="webjars/datatables-buttons/js/buttons.colVis.min.js"></script>
+<script type="text/javascript" src="js/ellipsis.js"></script> <!-- plugin to cut long text in table and display it via tooltip -->
+<script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
+<script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
+<!--<script src="webjars/sockjs-client/sockjs.min.js"></script>
+<script src="webjars/stomp-websocket/stomp.min.js"></script>
+<script src="js/app.js"></script>-->
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 </head>
-<body id="dt_example" class="example_alt_pagination" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
+<body id="dt_elisa" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
    <img id="logoimg" src="<c:url value="/images/logoELISA.gif" />" />
    <input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://atlasdaq.cern.ch/onlinehelp/elisa/','_blank')" title="Online documentation">
    <input id="contactimg" type="image" src="<c:url value="/images/contact.png" />" value="contact" onclick="location.href='mailto:alina.radu@cern.ch'" title="Search for Help? Click here!">
@@ -40,14 +59,14 @@
 	<li><a id="threadIDTitle" href="#tabs-5" title="Click on a entry row in the 'ThreadedView' table to display the thread in this tab">Display Thread</a></li>
 	<li><a href="#tabs-6">Notification Configuration</a></li>
 	</ul>			
-	<div id="test_wrapper">	<!-- Test wrapper begin -->
+
 	<div id="tabs-1">
-	<table cellpadding="0" cellspacing="0" border="0" class="display" id="example">
+	<table class="display" id="elisatable">
     	<jsp:include page="/WEB-INF/jsp/tableDefault.jsp"/>
 	</table>
 	</div>
 	<div id="tabs-2"> 
-    <table cellpadding="0" cellspacing="0" border="0" class="display" id="exampleThread">
+    <table class="display" id="elisatableThread">
     	<jsp:include page="/WEB-INF/jsp/tableDefault.jsp"/>
     </table>
 	</div>
@@ -215,8 +234,7 @@
 	<div id="tabs-5">
 	<p class="errorMessage">
 	<img src="<c:url value="/images/alert.png"></c:url>" style="display: inline;float:left;position:relative;padding: 0 0.5em 0 0;"/><fmt:message key="threadDisplayError"/></p>
-	</div> <!-- Test wrapper end -->
-
+	</div>
 	<div id="tabs-6">
 		    <div style="font-size: larger;">
 		    <h3>Check email notification configuration</h3>		    
@@ -243,21 +261,10 @@
 			<div id="egoupslistmessage"></div>
 			<table id="egroupstable"></table>
      </div> 
-	</div>	
+	</div>
 
-	</div>  
   </div> <c:out value="${now}"/> Active users:${activeuser}
 	  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText><a id="changeLogLink"><b>ELisA v<fmt:message key="version"/>-<fmt:message key="release"/></b></a>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.dataTables.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
-<script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
-<!--<script src="webjars/sockjs-client/sockjs.min.js"></script>
-<script src="webjars/stomp-websocket/stomp.min.js"></script>
-<script src="js/app.js"></script>-->
-
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
 <c:if test="${fn:startsWith(pageContext.request.remoteHost,'10.')==false}">
@@ -280,51 +287,7 @@ jQuery.ajax({
 </script>
 </c:if>
 <script type="text/javascript" charset="utf-8">
-//plugin to refresh the data
-$.fn.dataTableExt.oApi.fnReloadAjax = function ( oSettings, sNewSource, fnCallback, bStandingRedraw )
-{
-    if ( typeof sNewSource != 'undefined' && sNewSource != null )
-    {
-        oSettings.sAjaxSource = sNewSource;
-    }
-    this.oApi._fnProcessingDisplay( oSettings, true );
-    var that = this;
-    var iStart = oSettings._iDisplayStart;
-    var aData = [];
 
-    this.oApi._fnServerParams( oSettings, aData );
-
-    oSettings.fnServerData( oSettings.sAjaxSource, aData, function(json) {
-        /* Clear the old information from the table */
-        that.oApi._fnClearTable( oSettings );
-
-        /* Got the data - add it to the table */
-        var aData =  (oSettings.sAjaxDataProp !== "") ?
-            that.oApi._fnGetObjectDataFn( oSettings.sAjaxDataProp )( json ) : json;
-
-        for ( var i=0 ; i<aData.length ; i++ )
-        {
-            that.oApi._fnAddData( oSettings, aData[i] );
-        }
-
-        oSettings.aiDisplay = oSettings.aiDisplayMaster.slice();
-        that.fnDraw();
-
-        if ( typeof bStandingRedraw != 'undefined' && bStandingRedraw === true )
-        {
-            oSettings._iDisplayStart = iStart;
-            that.fnDraw( false );
-        }
-
-        that.oApi._fnProcessingDisplay( oSettings, false );
-
-        /* Callback user function - for event handlers etc */
-        if ( typeof fnCallback == 'function' && fnCallback != null )
-        {
-            fnCallback( oSettings );
-        }
-    }, oSettings );
-}
 	function getLogIDs() {
 		var logbooks="";
 		$.ajaxSetup({async: false});
@@ -404,17 +367,16 @@ function tab_optimizeSize()
 	var RCFiltered;
 
 	/* Formating function for row details */
-	function fnFormatDetails ( oT, nTr )
-	{
-		var aData = oT.fnGetData( nTr );
+	function formatDetails ( d ) {
 		/* query db to get attachments for message ID=aData[4] */
 		var txt="";
 		var filename="";
 		var attach_ID="";
 		var logbookName="${logbookName}";
+		//console.log("d "+d);
 		//tell the post to be syncronous with the rest
 		$.ajaxSetup({async: false});
-		$.post("detailEntry.htm", { messID: aData[4], logbook: logbookName}, function(data) {
+		$.get("detailEntry.htm", { messID: d[4], logbook: logbookName}, function(data) {
    			//txt=data.aaData;
    			txt=data.body;
    			filename=data.attach_filename;
@@ -424,7 +386,7 @@ function tab_optimizeSize()
 
 		var entry;
 		$.ajaxSetup({async: false});
-		$.get("getInfoEntry", { messID: aData[4] ,logbook: logbookName}, function(data) {
+		$.get("getInfoEntry", { messID: d[4] ,logbook: logbookName}, function(data) {
 			entry=data;
 		}, 'json');
 		$.ajaxSetup({async: true});
@@ -433,35 +395,43 @@ function tab_optimizeSize()
 		var wHeight=$(window).height();
 		var infoOut="";
 		var opt = entry.options;
-		infoOut =
-			'<div id="inf' + aData[4] + '" class="info ui-widget ui-corner-all" style="display:none;" onclick="change_info(\'' + aData[4] + '\')">' +
-			'<table style="font-size:1em;">';
+		//infoOut =
+		//	'<div id="inf' + d[4] + '" class="info ui-widget ui-corner-all" style="display:none;" onclick="change_info(\'' + d[4] + '\')">' +
+		//	'<table style="font-size:1em; padding:unset;">';
 			if(opt!=null) {
+			infoOut = '<div id="inf' + d[4] + '" class="info ui-widget ui-corner-all" style="display:none;" onclick="change_info(\'' + d[4] + '\')">' +
+			'<table style="font-size:1em; padding:unset;">';
 			for (var obj of opt.option) {
 				//console.log(obj.name +" "+ obj.value);
-				infoOut += '<tr><td><b>' + obj.name + '</b>:</td><td>' + obj.value + '</td></tr>';
+				infoOut += '<tr style="padding:unset;background-color: unset;"><td style="padding:unset;"><b>' + obj.name + '</b>:</td><td style="padding:unset;">' + obj.value + '</td></tr>';
 				//console.log(obj);
 				var subopt = obj.options;
 				if(subopt!=null){
 				for(var subobj of subopt.option) {
 					//console.log(subobj.name + " " +subobj.value);
-					infoOut += '<tr><td><b>' + subobj.name + '</b>:</td><td>' + subobj.value + '</td></tr>';
+					infoOut += '<tr style="padding:unset;"><td style="padding:unset;"><b>' + subobj.name + '</b>:</td><td style="padding:unset;">' + subobj.value + '</td></tr>';
 				}}
-			}}
-		infoOut += '</table></div>';
+			}infoOut += '</table></div>';
+			}
+		//infoOut += '</table></div>';
 		//change details display
 		var sOut = infoOut+'<table cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;">';
-		sOut += '<tr>';
-		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:3%;white-space:normal;">'+
-		'<input type=\"button\" id=\"expandMessInfo\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Info\" onclick=\"change_info('+aData[4]+')\"/>'+
-		'<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply('+aData[4]+')\"/>'+
-		'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit('+aData[4]+')\"/></td>';
-		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:'+wHeight*0.8+';">'+'<b><u>Subject</u>: '+aData[8]+'</b>'+bodyStr+'</div></td>';
+		sOut += '<tr style="background-color: unset;">';
+		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:3%;white-space:normal;">';
+		if(opt!=null) {
+			sOut += '<input type=\"button\" id=\"expandMessInfo\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Info\" onclick=\"change_info(' + d[4] + ')\"/>';
+		}
+		else {
+			//sOut += '<input type=\"button\" id=\"expandMessInfo\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Info\" onclick=\"change_info(' + d[4] + ')\"/>' +
+		}
+		sOut += '<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply('+d[4]+')\"/>'+
+		'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit('+d[4]+')\"/></td>';
+		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:'+wHeight*0.8+';">'+'<b><u>Subject</u>: '+d[8]+'</b>'+bodyStr+'</div></td>';
 		if(filename.toString().length!=0){
 			sOut += '<td class="tddetails" valign="top" style="width:35%;white-space:normal;">';
 			var splitFilenamesArr = filename.toString().split(",");
 			var splitAttachIdsArr = attach_ID.toString().split(",");
-			
+
 			for(i = 0; i < splitFilenamesArr.length; i++){
                //remove date&time from beginning of the filename
          	   var filenameOnly=splitFilenamesArr[i].substring(14);
@@ -474,7 +444,7 @@ function tab_optimizeSize()
                else{
 	               var fileExtension=splitFilenamesArr[i].slice(splitFilenamesArr[i].lastIndexOf('.')+1);
 	               //alert(fileExtension);
-	               //for older elisa entries, the date&time is added at the end of file name - (for uniqueness purposes) 
+	               //for older elisa entries, the date&time is added at the end of file name - (for uniqueness purposes)
 	               if(fileExtension.length>5) {
 	                     //alert("Filename extension not known."+fileExtension);
 	                     filenameOnly=splitFilenamesArr[i].substring(0,splitFilenamesArr[i].length-19);
@@ -482,15 +452,15 @@ function tab_optimizeSize()
 	               }
                }
                //alert(filenameOnly);
-               //need to set fileID as request attribute not to be passed in clear in the request  
- 			   var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+aData[4]+"/attachments/"+splitAttachIdsArr[i]+"'/>"
-				
+               //need to set fileID as request attribute not to be passed in clear in the request
+ 			   var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+d[4]+"/attachments/"+splitAttachIdsArr[i]+"'/>"
+
  			   //var linkURL = "<c:url value='attachment/"+filenameOnly+"'/>";
- 			   //console.log(splitAttachIdsArr[i]);		   
+ 			   //console.log(splitAttachIdsArr[i]);
  			   //console.log(fileExtension);
  			   if(fileExtension=="png"||fileExtension=="jpg"||fileExtension=="jpeg"||fileExtension=="img"||fileExtension=="bmp"
         		   ||fileExtension=="gif"|| fileExtension=="ico"){
-					sOut +="<a href="+linkURL+" target=\"_blank\"><img src=\"api/"+logbookName+"/messages/"+aData[4]+"/attachments/"+splitAttachIdsArr[i]+"\" title=\""+filenameOnly+"\" width=\"100%\"></a>";
+					sOut +="<a href="+linkURL+" target=\"_blank\"><img src=\"api/"+logbookName+"/messages/"+d[4]+"/attachments/"+splitAttachIdsArr[i]+"\" title=\""+filenameOnly+"\" width=\"100%\"></a>";
          		}else{
 					sOut+=" <a href="+linkURL+" title=\"Display in another window\" target=\"_blank\">"+filenameOnly+"</a> ";
 		   		}
@@ -499,9 +469,9 @@ function tab_optimizeSize()
 		sOut += '</td>';
 		sOut += '</table>';
 		return sOut;
+
 	}
-	
-		
+
 	function checkSearchform() {
 		if (document.search.from.value == ""
 				&& (document.search.lastXmonths[0].checked == false)
@@ -587,16 +557,16 @@ function tab_optimizeSize()
     	tableWidth=$('table.display').width();
         for ( var i=0 ; i<oSettings.aoPreSearchCols.length ; i++ ){
             if(oSettings.aoPreSearchCols[i].sSearch.length>0){
-            	var hiddenColumnsCount=0; 
-            	var aoColumns=oSettings.aoColumns; 
-            	for(j=0; j<=i; j++) { 
+            	var hiddenColumnsCount=0;
+            	var aoColumns=oSettings.aoColumns;
+            	for(j=0; j<=i; j++) {
             	    if (!aoColumns[j].bVisible) {
             	        hiddenColumnsCount++;
             	    }
             	}
-				
+
                 //keep visible column filters if there is any saved value
-            	$(wrapper_name+" .dataTables_scrollHeadInner thead input")[i-hiddenColumnsCount].value = oSettings.aoPreSearchCols[i].sSearch; 
+            	$(wrapper_name+" .dataTables_scrollHeadInner thead input")[i-hiddenColumnsCount].value = oSettings.aoPreSearchCols[i].sSearch;
         		var nTr = $(wrapper_name+' .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
         		//console.log("column filters: "+oSettings.aoPreSearchCols[i].sSearch);
         		if(oSettings.aoPreSearchCols[i].sSearch.length>0){
@@ -608,401 +578,43 @@ function tab_optimizeSize()
             		$(wrapper_name+' .dataTables_scrollHeadInner thead img.showhide').attr("src", "<c:url value='/images/zoom_in.png'></c:url>");
              	}
             }
-        }    	
+        }
     }
 
-	/*
-	* DT functions to have a four-button navigation
-	*/
-	$.fn.dataTableExt.oPagination.four_button = {
-		    "fnInit": function ( oSettings, nPaging, fnCallbackDraw )
-		    {
-		        nFirst = document.createElement( 'span' );
-		        nPrevious = document.createElement( 'span' );
-		        nNext = document.createElement( 'span' );
-		        nLast = document.createElement( 'span' );
-		          
-		        //nFirst.appendChild( document.createTextNode( oSettings.oLanguage.oPaginate.sFirst ) );
-		        //nPrevious.appendChild( document.createTextNode( oSettings.oLanguage.oPaginate.sPrevious ) );
-		        //nNext.appendChild( document.createTextNode( oSettings.oLanguage.oPaginate.sNext ) );
-		        //nLast.appendChild( document.createTextNode( oSettings.oLanguage.oPaginate.sLast ) );
-		          
-		        nFirst.className = "paginate_button first";
-		        nPrevious.className = "paginate_button previous";
-		        nNext.className="paginate_button next";
-		        nLast.className = "paginate_button last";
-		          
-		        nPaging.appendChild( nFirst );
-		        nPaging.appendChild( nPrevious );
-		        nPaging.appendChild( nNext );
-		        nPaging.appendChild( nLast );
-		          
-		        $(nFirst).click( function () {
-		            oSettings.oApi._fnPageChange( oSettings, "first" );
-		            fnCallbackDraw( oSettings );
-		        } );
-		          
-		        $(nPrevious).click( function() {
-		            oSettings.oApi._fnPageChange( oSettings, "previous" );
-		            fnCallbackDraw( oSettings );
-		        } );
-		          
-		        $(nNext).click( function() {
-		            oSettings.oApi._fnPageChange( oSettings, "next" );
-		            fnCallbackDraw( oSettings );
-		        } );
-		          
-		        $(nLast).click( function() {
-		            oSettings.oApi._fnPageChange( oSettings, "last" );
-		            fnCallbackDraw( oSettings );
-		        } );
-		          
-		        /* Disallow text selection */
-		        $(nFirst).bind( 'selectstart', function () { return false; } );
-		        $(nPrevious).bind( 'selectstart', function () { return false; } );
-		        $(nNext).bind( 'selectstart', function () { return false; } );
-		        $(nLast).bind( 'selectstart', function () { return false; } );
-		    },
-		     
-		     
-		    "fnUpdate": function ( oSettings, fnCallbackDraw )
-		    {
-		        if ( !oSettings.aanFeatures.p )
-		        {
-		            return;
-		        }
-		          
-		        /* Loop over each instance of the pager */
-		        var an = oSettings.aanFeatures.p;
-		        for ( var i=0, iLen=an.length ; i<iLen ; i++ )
-		        {
-		            var buttons = an[i].getElementsByTagName('span');
-		            if ( oSettings._iDisplayStart === 0 )
-		            {
-		                buttons[0].className = "paginate_disabled_previous";
-		                buttons[1].className = "paginate_disabled_previous";
-		            }
-		            else
-		            {
-		                buttons[0].className = "paginate_enabled_previous";
-		                buttons[1].className = "paginate_enabled_previous";
-		            }
-		              
-		            if ( oSettings.fnDisplayEnd() == oSettings.fnRecordsDisplay() )
-		            {
-		                buttons[2].className = "paginate_disabled_next";
-		                buttons[3].className = "paginate_disabled_next";
-		            }
-		            else
-		            {
-		                buttons[2].className = "paginate_enabled_next";
-		                buttons[3].className = "paginate_enabled_next";
-		            }
-		        }
-		    }
-		};
-
-	//console.timeStamp("start initTable");
-	//console.time("initTable");
-	//console.profile("init");
-	function initTable() {
-		return $('#example').dataTable({             
-			"sDom" : '<"H"C<"toolbarFlatTableManip"><"toolbarTableManip"><"toolbarFetchEntries">fpli>rt<"F">',
-			"sAjaxSource": "entries2json.htm?view_type=flat",
-			"sAjaxDataProp": "",
-			"bProcessing": true,
-			"bDeferRender": true,
-			"bJQueryUI" : true,
-			"oColVis": {
-				"aiExclude": [ 0,1,2,3,5]
-			},
-			"sPaginationType": "four_button",
-			//"sPaginationType" : "full_numbers",
-			//"sPaginationType" :"two_button",
-		    "iDisplayLength": 15,
-		    "aLengthMenu": [15, 50, 100, 200],
-			"aaSorting" : [ [ 5, "desc" ] ],"bSortCellsTop": true,
-			"bAutoWidth" : false,
-			"oLanguage" : {
-				"sSearch" : "Search all cols:"
-			},
-			"aoColumnDefs": [	
-			     { "bSortable": false, "aTargets": [ 3, 11 ] },
-			     { "bVisible": false, "aTargets": [ 0,1,2,4,6 ] },
-			     //details +/-
-			     { "sWidth": "3%", "sClass": "tdIcon", "aTargets": [ 3 ] },
-			     //entryID
-			     { "sWidth": "5%", "aTargets": [ 4 ] },
-			     //Date&Time
-			     { "sWidth": "10%", "sClass": "tdDate","aTargets": [ 5 ] },			     
-			     { "fnRender": function ( o, val ) {
-			     	  	var sValue = o.aData[5].toString();
-			     	  	var aDate = sValue.substr(0, sValue.lastIndexOf(" "));
-			     	  	var aTime = sValue.substr(sValue.lastIndexOf(" "),sValue.length);
-						var aDateF = aDate.split('-');
-						var formatDate = aDateF[2] + "-" + aDateF[1] + "-" + aDateF[0] +" "+aTime;
-			          return "<a href=\"display/"+o.aData[4]+window.location.search+"\" target=\"_blank\">"+formatDate+"</a>";
-			     }, "bUseRendered": false, "aTargets": [ 5 ]},
-			     //status
-			     { "sWidth": "5%", "aTargets": [ 6 ] },
-			     //Author
-			     { "sWidth": "10%", "sClass": "tdAuth nowrap", "aTargets": [ 7] },		     
-			     //Subject
-			     { "sWidth": "15%", "sClass": "tdSbj nowrap", "aTargets": [ 8 ] },
-			     //Message Type
-			     { "sWidth": "10%", "aTargets": [ 9] },		     
-			     //System Affected
-			     { "sWidth": "10%", "sClass": "tdSA nowrap", "aTargets": [ 10 ] },
-			     //Text
-			     //{ "sWidth": "20%", "sClass": "tdTxt nowrap", "sDefaultContent": "", "aTargets": [ 11 ]}			     
-			     { "sWidth": "20%", "sClass": "tdTxt nowrap", "aTargets": [ 11 ]}			     
-			],
-			"sScrollY": $("#test_wrapper").height()-145,
-			//"sScrollX": "100%",
-			//the filters and info panels are not shrinking when rows<rows/page 
-			"bScrollCollapse": false,
-			"bRetrieve": true,
-			"fnDrawCallback": function (oSettings, aData) {
-				var numcolumns = this.oApi._fnVisbleColumns(oSettings);
-				fcmcAddRows(this, numcolumns, oSettings._iDisplayLength);				
-			},
-			"bStateSave": true,
-			//use localStorage not cookie
-			"fnStateSave": function (oSettings, oData) {
-						localStorage.setItem( 'DataTables_F_'+window.location.pathname, JSON.stringify(oData) );
-			},
-			"fnStateLoad": function (oSettings) {
-						var data = localStorage.getItem('DataTables_F_'+window.location.pathname);
-						return JSON.parse(data);
-			},
-			"fnRowCallback": function( nRow, aData, iDisplayIndex ) {
-				//console.log("tableWidht "+tableWidth);
-				if(!tableWidth) {
-					tableWidth=$('table.display').width();
-					//console.log(tableWidth);
-				}
-                $('td.tdSA', nRow).each(function (){
-                	var sCellContent = $(this).html();
-               		if(sCellContent.indexOf("div style") !==-1) {
-               	 		$('td.tdSA div.tddiv').css("width",tableWidth*10/100);
-               		}
-               		else{
-                		$(this).html("");
-                		var $tddiv = $('<DIV class="tddiv">' + sCellContent + '</DIV>').appendTo($(this));
-                		$tddiv.css("width",tableWidth*10/100);
-               		}
-                    });
-                $('td.tdSbj', nRow).each(function (){
-                	var sCellContent = $(this).text();
-               		if(sCellContent.indexOf("div style") !==-1) {
-               	 		$('td.tdSbj div.tddiv').css("width",tableWidth*15/100);
-               		}
-               		else{
-                		$(this).html("");
-                		var $tddiv = $('<DIV class="tddiv">' + sCellContent + '</DIV>').appendTo($(this));
-                		$tddiv.css("width",tableWidth*15/100);
-               		}
-                    });
-                $('td.tdAuth', nRow).each(function (){
-                	var sCellContent = $(this).html();
-               		if(sCellContent.indexOf("div style") !==-1) {
-               	 		$('td.tdAuth div.tddiv').css("width",tableWidth*10/100);
-               		}
-               		else{
-                		$(this).html("");
-                		var $tddiv = $('<DIV class="tddiv">' + sCellContent + '</DIV>').appendTo($(this));
-                		$tddiv.css("width",tableWidth*10/100);
-               		}
-                    });
-                $('td.tdTxt', nRow).each(function (){
-                	var sCellContent = $(this).text();
-               		if(sCellContent.indexOf("div style") !==-1) {
-               	 		$('td.tdTxt div.tddiv').css("width",tableWidth*20/100);
-               		}
-               		else{
-                		$(this).html("");
-                		var $tddiv = $('<DIV class="tddiv">' + sCellContent + '</DIV>').appendTo($(this));
-                		$tddiv.css("width",tableWidth*20/100);
-               		}
-                	});
-                return nRow;
-            },
-            "fnInitComplete": function(oSettings) {
-            	//console.log("init flat");
-            	initTableComplete(oSettings,"#example_wrapper");//console.profileEnd("init");
-            }
-		});	
-	}
-	//console.profileEnd("init");
-	//console.timeStamp("stop initTable");console.timeEnd("initTable");	
-	//console.timeStamp("start initTHRTable");console.time("initTHTable");//console.profile("initThread");	
-	function initTableThread() {
-		return $('#exampleThread').dataTable({             
-			"sDom" : '<"H"C<"toolbarTableManip">fpli>rt<"F">',
-			"sAjaxSource": "entries2json.htm?view_type=thread",
-			"sAjaxDataProp": "",
-			"bProcessing": true,
-			"bDeferRender": true,
-			"bJQueryUI" : true,
-			"oColVis": {
-				"aiExclude": [ 0,1,2,3,5]
-			},
-			"sPaginationType": "four_button",
-			//"sPaginationType" : "full_numbers",
-			//"sPaginationType" :"two_button",
-		    "iDisplayLength": 15,
-		    "aLengthMenu": [15, 50, 100, 200],
-			"aaSorting" : [ [ 5, "desc" ] ],"bSortCellsTop": true,
-			"bAutoWidth" : false,
-			"oLanguage" : {
-				"sSearch" : "Search:"
-			},
-			"aoColumnDefs": [	
-			     { "bSortable": false, "aTargets": [ 3, 11 ] },
-			     { "bVisible": false, "aTargets": [ 0,1,2,4,6 ] },
-			     //threadID
-			     { "sClass": "tdThreadID", "aTargets": [ 0 ] },
-			     //details +/-
-			     { "sWidth": "3%", "sClass": "tdIcon", "aTargets": [ 3 ] },
-			     //entryID
-			     { "sWidth": "5%", "sClass": "tdID", "aTargets": [ 4 ] },
-			     //Date&Time
-			     { "sWidth": "10%", "sClass": "tdDate","aTargets": [ 5 ] },			     
-			     { "fnRender": function ( o, val ) {
-			         if(o.aData[1]!=0)  
-			    	 	return "["+o.aData[1]+"] "+o.aData[8];
-			         else
-			        	return o.aData[8];
-			     }, "bUseRendered": false, "aTargets": [ 8 ]},
-			     //status
-			     { "sWidth": "5%", "aTargets": [ 6 ] },
-			     //Author
-			     { "sWidth": "10%", "sClass": "tdAuth nowrap", "aTargets": [ 7] },		     
-			     //Subject
-			     { "sWidth": "15%", "sClass": "tdSbj nowrap", "aTargets": [ 8 ] },
-			     { "fnRender": function ( o, val ) {
-			     	  	var sValue = o.aData[5].toString();
-			     	  	var aDate = sValue.substr(0, sValue.lastIndexOf(" "));
-			     	  	var aTime = sValue.substr(sValue.lastIndexOf(" "),sValue.length);
-						var aDateF = aDate.split('-');
-						var formatDate = aDateF[2] + "-" + aDateF[1] + "-" + aDateF[0] +" "+aTime;
-			           return "<a href=\"display/"+o.aData[4]+window.location.search+"\" target=\"_blank\">"+formatDate+"</a>"
-			     }, "bUseRendered": false, "aTargets": [ 5 ]},
-			     //Message Type
-			     { "sWidth": "10%", "aTargets": [ 9] },		     
-			     //System Affected
-			     { "sWidth": "10%", "sClass": "tdSA nowrap", "aTargets": [ 10 ] },
-			     //Text
-			     { "sWidth": "20%", "sClass": "tdTxt nowrap", "aTargets": [ 11 ]}		     
-			],
-			"sScrollY": $("#test_wrapper").height()-145,
-			//"sScrollX": "100%",
-			//the filters and info panels are not shrinking when rows<rows/page 
-			"bScrollCollapse": false,
-			"bRetrieve": true,
-			"fnDrawCallback": function (oSettings, aData) {
-				var numcolumns = this.oApi._fnVisbleColumns(oSettings);
-				fcmcAddRows(this, numcolumns, oSettings._iDisplayLength);				
-			},
-			"bStateSave": true,
-			//use localStorage not cookie
-			"fnStateSave": function (oSettings, oData) {
-						localStorage.setItem( 'DataTables_TH_'+window.location.pathname, JSON.stringify(oData) );
-			},
-			"fnStateLoad": function (oSettings) {
-						var data = localStorage.getItem('DataTables_TH_'+window.location.pathname);
-						return JSON.parse(data);
-			},
-			"fnRowCallback": function( nRow, aData, iDisplayIndex ) {				
-				//use tableWidth var to calculate the div width otherwise tble.display width=100
-				//console.log("tableWidth "+tableWidth);
-				if(!tableWidth) {
-					tableWidth=$('table.display').width();
-				}
-                 $('td.tdSA', nRow).each(function (){
-                	var sCellContent = $(this).html();
-               		if(sCellContent.indexOf("div style") !==-1) {
-               	 		$('td.tdSA div.tddiv').css("width",tableWidth*10/100);
-               		}
-               		else{
-                		$(this).html("");
-                		var $tddiv = $('<DIV class="tddiv">' + sCellContent + '</DIV>').appendTo($(this));
-                		$tddiv.css("width",tableWidth*10/100);
-               		}
-                    });
-                $('td.tdSbj', nRow).each(function (){
-                	var sCellContent = $(this).text();
-               		if(sCellContent.indexOf("div style") !==-1) {
-               	 		$('td.tdSbj div.tddiv').css("width",tableWidth*15/100);
-               		}
-               		else{
-                		$(this).html("");
-                		var $tddiv = $('<DIV class="tddiv">' + sCellContent + '</DIV>').appendTo($(this));
-                		$tddiv.css("width",tableWidth*15/100);
-               		}
-                    });
-                $('td.tdAuth', nRow).each(function (){
-                	var sCellContent = $(this).html();
-               		if(sCellContent.indexOf("div style") !==-1) {
-               	 		$('td.tdAuth div.tddiv').css("width",tableWidth*10/100);
-               		}
-               		else{
-                		$(this).html("");
-                		var $tddiv = $('<DIV class="tddiv">' + sCellContent + '</DIV>').appendTo($(this));
-                		$tddiv.css("width",tableWidth*10/100);
-               		}
-                    });
-                $('td.tdTxt', nRow).each(function (){
-                	var sCellContent = $(this).text();
-               		if(sCellContent.indexOf("div style") !==-1) {
-               	 		$('td.tdTxt div.tddiv').css("width",tableWidth*20/100);
-               		}
-               		else{
-                		$(this).html("");
-                		var $tddiv = $('<DIV class="tddiv">' + sCellContent + '</DIV>').appendTo($(this));
-                		$tddiv.css("width",tableWidth*20/100);
-               		}
-                	});
-                return nRow;
-            },
-            "fnInitComplete": function(oSettings) {//console.log("init th");
-            	initTableComplete(oSettings,"#exampleThread_wrapper");
-           }
-		});		
-	} 
-	
 	function calculateTableHeaderHeight(wrapper_name) {
 		if($(wrapper_name+' .dataTables_scrollHeadInner thead .colfilter').css('display') == 'none'){
 			size=$(wrapper_name+' .dataTables_scrollHeadInner th.tdDate').height();
-		}	
+		}
 		else{
 			size= $(wrapper_name+' .dataTables_scrollHeadInner thead .colfilter').height()+$(wrapper_name+' .dataTables_scrollHeadInner th.tdDate').height();
 		}
 		return size;
 	}
 	/*function calculateTableHeaderHeight_TH() {
-		if($('#exampleThread_wrapper .dataTables_scrollHeadInner thead .colfilter').css('display') == 'none'){
-			size=$('#exampleThread_wrapper .dataTables_scrollHeadInner th.tdDate').height();
-		}	
+		if($('#elisatableThread_wrapper .dataTables_scrollHeadInner thead .colfilter').css('display') == 'none'){
+			size=$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height();
+		}
 		else{
-			size= $('#exampleThread_wrapper .dataTables_scrollHeadInner thead .colfilter').height()+$('#exampleThread_wrapper .dataTables_scrollHeadInner th.tdDate').height();
+			size= $('#elisatableThread_wrapper .dataTables_scrollHeadInner thead .colfilter').height()+$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height();
 		}
 		return size;
 	}*/
-	
+
 	function expandAll() {
-	    $('#example tbody td:not(.tdDate):not(.details):not(.tddetails)').each( function() {
-	        if( !oTable.fnIsOpen( $(this).parents('tr')[0] ) ){
-	            $( this ).click();
+	    $('#elisatable tbody tr[role="row"] td:not(.tdDate)').each( function() {
+	        var tr = $(this).parents('tr');
+	        if(!tr.hasClass("shown")) {
+	        	$( this ).click();
 	        }
 	    })
 	}
     
     function collapseAll(){
-    	$('#example tbody td:not(.tdDate):not(.details):not(.tddetails)').each( function() {
-            if( oTable.fnIsOpen( $(this).parents('tr')[0] ) ){
-                $( this ).click();
-            }
+    	$('#elisatable tbody tr[role="row"] td:not(.tdDate)').each( function() {
+	        var tr = $(this).parents('tr');
+	        if(tr.hasClass("shown")) {
+	        	$( this ).click();
+	        }
         })
     }
 
@@ -1015,13 +627,13 @@ function tab_optimizeSize()
             $('#hideRCBtn span').text("Hide RunControl")
         } else {
             RCFiltered = true;
-            $('#example').dataTable().fnFilter(
+            $('#elisatable').dataTable().fnFilter(
                 "^((?!RunControl Message).)*$",
                 9, // index 9 -reference the Message Type column, regardless of hidden columns
                 true,
                 false
             );
-            $('#exampleThread').dataTable().fnFilter(
+            $('#elisatableThread').dataTable().fnFilter(
                 "^((?!RunControl Message).)*$",
                 9, // index 9 -reference the Message Type column, regardless of hidden columns
                 true,
@@ -1176,42 +788,31 @@ function tab_optimizeSize()
 		return resp;
 	}
 
-//console.timeStamp("stop initTHRTable");	console.timeEnd("initTHTable");//console.profileEnd();
+	$.fn.dataTable.ext.buttons.expandAll = {
+    	action: function ( e, dt, node, config ) {
+        	expandAll();
+    }};
+	$.fn.dataTable.ext.buttons.collapseAll = {
+    	action: function ( e, dt, node, config ) {
+        	collapseAll();
+    }};
+	$.fn.dataTable.ext.buttons.reload = {
+    	action: function ( e, dt, node, config ) {
+			oTable.ajax.url("entries2json.htm?view_type=flat&fetch=all&clientlogbook="+"${logbookName}").load();
+			setTimeout(function(){ oTableThread.ajax.url("entries2json.htm?view_type=thread&fetch=all&clientlogbook="+"${logbookName}").load(); },1000 );
+			$("#daterange").prop("selectedIndex", 0);
+    }};
+
 	$(document).ready(function() {
 	    
-		//default flat table
-		oTable = initTable();	
-
-		//threaded table init
-		oTableThread = initTableThread();
-		setTimeout(initTableThread,5000);
-
 		var $tabs = $("#tabs").tabs( {
 			fillSpace: true,
+			active:1,
 			//	autoHeight : true,
 			"show": function(event, ui) {
 				//console.log("show "+ui.panel.id);
 				calculateSize();
-				if( ui.panel.id=="tabs-1" ){
-					oT=oTable;
-					if ( oTable.length > 0 ) {
-						//console.log("table1: test_wrapper: "+$("#test_wrapper").height()+" colfilerH: "+calculateTableHeaderHeight());
-						//console.log("table1 "+calculateTableHeaderHeight());
-						oTable.fnAdjustColumnSizing();
-						//recalculate scroll area: test wrapper - (table toolbar top+foot)(66) - table header (including colfilter) 
-						$("#example_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-calculateTableHeaderHeight("#example_wrapper"));
-						//console.log("table1 scroll body: "+ $(".dataTables_scrollBody").height());
-						//console.log("table1 thead th: "+ $(".dataTables_scrollHeadInner th.tdDate").height());
-					}					
-				}
-				if( ui.panel.id=="tabs-2" ){
-					oT=oTableThread;
-					if ( oTableThread.length > 0 ) {
-						//console.log("table2 "+calculateTableHeaderHeight_TH());
-						oTableThread.fnAdjustColumnSizing();
-						$("#exampleThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-calculateTableHeaderHeight("#exampleThread_wrapper"));
-					}					
-				}
+				if ( ui.panel.id=="tabs-1" || ui.panel.id=="tabs-2" ) { $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();}
 				if ( ui.panel.id=="tabs-5" ) {
 					//console.log("id 5");
 					tab_optimizeSize();
@@ -1223,16 +824,205 @@ function tab_optimizeSize()
 			//cache: true
 		} );
 
+		oTable = $('#elisatable').DataTable({
+			dom : '<"H"B<"toolbarFetchEntries">fpli>rt<"F">',
+			ajax: {
+				url: 'entries2json.htm?view_type=flat',
+				dataSrc: ''
+			},
+			processing: true,
+			deferRender: true,
+			jQueryUI : true,
+			pagingType: "full",
+			pageLength: 15,
+			lengthMenu: [15, 50, 100, 200],
+			order : [[ 5, "desc" ]] ,
+			orderCellsTop: true,
+			autoWidth : false,
+			language : {
+				search : "Search all cols:",
+				paginate: {
+					first:    '&lt;&lt;',   //<<
+					previous: '&lt;',       //<
+					next:     '&gt;',       //>
+					last:     '&gt;&gt;' }}, //>>
+			columnDefs: [
+				{ targets: [ 3,11 ], orderable: false },
+				{ targets: [ 0,1,2,4,6 ], visible: false },
+				{ targets: [ 0,1,2,3,5], "className": "noVis"},
+				{ targets: [8,10,11], render: $.fn.dataTable.render.ellipsis(50, true, true) }, //display only first x chars of text in subject, SA and Text cols
+				//details +/-
+				{ targets: [ 3 ], "width": "2%", "className": "tdIcon details-control" },
+				//entryID
+				{ targets: [ 4 ], "width": "5%" },
+				//Date&Time
+				{ targets: [ 5 ], "width": "10%", "className": "tdDate", render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
+				//status
+				{ targets: [ 6 ], "width": "5%" },
+				//Author
+				{ targets: [ 7 ], "width": "10%", "className": "tdAuth nowrap" },
+				//Subject
+				{ targets: [ 8 ], "width": "15%", "className": "tdSbj nowrap" },
+				//Message Type
+				{ targets: [ 9 ], "width": "10%"},
+				//System Affected
+				{ targets: [ 10 ], "width": "10%", "className": "tdSA nowrap" },
+				//Text
+				{ targets: [ 11 ], "width": "20%", "className": "tdTxt nowrap" }
+			],
+			buttons: [
+				{
+				extend: 'colvis', className: 'tableButton',
+				columns: ':not(.noVis)',
+				tag: 'img', attr: {src: 'images/tableconfig.png'},titleAttr:'Show/Hide columns'
+				},
+				{
+					extend: 'expandAll', className: 'tableButton',
+					tag: 'img',
+					attr: {src: 'images/viewthread.png', height: '22px;'},
+					titleAttr: 'Expand all rows on page'
+				},
+				{
+					extend: 'collapseAll', className: 'tableButton',
+					tag: 'img',
+					attr: {src: 'images/hidethread.png', height: '22px;'},
+					titleAttr: 'Collapse all rows on page'
+				},
+				{
+					extend: 'reload', className: 'tableButton',
+					tag: 'img',
+					attr: {src: 'images/refresh.png', height: '22px;'},
+					titleAttr: 'Reload data table'
+				}
+			],
+			//"sScrollY": $("#test_wrapper").height()-145,
+			scrollY: "100%" ,
+			//the filters and info panels are not shrinking when rows<rows/page
+			scrollCollapse: false,
+			retrieve: true,
+			drawCallback: function (settings) {
+				var numcolumns = this.oApi._fnVisbleColumns(settings);
+				fcmcAddRows(this, numcolumns, settings._iDisplayLength);
+			},
+			stateSave: true,
+			//use localStorage not cookie
+			stateSaveCallback: function (settings, data) {
+				localStorage.setItem( 'DataTables_F_'+window.location.pathname, JSON.stringify(data) );
+			},
+			stateLoadCallback: function (settings) {
+				var data = localStorage.getItem('DataTables_F_'+window.location.pathname);
+				return JSON.parse(data);
+			},
+			initComplete: function(settings) {
+				initTableComplete(settings,"#elisatable_wrapper");//console.profileEnd("init");
+			}
+		});
+
+		 oTableThread = $('#elisatableThread').DataTable({
+			dom : '<"H"Bfpli>rt<"F">',
+			ajax: {
+				url: 'entries2json.htm?view_type=thread',
+				dataSrc: ''
+			},
+			processing: true,
+			deferRender: true,
+			jQueryUI : true,
+			pagingType: "full",
+			pageLength: 15,
+			lengthMenu: [15, 50, 100, 200],
+			order : [[ 5, "desc" ]] ,
+			orderCellsTop: true,
+			autoWidth : false,
+			language : {
+				search : "Search all cols:",
+				paginate: {
+					first:    '&lt;&lt;',   //<<
+					previous: '&lt;',       //<
+					next:     '&gt;',       //>
+					last:     '&gt;&gt;' }}, //>>
+			columnDefs: [
+				{ targets: [ 3,11 ], orderable: false },
+				{ targets: [ 0,1,2,4,6 ], visible: false },
+				{ targets: [ 0,1,2,3,5], "className": "noVis"},
+				{ targets: [8,10,11], render: $.fn.dataTable.render.ellipsis(50, true, true) }, //display only first x chars of text in subject, SA and Text cols
+				//threadID
+				{ targets: [ 0 ], "className": "tdThreadID" },
+				//details +/-
+				{ targets: [ 3 ], "width": "3%", "className": "tdIcon" },
+				//entryID
+				{ targets: [ 4 ], "width": "5%", "className": "tdID"},
+				//Date&Time
+				{ targets: [ 5 ], "width": "10%", "className": "tdDate",
+					render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
+				//status
+				{ targets: [ 6 ], "width": "5%" },
+				//Author
+				{ targets: [ 7 ], "width": "10%", "className": "tdAuth nowrap" },
+				//Subject
+				{ targets: [ 8 ], "width": "15%", "className": "tdSbj nowrap",
+					render: function ( data, type, row ) {
+						if(row[1]!=0)
+							return "["+row[1]+"] "+row[8];
+						else
+							return row[8];}},
+				//Message Type
+				{ targets: [ 9 ], "width": "10%"},
+				//System Affected
+				{ targets: [ 10 ], "width": "10%", "className": "tdSA nowrap" },
+				//Text
+				{ targets: [ 11 ], "width": "20%", "className": "tdTxt nowrap" }
+			],
+			 buttons: [{
+				extend: 'colvis', className: 'tableButton',
+				columns: ':not(.noVis)',
+				tag: 'img',
+				attr: {src: 'images/tableconfig.png'},titleAttr:'Show/Hide columns'
+			},
+			{
+				 extend: 'reload', className: 'tableButton',
+				 tag: 'img',
+				 attr: {src: 'images/refresh.png', height: '22px;'},
+				 titleAttr: 'Reload data table'
+			 }],
+			//"sScrollY": $("#test_wrapper").height()-145,
+			scrollY: "100%" ,
+			//the filters and info panels are not shrinking when rows<rows/page
+			scrollCollapse: false,
+			retrieve: true,
+			drawCallback: function (settings) {
+				var numcolumns = this.oApi._fnVisbleColumns(settings);
+				fcmcAddRows(this, numcolumns, settings._iDisplayLength);
+			},
+			stateSave: true,
+			//use localStorage not cookie
+			stateSaveCallback: function (settings, data) {
+				localStorage.setItem( 'DataTables_TH_'+window.location.pathname, JSON.stringify(data) );
+			},
+			stateLoadCallback: function (settings) {
+				var data = localStorage.getItem('DataTables_TH_'+window.location.pathname);
+				return JSON.parse(data);
+			},
+			initComplete: function(settings) {
+				initTableComplete(settings,"#elisatableThread_wrapper");//console.profileEnd("init");
+			}
+		});
+
+		$(window).resize( function () {
+			//get only the visible dataTable that got initialised
+			$.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+			calculateSize();
+		} );
+
 		//toggle all checkbox added for all multiple options
 		$(document).on("click", "#toggleAll", function() {
 			//find the direct parent with id divlevel1mt or divlevel2mt and then the descendants input checkbox
 			var all = $(this).parents('#divlevel1mt,#divlevel2mt').find($("label > input")).prop('checked', this.checked);
 		});
 
-		$('#exampleThread tbody td:not(.tdDate)').live('click',function() {
+		$(document).on('click', '#elisatableThread tbody td:not(.tdDate)', function() {
 			var nTr = this.parentNode;
 			//use the visible table oT
-			var aData = oTableThread.fnGetData(nTr);
+			var aData = oTableThread.row(nTr).data();
 			$('.errorMessage').html("Loading... please wait.");
 			$tabs.tabs('select', 4); // switch to thread tab
 			if (window.location.search.indexOf('logbook') == 1) {
@@ -1242,58 +1032,30 @@ function tab_optimizeSize()
 			}
 			return false;
 		});
-		 
-		//get the height of the first panel and set it for the other panels.
-		//$("#tabs div.ui-tabs-panel").css('height', $("#tabs-1").height());
-
-		$(window).resize( function () {
-			//get only the visible dataTable that got initialised.
-			calculateSize();
-			var table = $.fn.dataTable.fnTables(false);
-			if ( table.length > 0 ) {
-			  //console.log("resize: test_wrapper: "+$("#test_wrapper").height()+" colfilerH: "+calculateTableHeaderHeight());
-			  $(table).dataTable().fnAdjustColumnSizing();
-			  $("#example_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-calculateTableHeaderHeight("#example_wrapper"));
-			  $("#exampleThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-calculateTableHeaderHeight("#exampleThread_wrapper"));
-			}
-		} );
-
-		$('.dataTables_filter').live('mouseover', function() {
+		$(document).on('mouseover','.dataTables_filter', function() {
 			this.setAttribute( 'title', "Filter all columns" );
 		});
-		$('table.display tbody td.nowrap').live('mouseover', function() {
+		$(document).on('mouseover','table.display tbody td.nowrap', function() {
 			var sTitle;
 			sTitle = $(this).text();
 			this.setAttribute( 'title', sTitle );
 		} );
-		$('#example tbody td.tdDate').live('mouseover', function() {
+		$(document).on('mouseover','#elisatable tbody td.tdDate', function() {
 			var nTr = this.parentNode;
 			//use the visible table oT
-			var aData =	oTable.fnGetData( nTr );
+			var aData =	oTable.row( nTr ).data();
 			var sTitle;
 			sTitle = "Entry ID="+aData[4];
 			this.setAttribute( 'title', sTitle );
 		} );
-		$('#exampleThread tbody td.tdDate').live('mouseover', function() {
+		$(document).on('mouseover','#elisatableThread tbody td.tdDate', function() {
 			var nTr = this.parentNode;
 			//use the visible table oT
-			var aData =	oTableThread.fnGetData( nTr );
+			var aData =	oTableThread.row( nTr ).data();
 			var sTitle;
 			sTitle = "Thread ID="+aData[4];
 			this.setAttribute( 'title', sTitle );
 		} );
-		
-		$(oT.fnGetNodes(),'.dataTables_filter').tooltip({ //tooltip plugin
-			"delay": 10,
-			"track": true
-		});
-		
-		$("div.toolbarTableManip").html("\
-				<input type='image' src='<c:url value='/images/refresh.png'></c:url>' height='22px;' class='tableButton' value='Refresh table' onclick='location.href=\"display?logbook="+"${logbookName}"+"\"' title='Reload data table'/>");
-
-		$("div.toolbarFlatTableManip").html("\
-						<input type='image' src='<c:url value='/images/viewthread.png'></c:url>' height='22px;' class='tableButton' value='ExpandAll' onclick='expandAll()' title='Expand all rows on page'/>\
-						<input type='image' src='<c:url value='/images/hidethread.png'></c:url>' height='22px;' class='tableButton' value='CollapseAll' onclick='collapseAll()' title='Collapse all rows on page'/>");
 
 		$("div.toolbarFetchEntries").html("\
 			<label>Entries from last: </label>\
@@ -1307,92 +1069,89 @@ function tab_optimizeSize()
 			<option>6 months</option>\
 			<option>12 months</option></select>\
 			<input type='button' class='tableButton' height='28px;' value='Fetch' title='Fetch entries. Default data table is from the last 6 months or last 500 entries' \
-		        onclick='oTable.fnReloadAjax(\"entries2json.htm?view_type=flat&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\");\
-		        setTimeout(function(){oTableThread.fnReloadAjax(\"entries2json.htm?view_type=thread&fetch=\"+$(\"#daterange option:selected\").val()+\"&clientlogbook="+"${logbookName}"+"\");}, 500);'/>");
+		        onclick='oTable.ajax.url(\"entries2json.htm?view_type=flat&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\").load();\
+		        setTimeout(function() { oTableThread.ajax.url(\"entries2json.htm?view_type=thread&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\").load(); },1000);'/>");
 
 		/* Add event listener for opening and closing details
 		 * Note that the indicator for showing which row is open is not controlled by DataTables,
 		 * rather it is done here
 		 * Do it only for row cells, not for expanded details
 		 */
-		$('#example tbody td:not(.tdDate):not(.details):not(.tddetails)').live('click', function () {
-			var nTr = this.parentNode;
-			var elem=$(this).parent().find('td:eq(0)').find('img:eq(0)').get(0);
-			if ( elem.src.match('details_close') )
-			{
-				/* This row is already open - close it */
-				elem.src = "<c:url value='/images/details_open.png'></c:url>";
-     			oTable.fnClose( nTr );
+		$('#elisatable tbody').on( 'click', 'td:not(.tdDate):not(.details):not(.tddetails)', function () {
+			var tr = $(this).closest('tr');
+			var row = oTable.row( tr );
+			if ( row.child.isShown() ) {
+				// This row is already open - close it
+				tr.removeClass('shown');
+				row.child.hide();
 			}
-			else
-			{
-				/* Open this row */
-				elem.src = "<c:url value='/images/details_close.png'></c:url>";
-				oTable.fnOpen( nTr, fnFormatDetails(oTable, nTr), 'details' );
-			}                                            						
-		});
+			else {
+				// Open this row
+				tr.addClass('shown');
+				row.child( formatDetails(row.data()),"details" ).show();
+			}
+		} );
 
-		$('#example_wrapper .dataTables_scrollHeadInner thead img.showhide').live('click', function () {
-			var nTr = $('#example_wrapper .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
+		$(document).on('click','#elisatable_wrapper .dataTables_scrollHeadInner thead img.showhide', function () {
+			var nTr = $('#elisatable_wrapper .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
 			if ( this.src.match('zoom_in') )
 			{
 				this.src = "<c:url value='/images/zoom_out.png'></c:url>";
 				showHideTableRow(nTr,true);
-				$("#example_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#example_wrapper .dataTables_scrollHeadInner thead .colfilter').height()-$('#example_wrapper .dataTables_scrollHeadInner th.tdDate').height());
+				$("#elisatable_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatable_wrapper .dataTables_scrollHeadInner thead .colfilter').height()-$('#elisatable_wrapper .dataTables_scrollHeadInner th.tdDate').height());
 			}
 			else
 			{
 				this.src = "<c:url value='/images/zoom_in.png'></c:url>";
 				showHideTableRow(nTr,false);
-				$("#example_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#example_wrapper .dataTables_scrollHeadInner th.tdDate').height());
+				$("#elisatable_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatable_wrapper .dataTables_scrollHeadInner th.tdDate').height());
 			}                                             
 		} );
-		$('#exampleThread_wrapper .dataTables_scrollHeadInner thead img.showhide').live('click', function () {
-			var nTr = $('#exampleThread_wrapper .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
+		$(document).on('click','#elisatableThread_wrapper .dataTables_scrollHeadInner thead img.showhide', function () {
+			var nTr = $('#elisatableThread_wrapper .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
 			if ( this.src.match('zoom_in') )
 			{
 				this.src = "<c:url value='/images/zoom_out.png'></c:url>";
 				showHideTableRow(nTr,true);
-				$("#exampleThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#exampleThread_wrapper .dataTables_scrollHeadInner thead .colfilter').height()-$('#exampleThread_wrapper .dataTables_scrollHeadInner th.tdDate').height());
+				$("#elisatableThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatableThread_wrapper .dataTables_scrollHeadInner thead .colfilter').height()-$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height());
 			}
 			else
 			{
 				this.src = "<c:url value='/images/zoom_in.png'></c:url>";
 				showHideTableRow(nTr,false);
-				$("#exampleThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#exampleThread_wrapper .dataTables_scrollHeadInner th.tdDate').height());
+				$("#elisatableThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height());
 			}                                             
 		} );
-				
-		//calculate correctly the column index after hiding some column
-		$("#example_wrapper .dataTables_scrollHeadInner thead input").keyup(function() {
-    		var realIndex = oTable.oApi._fnVisibleToColumnIndex( oTable.fnSettings(), $("#example_wrapper .dataTables_scrollHeadInner thead input").index(this));
-			oTable.fnFilter(this.value, realIndex);
-		});
-		$("#exampleThread_wrapper .dataTables_scrollHeadInner thead input").keyup(function() {
-    		var realIndex = oTableThread.oApi._fnVisibleToColumnIndex( oTableThread.fnSettings(), $("#exampleThread_wrapper .dataTables_scrollHeadInner thead input").index(this));
-			oTableThread.fnFilter(this.value, realIndex);
-		});
 
-		/*
-		 * Support functions to provide a little bit of 'user friendlyness' to the textboxes in 
-		 * the header
-		 */
+		//search per column filters
+		$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").on( 'keyup change', function () {
+        	oTable
+            .column( $(this).parent().index()+':visible' )
+            .search( this.value )
+            .draw();
+    	});
+		$("#elisatableThread_wrapper .dataTables_scrollHeadInner thead input").on( 'keyup change', function () {
+        	oTableThread
+            .column( $(this).parent().index()+':visible' )
+            .search( this.value )
+            .draw();
+    	});
 		//remember the values for the filters per table 
-		$("#example_wrapper .dataTables_scrollHeadInner thead input").each(function(i) {
+		$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").each(function(i) {
 			asInitVals_F[this.name] = this.value;
 		});
-		$("#exampleThread_wrapper .dataTables_scrollHeadInner thead input").each(function(i) {
+		$("#elisatableThread_wrapper .dataTables_scrollHeadInner thead input").each(function(i) {
 			asInitVals_T[this.name] = this.value;
 		});
 
-		$("#example_wrapper .dataTables_scrollHeadInner thead input").focus(function() {
+		$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").focus(function() {
 			if (this.className == "search_init") {
 				this.className = "";
 				//keep showing on focus preexisting filter is any
 				//this.value = "";		
 			}
 		});
-		$("#exampleThread_wrapper .dataTables_scrollHeadInner thead input").focus(function() {
+		$("#elisatableThread_wrapper .dataTables_scrollHeadInner thead input").focus(function() {
 			if (this.className == "search_init") {
 				this.className = "";
 				//keep showing on focus preexisting filter is any
@@ -1400,14 +1159,14 @@ function tab_optimizeSize()
 			}
 		});
 
-		$("#example_wrapper .dataTables_scrollHeadInner thead input").blur( function () {
+		$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").blur( function () {
 			if ( this.value == "" )
 		    {
 		        this.className = "search_init";
 		        this.value = asInitVals_F[this.name];
 		    }
 		} );
-		$("#exampleThread_wrapper .dataTables_scrollHeadInner thead input").blur( function () {
+		$("#elisatableThread_wrapper .dataTables_scrollHeadInner thead input").blur( function () {
 		    if ( this.value == "" )
 		    {
 		        this.className = "search_init";
@@ -1420,9 +1179,6 @@ function tab_optimizeSize()
 		$("button").button();
 		//do not turn all images in buttons
 		//$("input:image").button();
-        var addimg="<img src=\"<c:url value='/images/tableconfig.png'></c:url>\" height='20px' align='middle' style='padding: .3em .5em;'/>";
-        $('.ColVis_Button').html(addimg);
-        $('.ColVis_Button').attr('title','Show / Hide columns');
 		$(".tableButton").button();
         
         $("#selectboxMT").multiselect({
@@ -1797,10 +1553,5 @@ function checkEnable(radioObj){
 </script>
 <!--Script is blocking all the other scripts to load before the onload event thus adding waiting time
   <script type="text/javascript" src="https://its.cern.ch/jira/s/en_US-az7p2c/733/82/1.1.1/_/download/batch/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector.js?collectorId=7ff66113"></script>		-->	
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" src="js/jquery-ui-tabs.js"></script>
-<script type="text/javascript" charset="utf-8" src="<c:url value="/js/ColVis.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" src="js/jquery.tooltip.js"></script>
-</body> 
+</body>
 </html>

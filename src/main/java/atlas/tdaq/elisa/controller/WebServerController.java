@@ -1000,18 +1000,24 @@ public class WebServerController {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
         List<Entry> locallist = new ArrayList<Entry>();
+        List<Entry> entrList = new ArrayList<Entry>();
         if (this.userDefaultList.containsKey(username)) {
             if(fetch!=null) {
                 if(fetch.contains("month")) {
                     messageDAO.addFilter("lastXmonths", Integer.parseInt(fetch.split(" ")[0]));
+                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
                 }
                 else if (fetch.contains("day")) {
                     messageDAO.addFilter("lastXdays", Integer.parseInt(fetch.split(" ")[0]));
+                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
                 }
                 else if (fetch.contains("week")) {
                     messageDAO.addFilter("lastXweeks", Integer.parseInt(fetch.split(" ")[0]));
+                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
                 }
-                List<Entry> entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
+                else if (fetch.contains("all")) {
+                    entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
+                }
                 this.userDefaultList.put(username, entrList);
             }
             locallist.addAll((List<Entry>) this.userDefaultList.get(username.toString()));
@@ -1033,9 +1039,9 @@ public class WebServerController {
                 Entry one = (Entry) it.next();
 
                 one.setBody(utils.markdownUnescaping(one.getBody()));
-                String displayicons = "<img class=\"imgdetail\" src=\"images/details_open.png\">";
+                String displayicons = "<img class=\"imgdetail\" src=\"\">";
                 if (one.getHasAttachments() == true) {
-                    displayicons = "<img class=\"imgdetail\" src=\"images/details_open.png\"><img src=\"images/attachment.png\">";
+                    displayicons = "<img class=\"imgdetail\" src=\"\"><img src=\"images/attachment.png\">";
                 }
                 if (extra_columns != null && extra_columns.size() == 2) {
                     Object oneObj[] = {
@@ -1254,7 +1260,7 @@ public class WebServerController {
     @RequestMapping("detailEntry.htm")
     public ModelAndView detailEntry(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname)
             throws ServletException, IOException {
-        logger.debug("Post html request for details for message: " + messID);
+        logger.debug("Get html request for details for message: " + messID);
         Entry entryDetails = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logboookname), messID);
         entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entryDetails.getBody()));
 

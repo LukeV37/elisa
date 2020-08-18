@@ -57,7 +57,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
     private String getDisplayName(HttpServletRequest request) {
 
     	String displayName="NOBODY"  ;
-        if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
+        if(SecurityContextHolder.getContext()!=null && SecurityContextHolder.getContext().getAuthentication()!=null){
             log.trace("getAuthentication is not null");
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             //log.debug("principal "+principal.toString());
@@ -70,6 +70,9 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                         request.setAttribute("authenticationType","SSO");
                         log.trace("SSO authentication for: " + displayName);
                     }
+                }
+                else if (request.getHeader("x-forwarded-fullname").contains("(null)")) {
+                    log.trace("Wrong SSO authentication: " + displayName);
                 }
                 //special API user authentication
                 else {
