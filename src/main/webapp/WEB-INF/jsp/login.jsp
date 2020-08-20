@@ -12,7 +12,7 @@
    <link rel="shortcut icon" type="image/ico" href="images/favicon.ico?ver=<fmt:message key="version"/>">
    <link href="themes/alina/jquery-ui-1.8.24.custom.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
    <link href="css/elisaTopPage.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
-   <script type="text/javascript" src="webjars/jquery/jquery.min.js"></script>
+   <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
    <script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js?ver=<fmt:message key="version"/>"></script>
   </head>
 <script>

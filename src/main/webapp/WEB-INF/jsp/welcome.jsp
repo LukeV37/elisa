@@ -7,9 +7,9 @@
     <title>Hello WebSocket</title>
 
 
-    <script src="webjars/jquery/jquery.min.js"></script>
-    <script src="webjars/sockjs-client/sockjs.min.js"></script>
-    <script src="webjars/stomp-websocket/stomp.min.js"></script>
+    <script src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
+    <script src="${pageContext.request.contextPath}/webjars/sockjs-client/sockjs.min.js"></script>
+    <script src="${pageContext.request.contextPath}/webjars/stomp-websocket/stomp.min.js"></script>
     <script src="js/app.js"></script>
 </head>
 <body>

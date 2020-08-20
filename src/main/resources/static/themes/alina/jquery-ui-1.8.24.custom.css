@@ -58,7 +58,7 @@
 .ui-widget input, .ui-widget select, .ui-widget textarea, .ui-widget button { font-family: Verdana,Arial,sans-serif; font-size: 1em; }
 .ui-widget-content { border: 1px solid #a6c9e2; background: #d9d3d9 url(images/ui-bg_inset-soft_50_d9d3d9_1x100.png) 50% bottom repeat-x; color: #080807; }
 .ui-widget-content a { color: #080807; }
-.ui-widget-header { border: 1px solid #4297d7; background: #155975 url(images/ui-bg_gloss-wave_75_155975_500x100.png) 50% 50% repeat-x; color: #eaf5f7; font-weight: bold; }
+.ui-widget-header { border: 1px solid #4297d7; background: #155975 url(images/ui-bg_gloss-wave_75_155975_500x100.png) 10% 0% repeat-x; color: #eaf5f7; font-weight: bold; }
 .ui-widget-header a { color: #eaf5f7; }
 
 /* Interaction states
@@ -67,8 +67,8 @@
 .ui-state-default a, .ui-state-default a:link, .ui-state-default a:visited { color: #ffffff; text-decoration: none; }
 .ui-state-hover, .ui-widget-content .ui-state-hover, .ui-widget-header .ui-state-hover, .ui-state-focus, .ui-widget-content .ui-state-focus, .ui-widget-header .ui-state-focus { border: 1px solid #448dae; background: #79c9ec url(images/ui-bg_glass_75_79c9ec_1x400.png) 50% 50% repeat-x; font-weight: normal; color: #026890; }
 .ui-state-hover a, .ui-state-hover a:hover { color: #026890; text-decoration: none; }
-.ui-state-active, .ui-widget-content .ui-state-active, .ui-widget-header .ui-state-active { border: 1px solid #acdd4a; background: #6eac2c url(images/ui-bg_gloss-wave_50_6eac2c_500x100.png) 50% 50% repeat-x; font-weight: normal; color: #ffffff; }
-.ui-state-active a, .ui-state-active a:link, .ui-state-active a:visited { color: #ffffff; text-decoration: none; }
+.ui-state-active, .ui-widget-content .ui-state-active, .ui-widget-header .ui-state-active { border: 1px solid #77d5f7; background: #d9d3d9 /*url(webjars/jquery-ui-themes/overcast/images/ui-bg_inset-hard_75_999999_1x100.png)*/ 50% 50% repeat-x ; font-weight: normal; color: #026890 }
+.ui-state-active a, .ui-state-active a:link, .ui-state-active a:visited { color: #026890; text-decoration: none; }
 .ui-widget :active { outline: none; }
 
 /* Interaction Cues
