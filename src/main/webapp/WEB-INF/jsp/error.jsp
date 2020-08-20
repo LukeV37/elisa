@@ -1,5 +1,17 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <html>
+<head>
+    <link href="themes/alina/jquery-ui-1.8.24.custom.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
+    <link href="css/elisaTopPage.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
+    <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
+    <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+    <script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js?ver=<fmt:message key="version"/>"></script>
+    <script>
+        $(window).on('load', function() {
+            $("input:button").button();
+        });
+    </script>
+</head>
 <body>
 <h2 style="color:#C11B17;">ERROR:</h2>
 <table id="err_table">
@@ -25,15 +37,7 @@
         </tr>
     <c:set var="errmsg" value="${message}"/>
     <c:if test="${fn:contains(errmsg, 'There is no such a logbook ')}">
-    <script type="text/javascript" language="javascript" src="js/jquery.js?ver=<fmt:message key="version"/>"></script>
-    <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-    <link href="themes/alina/jquery-ui-1.8.24.custom.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
-    <link href="css/elisaTopPage.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
-    <script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js?ver=<fmt:message key="version"/>"></script>
     <script>
-        $(window).load(function() {
-	        $("input:button").button();
-        });
         function createOutput() {
             var string = "display?logbook="
             var log = document.querySelector('input[name=\'logbook\']:checked');

@@ -4,28 +4,21 @@
 <!DOCTYPE html><c:set var="replyToEntry" value="${replyToEntry}" scope="session"/><c:set var="additionalAttributesList"
                                                                                          value="${additionalAttributesList}"
                                                                                          scope="session"/>
-<link rel="shortcut icon" type="image/ico"
-      href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<link rel="stylesheet" type="text/css"
-      href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<link rel="stylesheet" type="text/css"
-      href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<script type="text/javascript" language="javascript"
-        src="<c:url value="/js/jquery.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" language="javascript"
-        src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" language="javascript"
-        src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" charset="utf-8">    var contextPath = "<%= request.getContextPath() %>";</script>
-<script type="text/javascript" language="javascript"
-        src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+<script type="text/javascript" src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<script type="text/javascript" charset="utf-8"> var contextPath = "<%= request.getContextPath() %>";</script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
 <script>
     //call initialization of the TinyMCE editor
     initEditor();
     saving_record = 0;
 
-    $(window).load(function () {
+    $(window).on('load',function () {
         var tdElem = document.getElementById("mtvalue");
         var mtype = tdElem.innerHTML;
         //alert(mtype);
