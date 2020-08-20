@@ -22,7 +22,8 @@
 <link rel="stylesheet" type="text/css" href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
 
 <script type="text/javascript" src="webjars/jquery/jquery.min.js"></script>
-	  <script src="http://code.jquery.com/jquery-migrate-1.0.0.js"></script>
+	  <script src="js/jquery-migrate-1.0.0.js"></script>
+<!--<script type="text/javascript" src="webjars/jquery-migrate/jquery-migrate.js"></script>-->
 <script type="text/javascript" src="webjars/datatables/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript" src="webjars/datatables/js/dataTables.jqueryui.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/dataTables.buttons.min.js"></script>

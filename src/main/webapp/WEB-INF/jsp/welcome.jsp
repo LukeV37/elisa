@@ -5,9 +5,8 @@
 <head>
 	<meta charset="UTF-8">
     <title>Hello WebSocket</title>
-
-
     <script src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
+    <script src="${pageContext.request.contextPath}/js/jquery-migrate-1.0.0.js"></script>
     <script src="${pageContext.request.contextPath}/webjars/sockjs-client/sockjs.min.js"></script>
     <script src="${pageContext.request.contextPath}/webjars/stomp-websocket/stomp.min.js"></script>
     <script src="js/app.js"></script>
