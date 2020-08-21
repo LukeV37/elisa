@@ -141,6 +141,9 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         log.trace("|-- Headers : "+ headers.size());
 
         for (String headerName : headers){
+            if(headerName.equals("user-agent")){
+                log.debug("|    |-- "+headerName+" : "+ request.getHeader(headerName));
+            }
             log.trace("|    |-- "+headerName+" : "+ request.getHeader(headerName));
         }
 

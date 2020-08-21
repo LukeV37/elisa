@@ -913,7 +913,7 @@ public class WebServerController {
         String username = (String) request.getAttribute("username");
         myModel.put("userLogged", username);
 
-        logger.debug("requestRemoteAddr###Host: "+request.getRemoteAddr()+" ### "+request.getRemoteHost()+ " and requestLocalAddr###LocalName: "+request.getLocalAddr()+" ### "+request.getLocalName());
+        logger.trace("requestRemoteAddr###Host: "+request.getRemoteAddr()+" ### "+request.getRemoteHost()+ " and requestLocalAddr###LocalName: "+request.getLocalAddr()+" ### "+request.getLocalName());
         myModel.put("remHost", request.getRemoteAddr());
 
         myModel.put("authorName", request.getAttribute("full-name"));
