@@ -144,7 +144,9 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             if(headerName.equals("user-agent")){
                 log.debug("|    |-- "+headerName+" : "+ request.getHeader(headerName));
             }
-            log.trace("|    |-- "+headerName+" : "+ request.getHeader(headerName));
+            else {
+                log.trace("|    |-- " + headerName + " : " + request.getHeader(headerName));
+            }
         }
 
         List<String> requestParameterNames = Collections.list((Enumeration<String>)request.getParameterNames());
