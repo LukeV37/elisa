@@ -10,7 +10,7 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
+<script type="text/javascript" src="${pageContext.request.contextPath}/webjars/tinymce/tinymce.min.js"></script>
 <script>
 
 //call initialization of the TinyMCE editor

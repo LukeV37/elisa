@@ -23,7 +23,6 @@
 
 <script type="text/javascript" src="webjars/jquery/jquery.min.js"></script>
 	  <script src="js/jquery-migrate-1.0.0.js"></script>
-<!--<script type="text/javascript" src="webjars/jquery-migrate/jquery-migrate.js"></script>-->
 <script type="text/javascript" src="webjars/datatables/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript" src="webjars/datatables/js/dataTables.jqueryui.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/dataTables.buttons.min.js"></script>
@@ -32,12 +31,11 @@
 <script type="text/javascript" src="js/ellipsis.js"></script> <!-- plugin to cut long text in table and display it via tooltip -->
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script src="<c:url value="/js/tinymce.min.js"></c:url>"></script>
+<script type="text/javascript" src="<c:url value="webjars/tinymce/tinymce.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
 <!--<script src="webjars/sockjs-client/sockjs.min.js"></script>
 <script src="webjars/stomp-websocket/stomp.min.js"></script>
 <script src="js/app.js"></script>-->
-<!--<script type="text/javascript" src="webjars/jquery-ui/jquery-ui.min.js"></script>-->
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 </head>
