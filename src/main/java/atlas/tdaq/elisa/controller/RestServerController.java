@@ -2,6 +2,7 @@ package atlas.tdaq.elisa.controller;
 
 import atlas.tdaq.elisa.egroupsoap.*;
 import atlas.tdaq.elisa.model.Entry;
+import atlas.tdaq.elisa.model.Message;
 import atlas.tdaq.elisa.repository.ConfigDAO;
 import atlas.tdaq.elisa.repository.ImageDatabase;
 import atlas.tdaq.elisa.repository.MessageDAO;
@@ -268,13 +269,13 @@ public class RestServerController {
         return defval;
     }
 
-    @GetMapping("getInfoEntry")
-    public Entry getInfoEntry(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname)
+    @GetMapping("getInfoMessage")
+    public Message getInfoMessage(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname)
     {
-        logger.trace("Request for info for message: " + messID);
-        Entry entry;
+        logger.trace("Request for info for message(class Message): " + messID);
+        Message entry;
         try {
-            entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logboookname), messID);
+            entry = (Message) messageDAO.getMessage(this.configDAO.getLogbookID(logboookname), messID);
         }catch(EmptyResultDataAccessException erDAE){
             logger.error("Exception in Controller: "+erDAE.getMessage());
             throw erDAE;
@@ -282,6 +283,7 @@ public class RestServerController {
             logger.error("Exception in Controller: "+eDAE.getMessage());
             throw eDAE;
         }
+        entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entry.getBody()));
         return entry;
     }
 

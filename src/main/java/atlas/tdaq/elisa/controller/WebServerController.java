@@ -1256,23 +1256,6 @@ public class WebServerController {
         return chronomap;
     }
 
-
-    @RequestMapping("detailEntry.htm")
-    public ModelAndView detailEntry(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname)
-            throws ServletException, IOException {
-        logger.debug("Get html request for details for message: " + messID);
-        Entry entryDetails = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(logboookname), messID);
-        entryDetails.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entryDetails.getBody()));
-
-        List<Attachment> images = entryDetails.getAttachmentData();
-        //System.out.println("how many attachments: "+entryDetails.getAttachmentData().size());
-        Map<String, Object> detailsModel = new HashMap<String, Object>();
-        detailsModel.put("entry", entryDetails);
-        detailsModel.put("images", images);
-
-        return new ModelAndView("details", detailsModel);
-    }
-
     //private List<Option> setOptionsFromRequestParameters(List<String> opt1List,List<String> opt2List,String mt, HttpServletRequest request) {
     private List<Option> setOptionsFromRequestParameters(HttpServletRequest request,String mt) {
         List<String> myCollection = new ArrayList<String>();

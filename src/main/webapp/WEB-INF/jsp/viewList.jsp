@@ -365,113 +365,83 @@ function tab_optimizeSize()
     var oTableThread;
     var tableWidth;	
     var oT;
-    //var tableDom;
 	var RCFiltered;
 
-	/* Formating function for row details */
-	function formatDetails ( d ) {
-		/* query db to get attachments for message ID=aData[4] */
-		var txt="";
-		var filename="";
-		var attach_ID="";
-		var logbookName="${logbookName}";
-		//console.log("d "+d);
-		//tell the post to be syncronous with the rest
-		$.ajaxSetup({async: false});
-		$.get("detailEntry.htm", { messID: d[4], logbook: logbookName}, function(data) {
-   			//txt=data.aaData;
-   			txt=data.body;
-   			filename=data.attach_filename;
-   			attach_ID=data.attach_ID;
- 		}, 'json');
-		$.ajaxSetup({async: true});
-
+	/* Formatting function for row details */
+	function formatDetails(d) {
+		var logbookName = "${logbookName}";
 		var entry;
 		$.ajaxSetup({async: false});
-		$.get("getInfoEntry", { messID: d[4] ,logbook: logbookName}, function(data) {
-			entry=data;
+		$.get("getInfoMessage", {messID: d[4], logbook: logbookName}, function (data) {
+			entry = data;
 		}, 'json');
 		$.ajaxSetup({async: true});
 
-		var bodyStr = txt;
-		var wHeight=$(window).height();
-		var infoOut="";
+		var bodyStr = entry.body;
+		var wHeight = $(window).height();
+		var infoOut = "";
 		var opt = entry.options;
-		//infoOut =
-		//	'<div id="inf' + d[4] + '" class="info ui-widget ui-corner-all" style="display:none;" onclick="change_info(\'' + d[4] + '\')">' +
-		//	'<table style="font-size:1em; padding:unset;">';
-			if(opt!=null) {
+		var attachmentList = entry.attachments;
+		//console.log(attachmentList);
+
+		if (opt != null) {
 			infoOut = '<div id="inf' + d[4] + '" class="info ui-widget ui-corner-all" style="display:none;" onclick="change_info(\'' + d[4] + '\')">' +
-			'<table style="font-size:1em; padding:unset;">';
+					'<table style="font-size:1em; padding:unset;">';
 			for (var obj of opt.option) {
 				//console.log(obj.name +" "+ obj.value);
 				infoOut += '<tr style="padding:unset;background-color: unset;"><td style="padding:unset;"><b>' + obj.name + '</b>:</td><td style="padding:unset;">' + obj.value + '</td></tr>';
 				//console.log(obj);
 				var subopt = obj.options;
-				if(subopt!=null){
-				for(var subobj of subopt.option) {
-					//console.log(subobj.name + " " +subobj.value);
-					infoOut += '<tr style="padding:unset;"><td style="padding:unset;"><b>' + subobj.name + '</b>:</td><td style="padding:unset;">' + subobj.value + '</td></tr>';
-				}}
-			}infoOut += '</table></div>';
+				if (subopt != null) {
+					for (var subobj of subopt.option) {
+						//console.log(subobj.name + " " +subobj.value);
+						infoOut += '<tr style="padding:unset;background-color: unset;"><td style="padding:unset;"><b>' + subobj.name + '</b>:</td><td style="padding:unset;">' + subobj.value + '</td></tr>';
+					}
+				}
 			}
-		//infoOut += '</table></div>';
-		//change details display
-		var sOut = infoOut+'<table cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;">';
+			infoOut += '</table></div>';
+		}
+		var sOut = infoOut + '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;">';
 		sOut += '<tr style="background-color: unset;">';
 		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:3%;white-space:normal;">';
-		if(opt!=null) {
+		if (opt != null) {
 			sOut += '<input type=\"button\" id=\"expandMessInfo\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Info\" onclick=\"change_info(' + d[4] + ')\"/>';
-		}
-		else {
+		} else {
 			//sOut += '<input type=\"button\" id=\"expandMessInfo\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Info\" onclick=\"change_info(' + d[4] + ')\"/>' +
 		}
-		sOut += '<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply('+d[4]+')\"/>'+
-		'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit('+d[4]+')\"/></td>';
-		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:'+wHeight*0.8+';">'+'<b><u>Subject</u>: '+d[8]+'</b>'+bodyStr+'</div></td>';
-		if(filename.toString().length!=0){
+		sOut += '<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply(' + d[4] + ')\"/>' +
+				'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit(' + d[4] + ')\"/></td>';
+		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:' + wHeight * 0.8 + ';">' + '<b><u>Subject</u>: ' + d[8] + '</b>' + bodyStr + '</div></td>';
+		//sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:'+wHeight*0.8+';">'+'<b><u>Subject</u>: '+d[8]+'</b>'+ $('<span/>').html(d[11]).html() +'</div></td>';
+		if (attachmentList != null) {
 			sOut += '<td class="tddetails" valign="top" style="width:35%;white-space:normal;">';
-			var splitFilenamesArr = filename.toString().split(",");
-			var splitAttachIdsArr = attach_ID.toString().split(",");
-
-			for(i = 0; i < splitFilenamesArr.length; i++){
-               //remove date&time from beginning of the filename
-         	   var filenameOnly=splitFilenamesArr[i].substring(14);
-         	   //console.log(filenameOnly);
-               if(splitFilenamesArr[i].indexOf('.')==-1){
-               		//alert("Filename has no extension. Can't display.");
-               		filenameOnly=splitFilenamesArr[i];
-               		var fileExtension=null;
-               }
-               else{
-	               var fileExtension=splitFilenamesArr[i].slice(splitFilenamesArr[i].lastIndexOf('.')+1);
-	               //alert(fileExtension);
-	               //for older elisa entries, the date&time is added at the end of file name - (for uniqueness purposes)
-	               if(fileExtension.length>5) {
-	                     //alert("Filename extension not known."+fileExtension);
-	                     filenameOnly=splitFilenamesArr[i].substring(0,splitFilenamesArr[i].length-19);
-	                     fileExtension=filenameOnly.slice(filenameOnly.indexOf('.')+1);
-	               }
-               }
-               //alert(filenameOnly);
-               //need to set fileID as request attribute not to be passed in clear in the request
- 			   var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+d[4]+"/attachments/"+splitAttachIdsArr[i]+"'/>"
-
- 			   //var linkURL = "<c:url value='attachment/"+filenameOnly+"'/>";
- 			   //console.log(splitAttachIdsArr[i]);
- 			   //console.log(fileExtension);
- 			   if(fileExtension=="png"||fileExtension=="jpg"||fileExtension=="jpeg"||fileExtension=="img"||fileExtension=="bmp"
-        		   ||fileExtension=="gif"|| fileExtension=="ico"){
-					sOut +="<a href="+linkURL+" target=\"_blank\"><img src=\"api/"+logbookName+"/messages/"+d[4]+"/attachments/"+splitAttachIdsArr[i]+"\" title=\""+filenameOnly+"\" width=\"100%\"></a>";
-         		}else{
-					sOut+=" <a href="+linkURL+" title=\"Display in another window\" target=\"_blank\">"+filenameOnly+"</a> ";
-		   		}
-   			}
-		}
+			for (var obj of attachmentList.attachment) {
+				//console.log(obj.id);
+				//console.log(obj.filename);
+				var filenameOnly = obj.filename.substring(14);
+				//console.log(filenameOnly);
+				var fileExtension;
+				if (obj.filename.indexOf('.') == -1) {
+					//alert("Filename has no extension. Can't display.");
+					filenameOnly = obj.filename;
+					fileExtension = null;
+				} else {
+					fileExtension = obj.filename.slice(obj.filename.lastIndexOf('.') + 1);
+				}
+				//console.log(fileExtension);
+				//need to set fileID as request attribute not to be passed in clear in the request
+				var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
+				if (fileExtension == "png" || fileExtension == "jpg" || fileExtension == "jpeg" || fileExtension == "img" || fileExtension == "bmp"
+						|| fileExtension == "gif" || fileExtension == "ico") {
+					sOut += "<a href=" + linkURL + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" title=\"" + filenameOnly + "\" width=\"100%\"></a>";
+				} else {
+					sOut += " <a href=" + linkURL + " title=\"Display in another window\" target=\"_blank\">" + filenameOnly + "</a> ";
+				}
+			}
 		sOut += '</td>';
+		}
 		sOut += '</table>';
 		return sOut;
-
 	}
 
 	function checkSearchform() {
