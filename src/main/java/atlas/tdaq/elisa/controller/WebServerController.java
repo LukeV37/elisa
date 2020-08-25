@@ -842,7 +842,7 @@ public class WebServerController {
                     messageDAO.addFilter("opt_attr", optnameval);
                 }
                 if (i.hasNext() == false) {
-                    extra_columns.add(optsplit[0]);
+                    //extra_columns.add(optsplit[0]);
                 }
             }
         } catch (EmptyResultDataAccessException erDAE) {
