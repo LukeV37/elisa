@@ -170,42 +170,40 @@ table.display thead th div.DataTables_sort_wrapper span {
 }
 #logoimg {
    height:25px;
-   margin:3px; margin-right:10px;
-   float:right;	
-   position:relative;top:25px;z-index:20;
-}
-#contactimg {
-   height:25px;
-   display: inline;
+   margin:3px;
    float:right;
-   position:relative;right:50px;top:25px;z-index:20;
 }
 #contactlabel {
    cursor: pointer;
    font-size:1.5em;
    color: rgb(234, 245, 247);
    font-weight: bold;
-   height:30px;
    float:right;
-   position:relative;right:55px;top:30px;z-index:20;
+	margin-top:3px;
+	margin-right: 5px;
 }
+#onlinehelp{
+	height:25px;
+    float:right;
+}
+
 #logbookname {
    font-size:1.7em;
    color: rgb(234, 245, 247);
    font-weight: bold;
-   height:25px;
+   /*height:25px;
    float:right;
-   position:relative;right:35%;z-index:20;
+   position:relative;right:35%;z-index:20;*/
+	display:inline-block;
+	margin-left:20%;
 }
 #chooseLogbook_div {
-   height:25px;
+   /*height:25px;
    float:right;
-   position:relative;right:18%;z-index:20;
-}
-#onlinehelp{
-   height:25px;
-   float:right;
-   position:relative;right:10px;top:25px;z-index:20;
+   position:relative;right:18%;z-index:20;*/
+	display:inline-block;
+	margin-left:30px;
+	vertical-align: super;
 }
 #changeLogLink{
    float:right;
@@ -244,17 +242,19 @@ table.display thead th div.DataTables_sort_wrapper span {
 #dt_elisa .dataTables_filter {
 	display:inline;
 	float: left;
-	margin-left: 300px;
+	margin-left: 7%;
 }
-
+/*reduce the size of cols input filter */
+div.dataTables_wrapper .dataTables_filter input{
+	width: 100px;
+}
 #dt_elisa .dataTables_info {
 	clear:unset;
 	float: right;
 	margin-top: 5px;
-	margin-right: 1%;
+	margin-right: 5px;
 	padding-top: 3px;
 }
-
 #dt_elisa .dataTables_paginate {
 	float: right;
 	text-align: right;

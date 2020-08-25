@@ -40,16 +40,17 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 </head>
 <body id="dt_elisa" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
-   <img id="logoimg" src="<c:url value="/images/logoELISA.gif" />" />
-   <input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://atlasdaq.cern.ch/onlinehelp/elisa/','_blank')" title="Online documentation">
-   <input id="contactimg" type="image" src="<c:url value="/images/contact.png" />" value="contact" onclick="location.href='mailto:alina.radu@cern.ch'" title="Search for Help? Click here!">
-   <label id=contactlabel for="contactimg">Contact us</label>
-   <label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
-   <h2 style="display: inline;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
-   <a href="<c:url value="/logout"/>">Logout</a>
-	<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->
-   </h2>
+<div>
+	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
+		<a href="<c:url value="/logout"/>">Logout</a>
+		<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->
+	</h2>
+	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
 
+	<img id="logoimg" src="<c:url value="/images/logoELISA.gif" />" />
+	<input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://atlasdaq.cern.ch/onlinehelp/elisa/','_blank')" title="Online documentation">
+	<label id=contactlabel onclick="location.href='mailto:alina.radu@cern.ch'" title="Search for Help? Click here!">Contact us</label>
+</div>
 
   <div id="container">
    <div id="tabs">
