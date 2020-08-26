@@ -777,6 +777,23 @@ function tab_optimizeSize()
     }};
 
 	$(document).ready(function() {
+		//this is to apply ellipsis rendered and joining columns renderer
+		$.fn.dataTable.render.multi = function(renderArray) {
+			return function(d, type, row, meta) {
+				for(var r = 0; r < renderArray.length; r++) {
+					d = renderArray[r](d, type, row, meta);
+				}
+				return d;
+			}
+		}
+
+		$.fn.dataTable.render.threads = function ( ) {
+    		return function ( data, type, row ) {
+    			if(row[1]!=0)
+					return "["+row[1]+"] "+row[8];
+				else
+					return row[8];
+    	}}
 
 		var $tabs = $("#tabs").tabs( {
 			fillSpace: true,
@@ -823,7 +840,6 @@ function tab_optimizeSize()
 				{ targets: [ 3,11 ], orderable: false },
 				{ targets: [ 0,1,2,4,6 ], visible: false },
 				{ targets: [ 0,1,2,3,5], "className": "noVis"},
-				{ targets: [8,10,11], render: $.fn.dataTable.render.ellipsis(50, true, true) }, //display only first x chars of text in subject, SA and Text cols
 				//details +/-
 				{ targets: [ 3 ], "width": "2%", "className": "tdIcon details-control" },
 				//entryID
@@ -835,13 +851,13 @@ function tab_optimizeSize()
 				//Author
 				{ targets: [ 7 ], "width": "10%", "className": "tdAuth nowrap" },
 				//Subject
-				{ targets: [ 8 ], "width": "15%", "className": "tdSbj nowrap" },
+				{ targets: [ 8 ], "width": "15%", "className": "tdSbj nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
 				//Message Type
 				{ targets: [ 9 ], "width": "10%"},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className": "tdSA nowrap" },
+				{ targets: [ 10 ], "width": "10%", "className": "tdSA nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "tdTxt nowrap" }
+				{ targets: [ 11 ], "width": "20%", "className": "tdTxt nowrap", render: $.fn.dataTable.render.ellipsis(60, true, true) }
 			],
 			buttons: [
 				{
@@ -917,7 +933,6 @@ function tab_optimizeSize()
 				{ targets: [ 3,11 ], orderable: false },
 				{ targets: [ 0,1,2,4,6 ], visible: false },
 				{ targets: [ 0,1,2,3,5], "className": "noVis"},
-				{ targets: [8,10,11], render: $.fn.dataTable.render.ellipsis(50, true, true) }, //display only first x chars of text in subject, SA and Text cols
 				//threadID
 				{ targets: [ 0 ], "className": "tdThreadID" },
 				//details +/-
@@ -933,17 +948,16 @@ function tab_optimizeSize()
 				{ targets: [ 7 ], "width": "10%", "className": "tdAuth nowrap" },
 				//Subject
 				{ targets: [ 8 ], "width": "15%", "className": "tdSbj nowrap",
-					render: function ( data, type, row ) {
-						if(row[1]!=0)
-							return "["+row[1]+"] "+row[8];
-						else
-							return row[8];}},
+					render: $.fn.dataTable.render.multi([
+    					$.fn.dataTable.render.threads(),
+						$.fn.dataTable.render.ellipsis(40,true,true)
+					])},
 				//Message Type
 				{ targets: [ 9 ], "width": "10%"},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className": "tdSA nowrap" },
+				{ targets: [ 10 ], "width": "10%", "className": "tdSA nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "tdTxt nowrap" }
+				{ targets: [ 11 ], "width": "20%", "className": "tdTxt nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
 			],
 			 buttons: [{
 				extend: 'colvis', className: 'tableButton',
