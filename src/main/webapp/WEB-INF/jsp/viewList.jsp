@@ -591,7 +591,7 @@ function tab_optimizeSize()
         })
     }
 
-/*    function filterRunControl() {
+    function filterRunControl() {
 
     if (RCFiltered === true) {
             RCFiltered = false;
@@ -615,7 +615,7 @@ function tab_optimizeSize()
             $('#hideRCBtn span').text("Show RunControl")
         }
     }
-*/
+
     //Used on click on "Check" button in Notification Configuration tab
     function checkNotificationConfig() {
 		//get list of selected SA, MT and eventually the options selected
@@ -1043,6 +1043,10 @@ function tab_optimizeSize()
 			sTitle = "Thread ID="+aData[4];
 			this.setAttribute( 'title', sTitle );
 		} );
+
+		if($('#logbookname').html()=="ProtoDUNE-SP logbook") {
+			$("div.dataTables_filter").append("<button' id='hideRCBtn' class='tableButton' onclick='filterRunControl()'>Hide RunControl</button>");
+		}
 
 		$("div.toolbarFetchEntries").html("\
 			<label>Entries from last: </label>\

@@ -510,6 +510,8 @@ function initEditor() {
         'visualblocks insertdatetime table paste code help wordcount'
         ],
         toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help',
+        //toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help table',
+        //table_toolbar: 'tableprops tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol',
         autosave_interval: "20s",
         autosave_restore_when_empty: false,
         autosave_retention: "60m",

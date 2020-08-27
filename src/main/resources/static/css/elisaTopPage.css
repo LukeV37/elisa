@@ -247,7 +247,7 @@ table.display thead th div.DataTables_sort_wrapper span {
 	float: left;
 	margin-left: 7%;
 }
-/*reduce the size of cols input filter */
+/*reduce the size of Search all cols input filter */
 div.dataTables_wrapper .dataTables_filter input{
 	width: 100px;
 }
@@ -265,6 +265,13 @@ div.dataTables_wrapper .dataTables_filter input{
 }
 #dt_elisa .dataTables_paginate .fg-button {
 	padding:.2em .4em !important;
+}
+/*Reduce the height of the Hide RunControl button for ProtoDUNE-SP */
+#hideRCBtn span {
+	padding:unset;
+}
+#hideRCBtn {
+	margin-left:10px;
 }
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * Misc
