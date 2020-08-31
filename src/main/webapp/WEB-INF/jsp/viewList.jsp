@@ -8,7 +8,7 @@
    <title>
      <fmt:message key="title"/>
    </title>
-   <meta http-equiv="X-UA-Compatible" content="IE=9">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" http-equiv="X-UA-Compatible" content="IE=9">
 
 
 <link rel="stylesheet" type="text/css" href="webjars/datatables/css/dataTables.dataTables.min.css"/>
@@ -22,7 +22,7 @@
 <link rel="stylesheet" type="text/css" href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
 
 <script type="text/javascript" src="webjars/jquery/jquery.min.js"></script>
-	  <script src="js/jquery-migrate-1.0.0.js"></script>
+<script src="js/jquery-migrate-1.0.0.js"></script>
 <script type="text/javascript" src="webjars/datatables/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript" src="webjars/datatables/js/dataTables.jqueryui.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/dataTables.buttons.min.js"></script>
@@ -849,15 +849,15 @@ function tab_optimizeSize()
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className": "tdAuth nowrap" },
+				{ targets: [ 7 ], "width": "10%", "className": "nowrap" },
 				//Subject
-				{ targets: [ 8 ], "width": "15%", "className": "tdSbj nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
+				{ targets: [ 8 ], "width": "15%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
 				//Message Type
-				{ targets: [ 9 ], "width": "10%"},
+				{ targets: [ 9 ], "width": "10%", "className": "nowrap"},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className": "tdSA nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 10 ], "width": "10%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "tdTxt nowrap", render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(60, true, true) }
 			],
 			buttons: [
 				{
@@ -945,9 +945,9 @@ function tab_optimizeSize()
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className": "tdAuth nowrap" },
+				{ targets: [ 7 ], "width": "10%", "className": "nowrap" },
 				//Subject
-				{ targets: [ 8 ], "width": "15%", "className": "tdSbj nowrap",
+				{ targets: [ 8 ], "width": "15%", "className": "nowrap",
 					render: $.fn.dataTable.render.multi([
     					$.fn.dataTable.render.threads(),
 						$.fn.dataTable.render.ellipsis(40,true,true)
@@ -955,9 +955,9 @@ function tab_optimizeSize()
 				//Message Type
 				{ targets: [ 9 ], "width": "10%"},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className": "tdSA nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 10 ], "width": "10%", "className": "nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "tdTxt nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className": "nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
 			],
 			 buttons: [{
 				extend: 'colvis', className: 'tableButton',
