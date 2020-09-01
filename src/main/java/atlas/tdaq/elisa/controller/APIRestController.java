@@ -71,7 +71,7 @@ public class APIRestController {
     private final static String DEFAULT_LOGBOOK_NAME ="ATLAS";
     
     //For the message update
-    private static final String DATE_FORMAT = "HH:mm:ss";
+    private static final String DATE_FORMAT = "dd-MM-yyyy HH:mm:ss";
 
     
     /**
