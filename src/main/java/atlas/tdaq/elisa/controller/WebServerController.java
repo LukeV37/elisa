@@ -307,11 +307,16 @@ public class WebServerController {
                 logger.info("in controller update.htm body " + request.getParameter("editBody") + "And timestamp automatic is:" + request.getParameter("insertAutomTimestamp"));
                 String addBody = request.getParameter("editBody");
                 if (request.getParameter("insertAutomTimestamp") != null) {
-                    addBody = "["+LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY HH:mm:ss")) + "]<br/>" + addBody;
+                    addBody = "["+LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY HH:mm:ss")) + "] " + addBody;
                 }
                 String body_latin = new String(addBody.getBytes("UTF-8"), "ISO-8859-1");
-
-                String origBody = utils.markdown2html(entry.getBody());
+                String origBody="";
+                if(!entry.getBody().contains("[[Original date/time:")) {
+                    origBody = utils.markdown2html(entry.getBody()) + "<br/>[[Original date/time: " + entry.getDateTime() + "]]<br/>";
+                }
+                else {
+                    origBody = utils.markdown2html(entry.getBody());
+                }
                 String html = origBody + "<br/>" + body_latin;
                 entry.setBody(utils.cleanhtml2markdown(html));
             } else {
