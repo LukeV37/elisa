@@ -307,10 +307,17 @@ public class WebServerController {
                 logger.info("in controller update.htm body " + request.getParameter("editBody") + "And timestamp automatic is:" + request.getParameter("insertAutomTimestamp"));
                 String addBody = request.getParameter("editBody");
                 if (request.getParameter("insertAutomTimestamp") != null) {
-                    addBody = "["+LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY HH:mm:ss")) + "]<br/>" + addBody;
+                    addBody = "["+LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY HH:mm:ss")) + "] " + addBody;
                 }
-                String origBody = utils.markdown2html(entry.getBody());
-                String html = origBody + "<br/>" + addBody;
+                String body_latin = new String(addBody.getBytes("UTF-8"), "ISO-8859-1");
+                String origBody="";
+                if(!entry.getBody().contains("[Original date/time:")) {
+                    origBody = utils.markdown2html(entry.getBody()) + "<br/>[Original date/time: " + entry.getDateTime() + "]<br/>";
+                }
+                else {
+                    origBody = utils.markdown2html(entry.getBody());
+                }
+                String html = origBody + "<br/>" + body_latin;
                 entry.setBody(utils.cleanhtml2markdown(html));
             } else {
                 logger.debug("in controller update.htm body null");
@@ -428,8 +435,10 @@ public class WebServerController {
             entry.setImagelist(imagelist);
 
             if (request.getParameter("replyToBody") != null) {
-                logger.info("in controller reply.htm body " + request.getParameter("replyToBody"));
-                entry.setBody(utils.cleanhtml2markdown(request.getParameter("replyToBody")));
+                String body = request.getParameter("replyToBody");
+                logger.info("in controller reply.htm body " + body);
+                String body_latin = new String(body.getBytes("UTF-8"), "ISO-8859-1");
+                entry.setBody(utils.cleanhtml2markdown(body_latin));
             }
 
             String[] sas = request.getParameterValues("replyToSA");
