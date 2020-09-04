@@ -311,8 +311,8 @@ public class WebServerController {
                 }
                 String body_latin = new String(addBody.getBytes("UTF-8"), "ISO-8859-1");
                 String origBody="";
-                if(!entry.getBody().contains("[[Original date/time:")) {
-                    origBody = utils.markdown2html(entry.getBody()) + "<br/>[[Original date/time: " + entry.getDateTime() + "]]<br/>";
+                if(!entry.getBody().contains("[Original date/time:")) {
+                    origBody = utils.markdown2html(entry.getBody()) + "<br/>[Original date/time: " + entry.getDateTime() + "]<br/>";
                 }
                 else {
                     origBody = utils.markdown2html(entry.getBody());

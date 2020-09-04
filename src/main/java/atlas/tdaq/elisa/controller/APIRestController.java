@@ -524,14 +524,20 @@ public class APIRestController {
         String username=  (String)request.getAttribute(USERNAME);
         
 		try {
-            String messageAuthor=messageDAO.getMessage(configurationDAO.getLogbookID(logbookName), messageID).getAuthor();
+            Message orig = messageDAO.getMessage(configurationDAO.getLogbookID(logbookName), messageID);
+		    String messageAuthor=orig.getAuthor();
+
             String updateText="";
+            String origDate="";
+            if(!orig.getBody().contains("[Original date/time:")) {
+                origDate = "<br/>[Original date/time: " + orig.getDate() + "]<br/>";
+            }
 
             if(displayname.equals(messageAuthor)){
-                updateText="<br/>["+now()+"]<br/>"+text.getText();
+                updateText=origDate+"<br/>["+now()+"]<br/>"+text.getText();
             }
             else {
-                updateText="<br/>["+now()+"] Edited by "+displayname+" ("+username+")<br/>"+text.getText();
+                updateText=origDate+"<br/>["+now()+"] Edited by "+displayname+" ("+username+")<br/>"+text.getText();
             }   
             String updateText2md=utils.cleanhtml2markdown(updateText);
             log.debug("Updating text");
