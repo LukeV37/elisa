@@ -922,6 +922,10 @@ public class WebServerController {
         String username = (String) request.getAttribute("username");
         myModel.put("userLogged", username);
 
+        //add authentication type so to remove the Logout button for SSO
+        String authType = (String) request.getAttribute("authenticationType");
+        myModel.put("authType", authType);
+
         logger.trace("requestRemoteAddr###Host: "+request.getRemoteAddr()+" ### "+request.getRemoteHost()+ " and requestLocalAddr###LocalName: "+request.getLocalAddr()+" ### "+request.getLocalName());
         myModel.put("remHost", request.getRemoteAddr());
 
@@ -1024,7 +1028,7 @@ public class WebServerController {
                     messageDAO.addFilter("lastXweeks", Integer.parseInt(fetch.split(" ")[0]));
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
                 }
-                else if (fetch.contains("all")) {
+                else if (fetch.contains("all") || fetch.contains("None")) {
                     entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
                 }
                 this.userDefaultList.put(username, entrList);

@@ -42,7 +42,9 @@
 <body id="dt_elisa" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <div>
 	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
-		<a href="<c:url value="/logout"/>">Logout</a>
+		<c:if test="${authType ne 'SSO'}">
+			<a href="<c:url value="/logout"/>">Logout</a>
+		</c:if>
 		<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->
 	</h2>
 	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
