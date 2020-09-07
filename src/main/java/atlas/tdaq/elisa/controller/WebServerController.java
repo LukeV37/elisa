@@ -1028,7 +1028,7 @@ public class WebServerController {
                     messageDAO.addFilter("lastXweeks", Integer.parseInt(fetch.split(" ")[0]));
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
                 }
-                else if (fetch.contains("all")) {
+                else if (fetch.contains("all") || fetch.contains("None")) {
                     entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
                 }
                 this.userDefaultList.put(username, entrList);
