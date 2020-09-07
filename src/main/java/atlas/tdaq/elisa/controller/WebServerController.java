@@ -922,6 +922,10 @@ public class WebServerController {
         String username = (String) request.getAttribute("username");
         myModel.put("userLogged", username);
 
+        //add authentication type so to remove the Logout button for SSO
+        String authType = (String) request.getAttribute("authenticationType");
+        myModel.put("authType", authType);
+
         logger.trace("requestRemoteAddr###Host: "+request.getRemoteAddr()+" ### "+request.getRemoteHost()+ " and requestLocalAddr###LocalName: "+request.getLocalAddr()+" ### "+request.getLocalName());
         myModel.put("remHost", request.getRemoteAddr());
 
