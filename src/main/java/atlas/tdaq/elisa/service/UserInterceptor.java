@@ -36,7 +36,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         String username = getUserName();
         String displayname = getDisplayName(request);
         String email = getUserEmail(request);
-        
+
         //Setting user information as HTTP request attribute to be available
         // to the Controller for further processing
         request.setAttribute("full-name",displayname);
@@ -57,6 +57,8 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
     private String getDisplayName(HttpServletRequest request) {
 
     	String displayName="NOBODY"  ;
+        request.setAttribute("authenticationType","NONE");
+
         if(SecurityContextHolder.getContext()!=null && SecurityContextHolder.getContext().getAuthentication()!=null){
             log.trace("getAuthentication is not null");
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -71,7 +73,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                         log.trace("SSO authentication for: " + displayName);
                     }
                 }
-                else if (request.getHeader("x-forwarded-fullname").contains("(null)")) {
+                else if (request.getHeader("x-forwarded-fullname") != null && request.getHeader("x-forwarded-fullname").contains("(null)")) {
                     log.trace("Wrong SSO authentication: " + displayName);
                 }
                 //special API user authentication
@@ -91,7 +93,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         else {
             log.trace("get authentication is NULL");
         }
-        
+
         return displayName;
     }
 
