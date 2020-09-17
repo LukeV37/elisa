@@ -2507,20 +2507,20 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         //this is a new formatted message created by ELisA version 0.6.0
         if (checkEncoding(logbookid, id) == 3) {
             output = utils.markdown2html(input);
-            log.debug("markdown2html body:\n" + output);
+            log.trace("markdown2html body:\n" + output);
         }
         //this is an ATLOG message; check for ELCode tags
         //else if (input.matches("\\[quote=\".*\"\\]|\\[b\\]|\\[h1\\]|\\[list\\]")){
         else if (input.contains("[quote=")) {
             output = utils.elcode2html(input);
             output = output.replaceAll("\n", "<br/>");
-            log.debug("elcode2html body:\n" + output);
+            log.trace("elcode2html body:\n" + output);
         }
         //else this is a message created by ELisA prior version 0.6.0
         //don't do anything to the text.
         else {
             output = input.replaceAll("\n", "<br/>");
-            log.debug("older ELisA entry body:\n" + output);
+            log.trace("older ELisA entry body:\n" + output);
         }
         return output;
     }
