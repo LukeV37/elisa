@@ -115,7 +115,12 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         return new HttpSessionEventPublisher();
     }
 
-    @Override
+    @Bean
+	public LogoutSuccessHandler logoutSuccessHandler() {
+	    return new CustomLogoutSuccessHandler();
+	}
+
+	@Override
     protected void configure(HttpSecurity http) throws Exception {
 
         http.addFilter(requestHeaderAuthenticationFilter());
@@ -134,12 +139,13 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          http.formLogin().loginPage("/login")
                 .defaultSuccessUrl("/index",false) //will not always redirect to the default entry page, but will use previous page before authentication
                 .failureUrl("/login?fail=true");
-         http.logout()
-                .logoutSuccessUrl("/login")
+         http
+                .logout()
+                .logoutSuccessHandler(logoutSuccessHandler())
             	.invalidateHttpSession(true)
-            	.deleteCookies("JSESSIONID")
+            //	.deleteCookies("JSESSIONID")
             	.permitAll();
-        http.sessionManagement().invalidSessionUrl("/login?timeout=true").maximumSessions(-1).sessionRegistry(sessionRegistry());
+        http.sessionManagement().maximumSessions(-1).sessionRegistry(sessionRegistry());
         http.csrf().disable();
         http.exceptionHandling().authenticationEntryPoint(new CustomAuthenticationEntryPoint());
         //http.headers().frameOptions().sameOrigin();

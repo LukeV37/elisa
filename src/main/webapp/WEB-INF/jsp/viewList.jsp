@@ -15,6 +15,7 @@
 <link rel="stylesheet" type="text/css" href="webjars/datatables/css/dataTables.jqueryui.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.dataTables.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.jqueryui.min.css"/>
+<link rel="stylesheet" type="text/css" href="webjars/datatables-fixedheader/fixedHeader.dataTables.min.css"/>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
 	  <!--<link rel="stylesheet" type="text/css" href="webjars/jquery-ui-themes/overcast/jquery-ui.min.css"/>-->
 <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
@@ -28,6 +29,7 @@
 <script type="text/javascript" src="webjars/datatables-buttons/js/dataTables.buttons.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/buttons.jqueryui.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/buttons.colVis.min.js"></script>
+<script type="text/javascript" src="webjars/datatables-fixedheader/dataTables.fixedHeader.min.js"></script>
 <script type="text/javascript" src="js/ellipsis.js"></script> <!-- plugin to cut long text in table and display it via tooltip -->
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
@@ -41,10 +43,14 @@
 </head>
 <body id="dt_elisa" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <div>
-	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
-		<c:if test="${authType ne 'SSO'}">
-			<a href="<c:url value="/logout"/>">Logout</a>
+	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>-->
+		<c:if test="${authType eq 'SSO'}">
+			<a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
 		</c:if>
+		<c:if test="${authType ne 'SSO'}">
+			<a href="<c:url value="/logout?auth=LDAP"/>">Logout</a>
+		</c:if>
+
 		<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->
 	</h2>
 	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
@@ -887,7 +893,8 @@ function tab_optimizeSize()
 				}
 			],
 			//"sScrollY": $("#test_wrapper").height()-145,
-			scrollY: "100%" ,
+			//scrollY: "100%" ,
+			fixedHeader:true,
 			//the filters and info panels are not shrinking when rows<rows/page
 			scrollCollapse: false,
 			retrieve: true,
@@ -974,7 +981,8 @@ function tab_optimizeSize()
 				 titleAttr: 'Reload data table'
 			 }],
 			//"sScrollY": $("#test_wrapper").height()-145,
-			scrollY: "100%" ,
+			//scrollY: "100%" ,
+			fixedHeader:true,
 			//the filters and info panels are not shrinking when rows<rows/page
 			scrollCollapse: false,
 			retrieve: true,
