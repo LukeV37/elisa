@@ -847,25 +847,25 @@ function tab_optimizeSize()
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
 				{ targets: [ 0,1,2,4,6 ], visible: false },
-				{ targets: [ 0,1,2,3,5], "className": "noVis"},
+				{ targets: [ 0,1,2], "className": "noVis"},
 				//details +/-
-				{ targets: [ 3 ], "width": "2%", "className": "tdIcon details-control" },
+				{ targets: [ 3 ], "width": "2%", "className":"noVis tdIcon details-control" },
 				//entryID
 				{ targets: [ 4 ], "width": "5%" },
 				//Date&Time
-				{ targets: [ 5 ], "width": "10%", "className": "tdDate", render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
+				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className": "nowrap" },
+				{ targets: [ 7 ], "width": "10%", "className":"nowrap" },
 				//Subject
-				{ targets: [ 8 ], "width": "15%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
+				{ targets: [ 8 ], "width": "15%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
 				//Message Type
-				{ targets: [ 9 ], "width": "10%", "className": "nowrap"},
+				{ targets: [ 9 ], "width": "10%", "className":"nowrap"},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 10 ], "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(60, true, true) }
 			],
 			buttons: [
 				{
@@ -941,32 +941,32 @@ function tab_optimizeSize()
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
 				{ targets: [ 0,1,2,4,6 ], visible: false },
-				{ targets: [ 0,1,2,3,5], "className": "noVis"},
+				{ targets: [ 1,2 ], "className": "noVis"},
 				//threadID
-				{ targets: [ 0 ], "className": "tdThreadID" },
+				{ targets: [ 0 ], "className":"noVis tdThreadID" },
 				//details +/-
-				{ targets: [ 3 ], "width": "3%", "className": "tdIcon" },
+				{ targets: [ 3 ], "width": "3%", "className":"noVis tdIcon" },
 				//entryID
-				{ targets: [ 4 ], "width": "5%", "className": "tdID"},
+				{ targets: [ 4 ], "width": "5%", "className":"tdID"},
 				//Date&Time
-				{ targets: [ 5 ], "width": "10%", "className": "tdDate",
+				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap",
 					render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className": "nowrap" },
+				{ targets: [ 7 ], "width": "10%", "className":"nowrap" },
 				//Subject
-				{ targets: [ 8 ], "width": "15%", "className": "nowrap",
+				{ targets: [ 8 ], "width": "15%", "className":"nowrap",
 					render: $.fn.dataTable.render.multi([
     					$.fn.dataTable.render.threads(),
 						$.fn.dataTable.render.ellipsis(40,true,true)
 					])},
 				//Message Type
-				{ targets: [ 9 ], "width": "10%"},
+				{ targets: [ 9 ], "width": "10%", "className":"nowrap"},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className": "nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 10 ], "width": "10%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
 			],
 			 buttons: [{
 				extend: 'colvis', className: 'tableButton',
