@@ -123,39 +123,6 @@ table.display thead th div.DataTables_sort_wrapper span {
 	right: 0;
 }
 
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * DataTables sorting
- */
-
-.sorting_asc {
-	background: url('images/sort_asc.jpg') no-repeat center right;
-}
-
-.sorting_desc {
-	background: url('images/sort_desc.jpg') no-repeat center right;
-}
-
-.sorting {
-	background: url('images/sort_both.jpg') no-repeat center right;
-}
-
-.sorting_asc_disabled {
-	background: url('images/sort_asc_disabled.png') no-repeat center right;
-}
-
-.sorting_desc_disabled {
-	background: url('images/sort_desc_disabled.png') no-repeat center right;
-}
-
-.expanded-group{
-				background: url("../images/minus.jpg") no-repeat scroll left center transparent;
-				padding-left: 15px !important
-}
-
-.collapsed-group{
-				background: url("../images/plus.jpg") no-repeat scroll left center transparent;
-				padding-left: 15px !important
-}
 .pdf {
 	width: 800px;
 	height: 300px;

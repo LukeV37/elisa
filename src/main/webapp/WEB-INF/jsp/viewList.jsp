@@ -15,6 +15,7 @@
 <link rel="stylesheet" type="text/css" href="webjars/datatables/css/dataTables.jqueryui.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.dataTables.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.jqueryui.min.css"/>
+<link rel="stylesheet" type="text/css" href="webjars/datatables-fixedheader/fixedHeader.dataTables.min.css"/>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
 	  <!--<link rel="stylesheet" type="text/css" href="webjars/jquery-ui-themes/overcast/jquery-ui.min.css"/>-->
 <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
@@ -28,6 +29,7 @@
 <script type="text/javascript" src="webjars/datatables-buttons/js/dataTables.buttons.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/buttons.jqueryui.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/buttons.colVis.min.js"></script>
+<script type="text/javascript" src="webjars/datatables-fixedheader/dataTables.fixedHeader.min.js"></script>
 <script type="text/javascript" src="js/ellipsis.js"></script> <!-- plugin to cut long text in table and display it via tooltip -->
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
@@ -41,10 +43,14 @@
 </head>
 <body id="dt_elisa" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <div>
-	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
-		<c:if test="${authType ne 'SSO'}">
-			<a href="<c:url value="/logout"/>">Logout</a>
+	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>-->
+		<c:if test="${authType eq 'SSO'}">
+			<a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
 		</c:if>
+		<c:if test="${authType ne 'SSO'}">
+			<a href="<c:url value="/logout?auth=LDAP"/>">Logout</a>
+		</c:if>
+
 		<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->
 	</h2>
 	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
@@ -841,25 +847,25 @@ function tab_optimizeSize()
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
 				{ targets: [ 0,1,2,4,6 ], visible: false },
-				{ targets: [ 0,1,2,3,5], "className": "noVis"},
+				{ targets: [ 0,1,2], "className": "noVis"},
 				//details +/-
-				{ targets: [ 3 ], "width": "2%", "className": "tdIcon details-control" },
+				{ targets: [ 3 ], "width": "2%", "className":"noVis tdIcon details-control" },
 				//entryID
 				{ targets: [ 4 ], "width": "5%" },
 				//Date&Time
-				{ targets: [ 5 ], "width": "10%", "className": "tdDate", render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
+				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className": "nowrap" },
+				{ targets: [ 7 ], "width": "10%", "className":"nowrap" },
 				//Subject
-				{ targets: [ 8 ], "width": "15%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
+				{ targets: [ 8 ], "width": "15%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
 				//Message Type
-				{ targets: [ 9 ], "width": "10%", "className": "nowrap"},
+				{ targets: [ 9 ], "width": "10%", "className":"nowrap"},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 10 ], "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "nowrap", render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(60, true, true) }
 			],
 			buttons: [
 				{
@@ -887,7 +893,8 @@ function tab_optimizeSize()
 				}
 			],
 			//"sScrollY": $("#test_wrapper").height()-145,
-			scrollY: "100%" ,
+			//scrollY: "100%" ,
+			fixedHeader:true,
 			//the filters and info panels are not shrinking when rows<rows/page
 			scrollCollapse: false,
 			retrieve: true,
@@ -934,32 +941,32 @@ function tab_optimizeSize()
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
 				{ targets: [ 0,1,2,4,6 ], visible: false },
-				{ targets: [ 0,1,2,3,5], "className": "noVis"},
+				{ targets: [ 1,2 ], "className": "noVis"},
 				//threadID
-				{ targets: [ 0 ], "className": "tdThreadID" },
+				{ targets: [ 0 ], "className":"noVis tdThreadID" },
 				//details +/-
-				{ targets: [ 3 ], "width": "3%", "className": "tdIcon" },
+				{ targets: [ 3 ], "width": "3%", "className":"noVis tdIcon" },
 				//entryID
-				{ targets: [ 4 ], "width": "5%", "className": "tdID"},
+				{ targets: [ 4 ], "width": "5%", "className":"tdID"},
 				//Date&Time
-				{ targets: [ 5 ], "width": "10%", "className": "tdDate",
+				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap",
 					render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className": "nowrap" },
+				{ targets: [ 7 ], "width": "10%", "className":"nowrap" },
 				//Subject
-				{ targets: [ 8 ], "width": "15%", "className": "nowrap",
+				{ targets: [ 8 ], "width": "15%", "className":"nowrap",
 					render: $.fn.dataTable.render.multi([
     					$.fn.dataTable.render.threads(),
 						$.fn.dataTable.render.ellipsis(40,true,true)
 					])},
 				//Message Type
-				{ targets: [ 9 ], "width": "10%"},
+				{ targets: [ 9 ], "width": "10%", "className":"nowrap"},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className": "nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 10 ], "width": "10%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
 			],
 			 buttons: [{
 				extend: 'colvis', className: 'tableButton',
@@ -974,7 +981,8 @@ function tab_optimizeSize()
 				 titleAttr: 'Reload data table'
 			 }],
 			//"sScrollY": $("#test_wrapper").height()-145,
-			scrollY: "100%" ,
+			//scrollY: "100%" ,
+			fixedHeader:true,
 			//the filters and info panels are not shrinking when rows<rows/page
 			scrollCollapse: false,
 			retrieve: true,
