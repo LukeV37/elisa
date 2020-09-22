@@ -284,7 +284,9 @@ public class RestServerController {
             logger.error("Exception in Controller: "+eDAE.getMessage());
             throw eDAE;
         }
-        entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entry.getBody()));
+        if(entry.getBody()!=null) {
+            entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entry.getBody()));
+        }
         return entry;
     }
 
