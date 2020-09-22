@@ -43,7 +43,7 @@
 </head>
 <body id="dt_elisa" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <div>
-	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>-->
+	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u> -->
 		<c:if test="${authType eq 'SSO'}">
 			<a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
 		</c:if>

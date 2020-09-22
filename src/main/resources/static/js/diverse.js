@@ -389,41 +389,48 @@ function refreshSA4Option (option_name, option_parent,element)
     saALL=samap.SAALL;
     saSEL=samap.SASEL;
 //console.log(saSEL.length + " element "+element);
-    if(saSEL.length==0){
-        return false;
-    }
-    else {
-        var el = $("#"+element+"").multiselect();
-        $("#"+element+"").find('option').each(function() {
-            $(this).remove();
-        });
-
-        var lineArrayALL = saALL.toString().split(',');  // Split into lines
-        for (var i = 0; i < lineArrayALL.length; i++) {
-
-            var sa  = TrimString(lineArrayALL[i]); //remove spaces
-            if(sa.toString().charAt(0)=='['){
-                sa=sa.toString().slice(1,sa.length-1); //remove again []
-            }
-            opt = $('<option />', {
-                value: sa,
-                text: sa
-            });
-            if(saSEL != ""){
-                var lineArraySEL = saSEL.toString().split(',');  // Split into lines
-                for (var j = 0; j < lineArraySEL.length; j++) {
-                    var sasel  = TrimString(lineArraySEL[j]); //remove spaces
-                    if(sasel.toString().charAt(0)=='['){
-                        sasel=sasel.toString().slice(1,sasel.length-1); //remove again []
-                    }
-                    if ( sa == sasel ) {
-                        opt.attr('selected','selected');
-                    }
-                }}
-            opt.appendTo( el );
+    if(saSEL.length==0) {
+        //if no specific SA is defined for an option keep the SA selected for MT
+        $.ajaxSetup({async: false});
+        $.get(contextPath + "/retrieveSAbyMT", {mt_type: option_parent, logbook: logbook}, function (data) {
+            samap = data;
+        }, 'json');
+        $.ajaxSetup({async: true});
+        saSEL = samap.SASEL;
+        if (saSEL.length == 0) {
+            return false;
         }
-        el.multiselect('refresh');
     }
+    var el = $("#"+element+"").multiselect();
+    $("#"+element+"").find('option').each(function() {
+        $(this).remove();
+    });
+
+    var lineArrayALL = saALL.toString().split(',');  // Split into lines
+    for (var i = 0; i < lineArrayALL.length; i++) {
+
+        var sa  = TrimString(lineArrayALL[i]); //remove spaces
+        if(sa.toString().charAt(0)=='['){
+            sa=sa.toString().slice(1,sa.length-1); //remove again []
+        }
+        opt = $('<option />', {
+            value: sa,
+            text: sa
+        });
+        if(saSEL != ""){
+            var lineArraySEL = saSEL.toString().split(',');  // Split into lines
+            for (var j = 0; j < lineArraySEL.length; j++) {
+                var sasel  = TrimString(lineArraySEL[j]); //remove spaces
+                if(sasel.toString().charAt(0)=='['){
+                    sasel=sasel.toString().slice(1,sasel.length-1); //remove again []
+                }
+                if ( sa == sasel ) {
+                    opt.attr('selected','selected');
+                }
+            }}
+        opt.appendTo( el );
+    }
+    el.multiselect('refresh');
 }
 function fillPresetSubject(option_name, option_parent) {
     //keep the user input entered on the Subject field if no PresetSubject
