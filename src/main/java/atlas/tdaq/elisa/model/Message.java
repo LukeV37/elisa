@@ -121,7 +121,7 @@ public class Message {
         hasReplies = 0;
         replyTo = 0;
         hasAttachments = 0;
-        encoding = 3;
+        //encoding = 3;
         valid="valid";
         status="open";
         

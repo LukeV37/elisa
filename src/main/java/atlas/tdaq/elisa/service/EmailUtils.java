@@ -68,7 +68,8 @@ public class EmailUtils {
         email_obj.setSystemAffected(entry.getSystemAffectedAsString());
         email_obj.setStatus(entry.getStatus());
         if(entry.getBody()!=null) {
-            email_obj.setBody(utils.markdown2html(entry.getBody()));
+            //email_obj.setBody(utils.markdown2html(entry.getBody()));
+            email_obj.setBody(entry.getBody());
         }
         if(entry.getHasAttachments()==1&&entry.getAttachments()!=null)
             email_obj.setAttachmentList(entry.getAttachments());

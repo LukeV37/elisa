@@ -43,7 +43,7 @@
 </head>
 <body id="dt_elisa" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <div>
-	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>-->
+	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u> -->
 		<c:if test="${authType eq 'SSO'}">
 			<a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
 		</c:if>
@@ -803,6 +803,11 @@ function tab_optimizeSize()
 					return row[8];
     	}}
 
+		$.fn.dataTable.render.textashtml = function ( ) {
+    		return function ( data, type, row ) {
+    			return $("<div/>").html(data).text();
+    	}}
+
 		var $tabs = $("#tabs").tabs( {
 			fillSpace: true,
 			active:1,
@@ -865,7 +870,15 @@ function tab_optimizeSize()
 				//System Affected
 				{ targets: [ 10 ], "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className": "nowrap",
+					render: $.fn.dataTable.render.multi([
+						$.fn.dataTable.render.textashtml(),
+						//$.fn.dataTable.render.text(),
+						$.fn.dataTable.render.ellipsis(60,true,true)
+					])}
+
+					//render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				    //render: $.fn.dataTable.render.text() }
 			],
 			buttons: [
 				{

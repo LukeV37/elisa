@@ -7,6 +7,7 @@ import atlas.tdaq.elisa.service.*;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.tika.Tika;
+import org.jsoup.Jsoup;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -125,11 +126,11 @@ public class APIRestController {
         if(pathVariablesMap != null){
         if (pathVariablesMap.containsKey("messageID")) {
     		messageID = Long.valueOf((String)pathVariablesMap.get("messageID")).longValue() ;
-    		log.debug("mesageID="+messageID);
+    		log.trace("mesageID="+messageID);
         }
     	if (pathVariablesMap.containsKey("logbookName")) {
     		logbookName=(String) pathVariablesMap.get("logbookName");
-    		log.debug("logbook="+logbookName);
+    		log.trace("logbook="+logbookName);
         }
         }
     	   	
@@ -139,6 +140,10 @@ public class APIRestController {
             Message message = messageDAO.getMessage(configurationDAO.getLogbookID(logbookName),messageID);
             //Augment message information with attachment links, relative to request URL
             setAttachmentLinks(message, request);
+            log.trace("Body remove html tags: "+Jsoup.parse(message.getBody()).text());
+            if (message.getEncoding()==183) {
+                message.setBody(Jsoup.parse(message.getBody()).text());
+            }
             log.debug("Returning "+messageID+".");
             return message;
         } catch (DataAccessException e) {

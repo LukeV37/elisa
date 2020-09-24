@@ -132,6 +132,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 new MapSqlParameterSource().addValue("message_id", ID).addValue("logbook", logbookID),
                 new MessageMapper());
         m.setLogbook(logbookID);
+        m.setEncoding(checkEncoding(logbookID,ID));
 
 
         /******* TODO
@@ -1878,7 +1879,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     .addValue("REPLY_TO", 0)
                     .addValue("THREAD_HEAD", nextid)
                     .addValue("HAS_ATTACHMENTS", (ne.getHasAttach()) ? 1 : 0)
-                    .addValue("ENCODING", 3)
+                    .addValue("ENCODING", 183)
                     .addValue("BODY", ne.getBody(), Types.CLOB));
 
             return_value = true;
@@ -2211,7 +2212,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         String reply_metadata =
                 "INSERT INTO " +
                         "  ATL2_METADATA ( LOGBOOK, MESS_ID, DATE_TIME, HAS_REPLIES, REPLY_TO, THREAD_HEAD, HAS_ATTACHMENTS, ENCODING ) " +
-                        "SELECT :LOGBOOK, :NEW_MESS_ID, :DATE_TIME, 0, :REPLY_TO, THREAD_HEAD, :HAS_ATTACHMENTS, 3 " +
+                        "SELECT :LOGBOOK, :NEW_MESS_ID, :DATE_TIME, 0, :REPLY_TO, THREAD_HEAD, :HAS_ATTACHMENTS, 183 " +
                         "FROM   ATL2_METADATA " +
                         "WHERE LOGBOOK = :LOGBOOK AND MESS_ID = :MESS_ID ";
         try {
@@ -2516,6 +2517,12 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             output = output.replaceAll("\n", "<br/>");
             log.trace("elcode2html body:\n" + output);
         }
+        else if(checkEncoding(logbookid, id) == 183){
+            //output = input.replaceAll("\n", "<br>");
+            output=input;
+            log.trace("ELisA entry HTML body:\n" + output);
+        }
+
         //else this is a message created by ELisA prior version 0.6.0
         //don't do anything to the text.
         else {

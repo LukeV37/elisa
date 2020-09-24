@@ -52,11 +52,12 @@ public class RestServerController {
     @GetMapping("retrieveSAbyMT")
     public Map<String,Object> retrieveSAbyMT(@RequestParam("mt_type") String mt_type, @RequestParam("logbook") String logbook)
             throws ServletException, IOException {
-        logger.info("Get html request for SA for message type: "+mt_type+" and logbook: "+logbook);
+        //logger.info("Get html request for SA for message type: "+mt_type+" and logbook: "+logbook);
 
         try {
             salist=configDAO.getSA4LgName(logbook);
             saselected=configDAO.getSA4MT(mt_type);
+            logger.debug("Get html request for SA for message type: "+mt_type+" and logbook "+logbook+" returns "+saselected.toString());
         }catch(EmptyResultDataAccessException erDAE){
             logger.error("Exception in Controller: "+erDAE.getMessage());
             throw erDAE;
@@ -128,13 +129,13 @@ public class RestServerController {
     @GetMapping("retrieveOptionPresetSA")
     public Map<String,Object> retrieveOptionPresetSA(@RequestParam("option_name") String option_name,@RequestParam("option_parent") String option_parent, @RequestParam("logbook") String logbook )
             throws ServletException, IOException {
-        logger.info("Get request for SA for option: "+option_name);
+        //logger.info("Get request for SA for option: "+option_name);
 
         try {
             salist=configDAO.getSA4LgName(logbook);
             logger.debug("option_name "+option_name+" option_parent "+option_parent);
             saselected=configDAO.getPresetOptSA(option_name,option_parent);
-
+            logger.debug("Get request for SA for option: "+option_name+" returns "+saselected.toString());
         }catch(EmptyResultDataAccessException erDAE){
             logger.error("Exception in Controller: "+erDAE.getMessage());
             throw erDAE;
@@ -283,7 +284,11 @@ public class RestServerController {
             logger.error("Exception in Controller: "+eDAE.getMessage());
             throw eDAE;
         }
-        entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entry.getBody()));
+        //logger.debug("getBody:"+entry.getBody());
+        //logger.debug("getBodyHTML:"+entry.getBodyHTML());
+        if(entry.getBody()!=null) {
+            entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(logboookname), messID, entry.getBody()));
+        }
         return entry;
     }
 

@@ -390,40 +390,47 @@ function refreshSA4Option (option_name, option_parent,element)
     saSEL=samap.SASEL;
 //console.log(saSEL.length + " element "+element);
     if(saSEL.length==0){
-        return false;
+        //if no specific SA is defined for an option keep the SA selected for MT
+        $.ajaxSetup({async: false});
+        $.get(contextPath + "/retrieveSAbyMT", {mt_type: option_parent, logbook: logbook}, function (data) {
+	        samap = data;
+	    }, 'json');
+	    $.ajaxSetup({async: true});
+	    saSEL = samap.SASEL;
+	    if (saSEL.length == 0) {
+	        return false;
+	    }
     }
-    else {
-        var el = $("#"+element+"").multiselect();
-        $("#"+element+"").find('option').each(function() {
-            $(this).remove();
-        });
+    var el = $("#"+element+"").multiselect();
+    $("#"+element+"").find('option').each(function() {
+        $(this).remove();
+    });
 
-        var lineArrayALL = saALL.toString().split(',');  // Split into lines
-        for (var i = 0; i < lineArrayALL.length; i++) {
+    var lineArrayALL = saALL.toString().split(',');  // Split into lines
+    for (var i = 0; i < lineArrayALL.length; i++) {
 
-            var sa  = TrimString(lineArrayALL[i]); //remove spaces
-            if(sa.toString().charAt(0)=='['){
-                sa=sa.toString().slice(1,sa.length-1); //remove again []
-            }
-            opt = $('<option />', {
-                value: sa,
-                text: sa
-            });
-            if(saSEL != ""){
-                var lineArraySEL = saSEL.toString().split(',');  // Split into lines
-                for (var j = 0; j < lineArraySEL.length; j++) {
-                    var sasel  = TrimString(lineArraySEL[j]); //remove spaces
-                    if(sasel.toString().charAt(0)=='['){
-                        sasel=sasel.toString().slice(1,sasel.length-1); //remove again []
-                    }
-                    if ( sa == sasel ) {
-                        opt.attr('selected','selected');
-                    }
-                }}
-            opt.appendTo( el );
+        var sa  = TrimString(lineArrayALL[i]); //remove spaces
+        if(sa.toString().charAt(0)=='['){
+            sa=sa.toString().slice(1,sa.length-1); //remove again []
         }
-        el.multiselect('refresh');
+        opt = $('<option />', {
+            value: sa,
+            text: sa
+        });
+        if(saSEL != ""){
+            var lineArraySEL = saSEL.toString().split(',');  // Split into lines
+            for (var j = 0; j < lineArraySEL.length; j++) {
+                var sasel  = TrimString(lineArraySEL[j]); //remove spaces
+                if(sasel.toString().charAt(0)=='['){
+                    sasel=sasel.toString().slice(1,sasel.length-1); //remove again []
+                }
+                if ( sa == sasel ) {
+                    opt.attr('selected','selected');
+                }
+            }}
+        opt.appendTo( el );
     }
+    el.multiselect('refresh');
 }
 function fillPresetSubject(option_name, option_parent) {
     //keep the user input entered on the Subject field if no PresetSubject
@@ -509,8 +516,8 @@ function initEditor() {
         'advlist autolink lists link charmap print preview autosave anchor',
         'visualblocks insertdatetime table paste code help wordcount'
         ],
-        toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help',
-        //toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help table',
+        //toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help',
+        toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help table',
         //table_toolbar: 'tableprops tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol',
         autosave_interval: "20s",
         autosave_restore_when_empty: false,

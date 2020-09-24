@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.sql.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -85,7 +86,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 new MapSqlParameterSource().addValue("MESSAGE_ID", ID).addValue("LOGBOOK", logbookID),
                 new MessageMapper());
         m.setLogbook(logbookID);
-
+        m.setEncoding(checkEncoding(logbookID,ID));
 
         /******* TODO
          * Do this also when getting message list
@@ -1014,9 +1015,37 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         return 0;
     }
 
-    //not needed for MySQL
+    //not needed for MySQL first implementation
+    //there is no db information stored for the encoding as is the case in Oracle so we refer to date
     public int checkEncoding(int logbookid, long id) {
-        return 99;
+        //check for entries before version 2.5.0 return encoding=3 (markdown)
+        //newer versions after 2.5.0 use no markdown and should return 183
+        int encoding=0;
+        Timestamp datetime = null;
+        String sql =
+                "SELECT D_MESSAGES.DATE_TIME FROM D_MESSAGES WHERE D_MESSAGES.logbook_id=:LOGBOOKID AND D_MESSAGES.MESSAGE_ID=:MESSAGE_ID ";
+        try {
+            datetime = namedParameterJdbcTemplateMsg.queryForObject(sql, new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESSAGE_ID", id), Timestamp.class);
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.error(erDAE.getMessage());
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());
+        } catch(Exception e) {
+            log.error(e.getMessage());
+        }
+        //assign date to check against (version 2.5.0)
+        LocalDate date250 = LocalDate.of(2020, 9, 23);
+        //transform entry date/time in date only
+        LocalDate edate = datetime.toLocalDateTime().toLocalDate();
+        //if entry is before Sept 2020, then is using markdown, else is using HTML
+        if(edate.isBefore(date250)) {
+            encoding = 3;
+        }
+        else {
+            encoding = 183;
+        }
+        log.trace("encoding is:"+encoding);
+        return encoding;
     }
 
     /**
@@ -1488,17 +1517,20 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     public String decodeEntryBody(int logbookid, long id, String input) {
         String output = "";
-        /*if (checkEncoding(logbookid, id) == 3) {
+        int encoding = checkEncoding(logbookid, id);
+        //if no encoding information in the db or is 3, the data is stored using markdown
+        if (encoding == 0 || encoding == 3) {
             output = utils.markdown2html(input);
-            log.debug("markdown2html body:\n" + output);
+            log.trace("markdown2html body:\n" + output);
         }
-        else {
+        //if encoding is 183, no markdown is used, the text is stored in html
+        else if (encoding == 183) {
+            output = input;
+            log.trace("ELisA entry HTML body:\n" + output);
+        } else {
             output = input.replaceAll("\n", "<br/>");
             log.debug("older ELisA entry body:\n" + output);
-        }*/
-        //to do: depending on the output type (web-html, mail-txt,restapi-markdown
-        output = utils.markdown2html(input);
-        log.trace("markdown2html body:\n" + output);
+        }
         return output;
     }
 
