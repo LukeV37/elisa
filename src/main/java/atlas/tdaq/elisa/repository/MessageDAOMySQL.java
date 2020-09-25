@@ -1015,34 +1015,18 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         return 0;
     }
 
-    //not needed for MySQL first implementation
-    //there is no db information stored for the encoding as is the case in Oracle so we refer to date
     public int checkEncoding(int logbookid, long id) {
-        //check for entries before version 2.5.0 return encoding=3 (markdown)
-        //newer versions after 2.5.0 use no markdown and should return 183
         int encoding=0;
-        Timestamp datetime = null;
-        String sql =
-                "SELECT D_MESSAGES.DATE_TIME FROM D_MESSAGES WHERE D_MESSAGES.logbook_id=:LOGBOOKID AND D_MESSAGES.MESSAGE_ID=:MESSAGE_ID ";
+         String sql =
+            "SELECT D_MESSAGES.ENCODING FROM D_MESSAGES WHERE D_MESSAGES.logbook_id=:LOGBOOKID AND D_MESSAGES.MESSAGE_ID=:MESSAGE_ID ";
         try {
-            datetime = namedParameterJdbcTemplateMsg.queryForObject(sql, new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESSAGE_ID", id), Timestamp.class);
+            encoding = namedParameterJdbcTemplateMsg.queryForObject(sql, new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESSAGE_ID", id), int.class);
         } catch (EmptyResultDataAccessException erDAE) {
             log.error(erDAE.getMessage());
         } catch (DataAccessException eDAE) {
             log.error(eDAE.getMessage());
         } catch(Exception e) {
             log.error(e.getMessage());
-        }
-        //assign date to check against (version 2.5.0)
-        LocalDate date250 = LocalDate.of(2020, 9, 23);
-        //transform entry date/time in date only
-        LocalDate edate = datetime.toLocalDateTime().toLocalDate();
-        //if entry is before Sept 2020, then is using markdown, else is using HTML
-        if(edate.isBefore(date250)) {
-            encoding = 3;
-        }
-        else {
-            encoding = 183;
         }
         log.trace("encoding is:"+encoding);
         return encoding;
@@ -1154,8 +1138,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         boolean return_value = false;
 
         String insert_metadata =
-                "insert into D_MESSAGES(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body ) " +
-                        "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
+                "insert into D_MESSAGES(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body,encoding) " +
+                        "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY, 183)";
         //DATE_TIME column is of type TIMESTAMP DEFAULT CURRENT_TIMESTAMP, so it gets inserted automatically.
         try {
             int count = namedParameterJdbcTemplateMsg.update(insert_metadata, new MapSqlParameterSource()
@@ -1339,8 +1323,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         //no need to update manually DATE_TIME as it is on type TIMESTAMP DEFAULT CURRENT_TIMESTAMP so it gets inserted automatically at INSERT
         String reply_metadata =
-                "insert into D_MESSAGES(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body ) " +
-                        "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
+                "insert into D_MESSAGES(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body,encoding ) " +
+                        "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY,183)";
 
         try {
             int count = namedParameterJdbcTemplateMsg.update(reply_metadata, new MapSqlParameterSource()
