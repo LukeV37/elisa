@@ -120,8 +120,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             m.setThreadHead(nextID);
 
         String insert_metadata =
-                "insert into D_MESSAGES(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body ) " +
-                        "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY)";
+            "insert into D_MESSAGES(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body,encoding) " +
+                 "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY,:ENCODING)";
         //DATE_TIME column is of type TIMESTAMP DEFAULT CURRENT_TIMESTAMP, so it gets inserted automatically.
         try {
             int count = namedParameterJdbcTemplateMsg.update(insert_metadata, new MapSqlParameterSource()
@@ -137,7 +137,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                     .addValue("HAS_ATTACHMENTS", (m.getHasAttachments() == 1 ? 1 : 0))
                     .addValue("STATUS", m.getStatus())
                     .addValue("HOSTIP", m.getHost_ip())
-                    .addValue("BODY", m.getBody()));
+                    .addValue("BODY", m.getBody())
+                    .addValue("ENCODING", m.getEncoding()));
         } catch (EmptyResultDataAccessException erDAE) {
             log.error(erDAE.getMessage());
             //throw erDAE;
