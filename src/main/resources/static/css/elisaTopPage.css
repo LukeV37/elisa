@@ -1,3 +1,23 @@
+/*overwrite the firefox linux default height of 32px coming from line-height:normal */
+input {
+	box-sizing: border-box;
+  	height: 26px;
+  	line-height: 18px;
+  	padding: 2px;
+  	border: 1px solid grey;
+  	border-radius: 2px;
+}
+input.inputcolfilter {
+	box-sizing: border-box;
+  	height: 20px;
+  	line-height: 16px;
+  	padding: 2px;
+  	border: 1px solid lightgrey;
+  	border-radius: 2px;
+	width: 100%;
+	margin:0;
+	font-size:0.6em;
+}
 
 /*style the blockquote*/  
 blockquote {
@@ -101,9 +121,15 @@ p{
 }
 
 #dt_elisa table.display thead th {
-	padding: 3px 0px 3px 10px;
+	padding: 4px 1px 1px 1px;
 	cursor: pointer;
 	* cursor: hand;
+	white-space: nowrap;
+}
+#dt_elisa table.display thead th.thcolfilter {
+	background: unset;
+	border:unset;
+	padding:0px;
 }
 table.display td.nowrap {
 	white-space: nowrap;
@@ -216,7 +242,7 @@ table.display thead th div.DataTables_sort_wrapper span {
 }
 /*reduce the size of Search all cols input filter */
 div.dataTables_wrapper .dataTables_filter input{
-	width: 100px;
+	width: 170px;
 }
 #dt_elisa .dataTables_info {
 	clear:unset;
@@ -263,26 +289,6 @@ div.dataTables_wrapper .dataTables_filter input{
 
 .dataTables_empty {
 	text-align: center;
-}
-
-tfoot input {
-	font-size: 0.8em;
-	width: 100%;
-	color: #444;
-}
-
-tfoot input.search_init {
-	color: #999;
-}
-thead input {
-	font-size: 0.8em;
-	width: 100%;
-	color: #444;
-	margin:0;
-}
-
-thead input.search_init {
-	color: #999;
 }
 
 td.group {
