@@ -240,6 +240,7 @@ table.display thead th div.DataTables_sort_wrapper span {
 	display:inline;
 	float: left;
 	margin-left: 7%;
+	margin-top:3px;
 }
 /*reduce the size of Search all cols input filter */
 div.dataTables_wrapper .dataTables_filter input{
@@ -318,7 +319,7 @@ td.edittable-th-row {
 
 .toolbarFetchEntries  {
 	float:left;
-	margin-top:3px;
+	margin:3px;
 }
 .tableButton {
 	padding: .2em .4em !important;
@@ -369,7 +370,6 @@ td.edittable-th-row {
 .ui-button .ui-button-text { line-height: 1.2;  }
 .ui-button-text-only .ui-button-text { padding-left: .8em; padding-right: .8em;}
 input.ui-button { padding: .3em .7em; }
-.ui-buttonset { margin-top: 3px; }
 .ui-tabs { padding: 0; }
 .ui-tabs .ui-tabs-panel { padding: 3px;}
 
