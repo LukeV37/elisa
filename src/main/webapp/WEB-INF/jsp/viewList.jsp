@@ -872,7 +872,7 @@ function tab_optimizeSize()
 			lengthMenu: [15, 50, 100, 200],
 			order : [[ 5, "desc" ]] ,
 			orderCellsTop: true,
-			autoWidth : true,
+			autoWidth : false,
 			language : {
 				search : "Search all cols:",
 				paginate: {
@@ -966,7 +966,7 @@ function tab_optimizeSize()
 			lengthMenu: [15, 50, 100, 200],
 			order : [[ 5, "desc" ]] ,
 			orderCellsTop: true,
-			autoWidth : true,
+			autoWidth : false,
 			language : {
 				search : "Search all cols:",
 				paginate: {
