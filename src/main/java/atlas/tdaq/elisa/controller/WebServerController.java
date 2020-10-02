@@ -1056,7 +1056,7 @@ public class WebServerController {
                 one.setBody(utils.markdownUnescaping(one.getBody()));
                 String displayicons = "<img class=\"imgdetail\" src=\"\">";
                 if (one.getHasAttachments() == true) {
-                    displayicons = "<img class=\"imgdetail\" src=\"\"><img src=\"images/attachment.png\">";
+                    displayicons = "<img class=\"imgdetail\" src=\"\"><img class=\"iconattachment\" src=\"images/attachment.png\">";
                 }
                 if (extra_columns != null && extra_columns.size() == 2) {
                     Object oneObj[] = {
@@ -1175,7 +1175,7 @@ public class WebServerController {
                             displayicons = "<img class=\"threadexpand\" src=\"images/toggle-expand-dark.png\" style=\"visibility:hidden;\">";
                         }
                         if (one.getHasAttachments() == true) {
-                            displayicons += "<img src=\"images/attachment.png\">";
+                            displayicons += "<img class=\"iconattachment\" src=\"images/attachment.png\">";
                         }
                         if (extra_columns != null && extra_columns.size() == 2) {
                             Object oneObj[] = {
