@@ -41,7 +41,7 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 </head>
-<body id="dt_elisa" onload="calculateSize();initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
+<body id="dt_elisa" onload="/*calculateSize();*/initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <div>
 	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u> -->
 		<c:if test="${authType eq 'SSO'}">
@@ -525,13 +525,13 @@ function tab_optimizeSize()
 	/*
 	* Function to be called to hide and show the tr containing the column individual filters
 	*/
-	function showHideTableRow(tr, show){
+	/*function showHideTableRow(tr, show){
         if(!tr){ return false; }
         tr.style.display = (show ) ? '' : 'none';
         return true;
-    }
+    }*/
 
-	function initTableComplete(oSettings,wrapper_name){
+	/*function initTableComplete(oSettings,wrapper_name){
 		//console.log("table complete");
     	$('table.display').css('width','');
     	//console.log("set "+$('table.display').width());
@@ -560,9 +560,9 @@ function tab_optimizeSize()
              	}
             }
         }
-    }
+    }*/
 
-	function calculateTableHeaderHeight(wrapper_name) {
+	/*function calculateTableHeaderHeight(wrapper_name) {
 		if($(wrapper_name+' .dataTables_scrollHeadInner thead .colfilter').css('display') == 'none'){
 			size=$(wrapper_name+' .dataTables_scrollHeadInner th.tdDate').height();
 		}
@@ -570,7 +570,7 @@ function tab_optimizeSize()
 			size= $(wrapper_name+' .dataTables_scrollHeadInner thead .colfilter').height()+$(wrapper_name+' .dataTables_scrollHeadInner th.tdDate').height();
 		}
 		return size;
-	}
+	}*/
 	/*function calculateTableHeaderHeight_TH() {
 		if($('#elisatableThread_wrapper .dataTables_scrollHeadInner thead .colfilter').css('display') == 'none'){
 			size=$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height();
@@ -603,8 +603,8 @@ function tab_optimizeSize()
 
     if (RCFiltered === true) {
             RCFiltered = false;
-            $('[name="search_messageType"]').val("");
-            $('[name="search_messageType"]').keyup();
+            //$('[name="search_messageType"]').val("");
+            //$('[name="search_messageType"]').keyup();
             $('#hideRCBtn span').text("Hide RunControl")
         } else {
             RCFiltered = true;
@@ -814,11 +814,11 @@ function tab_optimizeSize()
 			//	autoHeight : true,
 			"show": function(event, ui) {
 				//console.log("show "+ui.panel.id);
-				calculateSize();
+				//calculateSize();
 				if ( ui.panel.id=="tabs-1" || ui.panel.id=="tabs-2" ) { $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();}
 				if ( ui.panel.id=="tabs-5" ) {
 					//console.log("id 5");
-					tab_optimizeSize();
+					//tab_optimizeSize();
 				}
 				if ( ui.panel.id=="tabs-6" ) {
 					initNotificationConfig();
@@ -826,6 +826,42 @@ function tab_optimizeSize()
 			}
 			//cache: true
 		} );
+
+		//add row under the header with columns filter
+		$('#elisatable thead tr').clone(true).appendTo( '#elisatable thead' );
+		$('#elisatable thead tr:eq(1) th').each( function (i) {
+				$(this).addClass("thcolfilter");
+				var title = $(this).text();
+				if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
+				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey; text-decoration-line: underline">Reset</a>');
+				else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
+				$('input', this).on('keyup change', function () {
+					if (oTable.column(i).search() !== this.value) {
+						oTable
+								.column(i)
+								.search(this.value)
+								.draw();
+					}
+				});
+    	});
+		//add row under the header with columns filter
+		$('#elisatableThread thead tr').clone(true).appendTo( '#elisatableThread thead' );
+		$('#elisatableThread thead tr:eq(1) th').each( function (i) {
+				$(this).addClass("thcolfilter");
+				var title = $(this).text();
+				if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
+				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey; text-decoration-line: underline">Reset</a>');
+				else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
+				$('input', this).on('keyup change', function () {
+					if (oTableThread.column(i).search() !== this.value) {
+						oTableThread
+								.column(i)
+								.search(this.value)
+								.draw();
+					}
+				});
+    	});
+		$('#resetFilters').click(function(){ oTable.search( '' ).columns().search( '' ).draw(); $('thead input').val(''); return false; });
 
 		oTable = $('#elisatable').DataTable({
 			dom : '<"H"B<"toolbarFetchEntries">fpli>rt<"F">',
@@ -924,9 +960,9 @@ function tab_optimizeSize()
 				var data = localStorage.getItem('DataTables_F_'+window.location.pathname);
 				return JSON.parse(data);
 			},
-			initComplete: function(settings) {
+			/*initComplete: function(settings) {
 				initTableComplete(settings,"#elisatable_wrapper");//console.profileEnd("init");
-			}
+			}*/
 		});
 
 		 oTableThread = $('#elisatableThread').DataTable({
@@ -1012,15 +1048,58 @@ function tab_optimizeSize()
 				var data = localStorage.getItem('DataTables_TH_'+window.location.pathname);
 				return JSON.parse(data);
 			},
-			initComplete: function(settings) {
+			/*initComplete: function(settings) {
 				initTableComplete(settings,"#elisatableThread_wrapper");//console.profileEnd("init");
+			}*/
+		});
+		//remove from save state the hidden columns filters that were maybe set before
+		$('#elisatable').on( 'column-visibility.dt', function ( e, settings, column, state ) {
+			if (state) {
+				var visibleIndex = oTable.column.index('toVisible', column);
+				$('#elisatable thead tr:eq(1) th:eq('+visibleIndex+') input').val('');
+			}
+			else {
+				oTable.columns(column).search('').draw();
 			}
 		});
+		$('#elisatableThread').on( 'column-visibility.dt', function ( e, settings, column, state ) {
+			if (state) {
+				var visibleIndex = oTableThread.column.index('toVisible', column);
+				$('#elisatableThread thead tr:eq(1) th:eq('+visibleIndex+') input').val('');
+			}
+			else {
+				oTableThread.columns(column).search('').draw();
+			}
+		});
+		//restore saved column filters for visible columns
+		var state = oTable.state.loaded();
+    	if (state) {
+        	oTable.columns().eq(0).each(function (dataIndex) {
+			var visibleIndex = oTable.column.index('toVisible', dataIndex);
+			//console.log(dataIndex,visibleIndex);
+			var colSearch = state.columns[dataIndex].search;
+            if (colSearch.search) {
+				$('#elisatable thead tr:eq(1) th:eq('+visibleIndex+') input').val(colSearch.search);
+            }
+        	});
+        	oTable.draw();
+
+			oTableThread.columns().eq(0).each(function (dataIndex) {
+				var visibleIndex = oTableThread.column.index('toVisible', dataIndex);
+				//console.log(dataIndex,visibleIndex);
+				var colSearch = state.columns[dataIndex].search;
+				if (colSearch.search) {
+					$('#elisatableThread thead tr:eq(1) th:eq('+visibleIndex+') input').val(colSearch.search);
+				}
+			});
+			oTableThread.draw();
+
+		}
 
 		$(window).resize( function () {
 			//get only the visible dataTable that got initialised
 			$.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
-			calculateSize();
+			//calculateSize();
 		} );
 
 		//toggle all checkbox added for all multiple options
@@ -1106,7 +1185,8 @@ function tab_optimizeSize()
 			}
 		} );
 
-		$(document).on('click','#elisatable_wrapper .dataTables_scrollHeadInner thead img.showhide', function () {
+		/*$(document).on('click','#elisatable_wrapper .dataTables_scrollHeadInner thead img.showhide', function () {
+			alert("hi");
 			var nTr = $('#elisatable_wrapper .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
 			if ( this.src.match('zoom_in') )
 			{
@@ -1135,10 +1215,10 @@ function tab_optimizeSize()
 				showHideTableRow(nTr,false);
 				$("#elisatableThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height());
 			}                                             
-		} );
+		} );*/
 
 		//search per column filters
-		$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").on( 'keyup change', function () {
+		/*$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").on( 'keyup change', function () {
         	oTable
             .column( $(this).parent().index()+':visible' )
             .search( this.value )
@@ -1186,7 +1266,7 @@ function tab_optimizeSize()
 		        this.className = "search_init";
 		        this.value = asInitVals_T[this.name];
 		    }
-		} );
+		} );*/
 		
 		$("input:submit").button();
 		$("input:button").button();
