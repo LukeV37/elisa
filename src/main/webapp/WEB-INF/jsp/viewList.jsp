@@ -41,7 +41,7 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
 </head>
-<body id="dt_elisa" onload="/*calculateSize();*/initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
+<body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <div>
 	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u> -->
 		<c:if test="${authType eq 'SSO'}">
@@ -332,38 +332,6 @@ jQuery.ajax({
 		var redir = "display?logbook="+log;
 		window.location.replace(redir);
 	}
-function calculateSize()
-{
-	//calculate size of the tabs: viewport - tab_labels_toolbar - changeLog height - footer - body margin(8+0) -22 (i don't know where from)
-	$("#test_wrapper").css('height',($(window).height() - $('.ui-tabs-nav').height() - 25 - $('footerText').height() - 8 -22).toString()+"px");	
-
-//console.log("window: "+$(window).height()+" tabheader: "+$('.ui-tabs-nav').height()+" footer: "+$('footerText').height());
-//console.log("test_wrapper: "+$("#test_wrapper").height());
-}
-function tab_optimizeSize()
-{
-	i=0;
-	try
-	{
-		var elem = document.getElementById("sec"+i.toString());
-		while (elem)
-		{
-			display_all(i.toString(), 'none');
-			i++;
-			elem = document.getElementById("sec"+i.toString());
-		}
-		i--;
-		if (i!=-1)
-		{
-			document.getElementById("sec"+i.toString()).style.display='block';
-		}
-		fill_pre_text();
-	}
-	catch (e)
-	{
-		alert(e.name+"  "+i.toString());
-	}
-}
 
 	//call initialization of the TinyMCE editor
     initEditor();
@@ -522,64 +490,6 @@ function tab_optimizeSize()
 	    rowClass = (rowClass == "even") ? "odd" : "even";
 	  }
 	}
-	/*
-	* Function to be called to hide and show the tr containing the column individual filters
-	*/
-	/*function showHideTableRow(tr, show){
-        if(!tr){ return false; }
-        tr.style.display = (show ) ? '' : 'none';
-        return true;
-    }*/
-
-	/*function initTableComplete(oSettings,wrapper_name){
-		//console.log("table complete");
-    	$('table.display').css('width','');
-    	//console.log("set "+$('table.display').width());
-    	tableWidth=$('table.display').width();
-        for ( var i=0 ; i<oSettings.aoPreSearchCols.length ; i++ ){
-            if(oSettings.aoPreSearchCols[i].sSearch.length>0){
-            	var hiddenColumnsCount=0;
-            	var aoColumns=oSettings.aoColumns;
-            	for(j=0; j<=i; j++) {
-            	    if (!aoColumns[j].bVisible) {
-            	        hiddenColumnsCount++;
-            	    }
-            	}
-
-                //keep visible column filters if there is any saved value
-            	$(wrapper_name+" .dataTables_scrollHeadInner thead input")[i-hiddenColumnsCount].value = oSettings.aoPreSearchCols[i].sSearch;
-        		var nTr = $(wrapper_name+' .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
-        		//console.log("column filters: "+oSettings.aoPreSearchCols[i].sSearch);
-        		if(oSettings.aoPreSearchCols[i].sSearch.length>0){
-            		showHideTableRow(nTr,true);
-            		$(wrapper_name+' .dataTables_scrollHeadInner thead img.showhide').attr("src", "<c:url value='/images/zoom_out.png'></c:url>");
-            	}
-            	else {
-            		showHideTableRow(nTr,false);
-            		$(wrapper_name+' .dataTables_scrollHeadInner thead img.showhide').attr("src", "<c:url value='/images/zoom_in.png'></c:url>");
-             	}
-            }
-        }
-    }*/
-
-	/*function calculateTableHeaderHeight(wrapper_name) {
-		if($(wrapper_name+' .dataTables_scrollHeadInner thead .colfilter').css('display') == 'none'){
-			size=$(wrapper_name+' .dataTables_scrollHeadInner th.tdDate').height();
-		}
-		else{
-			size= $(wrapper_name+' .dataTables_scrollHeadInner thead .colfilter').height()+$(wrapper_name+' .dataTables_scrollHeadInner th.tdDate').height();
-		}
-		return size;
-	}*/
-	/*function calculateTableHeaderHeight_TH() {
-		if($('#elisatableThread_wrapper .dataTables_scrollHeadInner thead .colfilter').css('display') == 'none'){
-			size=$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height();
-		}
-		else{
-			size= $('#elisatableThread_wrapper .dataTables_scrollHeadInner thead .colfilter').height()+$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height();
-		}
-		return size;
-	}*/
 
 	function expandAll() {
 	    $('#elisatable tbody tr[role="row"] td:not(.tdDate)').each( function() {
@@ -600,7 +510,6 @@ function tab_optimizeSize()
     }
 
     function filterRunControl() {
-
     if (RCFiltered === true) {
             RCFiltered = false;
             //$('[name="search_messageType"]').val("");
@@ -814,12 +723,7 @@ function tab_optimizeSize()
 			//	autoHeight : true,
 			"show": function(event, ui) {
 				//console.log("show "+ui.panel.id);
-				//calculateSize();
 				if ( ui.panel.id=="tabs-1" || ui.panel.id=="tabs-2" ) { $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();}
-				if ( ui.panel.id=="tabs-5" ) {
-					//console.log("id 5");
-					//tab_optimizeSize();
-				}
 				if ( ui.panel.id=="tabs-6" ) {
 					initNotificationConfig();
 				}
@@ -850,7 +754,7 @@ function tab_optimizeSize()
 				$(this).addClass("thcolfilter");
 				var title = $(this).text();
 				if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
-				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey; text-decoration-line: underline">Reset</a>');
+				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFiltersTh" title="Reset all filters" style="color: grey; text-decoration-line: underline">Reset</a>');
 				else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
 				$('input', this).on('keyup change', function () {
 					if (oTableThread.column(i).search() !== this.value) {
@@ -861,7 +765,9 @@ function tab_optimizeSize()
 					}
 				});
     	});
+		//reset all columns filters
 		$('#resetFilters').click(function(){ oTable.search( '' ).columns().search( '' ).draw(); $('thead input').val(''); return false; });
+		$('#resetFiltersTh').click(function(){ oTableThread.search( '' ).columns().search( '' ).draw(); $('thead input').val(''); return false; });
 
 		oTable = $('#elisatable').DataTable({
 			dom : '<"H"B<"toolbarFetchEntries">fpli>rt<"F">',
@@ -912,9 +818,6 @@ function tab_optimizeSize()
 						//$.fn.dataTable.render.text(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
 					])}
-
-					//render: $.fn.dataTable.render.ellipsis(60, true, true) }
-				    //render: $.fn.dataTable.render.text() }
 			],
 			buttons: [
 				{
@@ -941,8 +844,6 @@ function tab_optimizeSize()
 					titleAttr: 'Reload data table'
 				}
 			],
-			//"sScrollY": $("#test_wrapper").height()-145,
-			//scrollY: "100%" ,
 			fixedHeader:true,
 			//the filters and info panels are not shrinking when rows<rows/page
 			scrollCollapse: false,
@@ -959,10 +860,7 @@ function tab_optimizeSize()
 			stateLoadCallback: function (settings) {
 				var data = localStorage.getItem('DataTables_F_'+window.location.pathname);
 				return JSON.parse(data);
-			},
-			/*initComplete: function(settings) {
-				initTableComplete(settings,"#elisatable_wrapper");//console.profileEnd("init");
-			}*/
+			}
 		});
 
 		 oTableThread = $('#elisatableThread').DataTable({
@@ -1029,8 +927,6 @@ function tab_optimizeSize()
 				 attr: {src: 'images/refresh.png', height: '22px;'},
 				 titleAttr: 'Reload data table'
 			 }],
-			//"sScrollY": $("#test_wrapper").height()-145,
-			//scrollY: "100%" ,
 			fixedHeader:true,
 			//the filters and info panels are not shrinking when rows<rows/page
 			scrollCollapse: false,
@@ -1047,11 +943,9 @@ function tab_optimizeSize()
 			stateLoadCallback: function (settings) {
 				var data = localStorage.getItem('DataTables_TH_'+window.location.pathname);
 				return JSON.parse(data);
-			},
-			/*initComplete: function(settings) {
-				initTableComplete(settings,"#elisatableThread_wrapper");//console.profileEnd("init");
-			}*/
+			}
 		});
+
 		//remove from save state the hidden columns filters that were maybe set before
 		$('#elisatable').on( 'column-visibility.dt', function ( e, settings, column, state ) {
 			if (state) {
@@ -1099,7 +993,6 @@ function tab_optimizeSize()
 		$(window).resize( function () {
 			//get only the visible dataTable that got initialised
 			$.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
-			//calculateSize();
 		} );
 
 		//toggle all checkbox added for all multiple options
@@ -1184,89 +1077,6 @@ function tab_optimizeSize()
 				row.child( formatDetails(row.data()),"details" ).show();
 			}
 		} );
-
-		/*$(document).on('click','#elisatable_wrapper .dataTables_scrollHeadInner thead img.showhide', function () {
-			alert("hi");
-			var nTr = $('#elisatable_wrapper .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
-			if ( this.src.match('zoom_in') )
-			{
-				this.src = "<c:url value='/images/zoom_out.png'></c:url>";
-				showHideTableRow(nTr,true);
-				$("#elisatable_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatable_wrapper .dataTables_scrollHeadInner thead .colfilter').height()-$('#elisatable_wrapper .dataTables_scrollHeadInner th.tdDate').height());
-			}
-			else
-			{
-				this.src = "<c:url value='/images/zoom_in.png'></c:url>";
-				showHideTableRow(nTr,false);
-				$("#elisatable_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatable_wrapper .dataTables_scrollHeadInner th.tdDate').height());
-			}                                             
-		} );
-		$(document).on('click','#elisatableThread_wrapper .dataTables_scrollHeadInner thead img.showhide', function () {
-			var nTr = $('#elisatableThread_wrapper .dataTables_scrollHeadInner').find($('thead .colfilter')).get(0);
-			if ( this.src.match('zoom_in') )
-			{
-				this.src = "<c:url value='/images/zoom_out.png'></c:url>";
-				showHideTableRow(nTr,true);
-				$("#elisatableThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatableThread_wrapper .dataTables_scrollHeadInner thead .colfilter').height()-$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height());
-			}
-			else
-			{
-				this.src = "<c:url value='/images/zoom_in.png'></c:url>";
-				showHideTableRow(nTr,false);
-				$("#elisatableThread_wrapper .dataTables_scrollBody").height($("#test_wrapper").height()-66-$('#elisatableThread_wrapper .dataTables_scrollHeadInner th.tdDate').height());
-			}                                             
-		} );*/
-
-		//search per column filters
-		/*$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").on( 'keyup change', function () {
-        	oTable
-            .column( $(this).parent().index()+':visible' )
-            .search( this.value )
-            .draw();
-    	});
-		$("#elisatableThread_wrapper .dataTables_scrollHeadInner thead input").on( 'keyup change', function () {
-        	oTableThread
-            .column( $(this).parent().index()+':visible' )
-            .search( this.value )
-            .draw();
-    	});
-		//remember the values for the filters per table 
-		$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").each(function(i) {
-			asInitVals_F[this.name] = this.value;
-		});
-		$("#elisatableThread_wrapper .dataTables_scrollHeadInner thead input").each(function(i) {
-			asInitVals_T[this.name] = this.value;
-		});
-
-		$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").focus(function() {
-			if (this.className == "search_init") {
-				this.className = "";
-				//keep showing on focus preexisting filter is any
-				//this.value = "";		
-			}
-		});
-		$("#elisatableThread_wrapper .dataTables_scrollHeadInner thead input").focus(function() {
-			if (this.className == "search_init") {
-				this.className = "";
-				//keep showing on focus preexisting filter is any
-				//this.value = "";		
-			}
-		});
-
-		$("#elisatable_wrapper .dataTables_scrollHeadInner thead input").blur( function () {
-			if ( this.value == "" )
-		    {
-		        this.className = "search_init";
-		        this.value = asInitVals_F[this.name];
-		    }
-		} );
-		$("#elisatableThread_wrapper .dataTables_scrollHeadInner thead input").blur( function () {
-		    if ( this.value == "" )
-		    {
-		        this.className = "search_init";
-		        this.value = asInitVals_T[this.name];
-		    }
-		} );*/
 		
 		$("input:submit").button();
 		$("input:button").button();
