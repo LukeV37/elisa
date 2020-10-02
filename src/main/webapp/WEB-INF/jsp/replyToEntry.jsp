@@ -269,7 +269,7 @@
 <form:form id="replyform" name="replyToForm" action="${pageContext.request.contextPath}/reply"
            enctype="multipart/form-data">
     <table id="replytable" cellpadding="5" cellspacing="0" border="0"
-           style="padding-left:10px;font-size: 10pt;width:100%">
+           style="padding-left:10px;font-size:1em;width:100%">
         <tr>
             <td colspan="2"><label id="error_submit_reply" class="NE-error"/></td>
         </tr>

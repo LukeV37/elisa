@@ -129,7 +129,7 @@ $(window).on('load',function() {
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico" />">
 <body class="formbody" onload="addEditor();">
 <form:form name="updateForm" id="updateForm" action="${pageContext.request.contextPath}/update" enctype="multipart/form-data">
-<table id="edittable" cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;font-size: 10pt;width:100%">
+<table id="edittable" cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;font-size:1em;width:100%">
 		<tr><td class="edittable-th-row">Entry ID:</td><td><c:out value="${editEntry.id}"/>
 		<input type="hidden" id="editmessID" name="messID" value="${editEntry.id}"/><input type="hidden" id="editlogbook" name="logbook" value="${logbook}"/></td></tr>
 		<tr><td class="edittable-th-row">Date&Time:</td><td><c:out value="${editEntry.dateTime}"/></td></tr>
