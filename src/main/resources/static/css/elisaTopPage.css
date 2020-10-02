@@ -1,11 +1,12 @@
-/*overwrite the firefox linux default height of 32px coming from line-height:normal */
-input {
+/*overwrite the firefox linux default height of 32px coming from line-height:normal !important */
+input[type="text"],input[type="search"],input[type="date"],input[type="datetime-local"] {
 	box-sizing: border-box;
   	height: 26px;
   	line-height: 18px;
   	padding: 2px;
   	border: 1px solid grey;
   	border-radius: 2px;
+	font-size:1em;
 }
 input.inputcolfilter {
 	box-sizing: border-box;
@@ -16,7 +17,7 @@ input.inputcolfilter {
   	border-radius: 2px;
 	width: 100%;
 	margin:0;
-	font-size:0.6em;
+	font-size:0.8em;
 }
 
 /*style the blockquote*/  
