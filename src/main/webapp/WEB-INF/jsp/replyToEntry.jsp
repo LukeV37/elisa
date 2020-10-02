@@ -299,7 +299,7 @@
 
         <tr>
             <td class="replytable-th-row">Author:<label id="error_author_reply" class="NE-error"/></td>
-            <td><input id="replyToAuthor" name="replyToAuthor" value="${reply_author}"/></td>
+            <td><input type="text" id="replyToAuthor" name="replyToAuthor" value="${reply_author}"/></td>
         </tr>
         <c:set var="subjectEscapeXML" value="${fn:escapeXml(replyToEntry.subject)}"/>
         <c:set var="subjectRE" value="RE: ${fn:escapeXml(replyToEntry.subject)}"/>
@@ -308,7 +308,7 @@
                value="${fn:startsWith(subjectEscapeXML,'RE:') ? subjectEscapeXML : subjectRE }"/>
         <tr>
             <td class="replytable-th-row">Subject:<label id="error_subject_reply" class="NE-error"/></td>
-            <td><input id="replyToSubject" name="replyToSubject" value="${subjectTernaryOper}"/></td>
+            <td><input type="text" id="replyToSubject" name="replyToSubject" value="${subjectTernaryOper}"/></td>
         </tr>
         <tr name="insert_after">
             <td class="replytable-th-row">Message Type:</td>
