@@ -1,5 +1,5 @@
 /*overwrite the firefox linux default height of 32px coming from line-height:normal !important */
-input[type="text"],input[type="search"],input[type="date"],input[type="datetime-local"] {
+input[type="text"],[type="password"],input[type="search"],input[type="date"],input[type="datetime-local"] {
 	box-sizing: border-box;
   	height: 26px;
   	line-height: 18px;
