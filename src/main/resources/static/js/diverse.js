@@ -389,17 +389,17 @@ function refreshSA4Option (option_name, option_parent,element)
     saALL=samap.SAALL;
     saSEL=samap.SASEL;
 //console.log(saSEL.length + " element "+element);
-    if(saSEL.length==0) {
+    if(saSEL.length==0){
         //if no specific SA is defined for an option keep the SA selected for MT
         $.ajaxSetup({async: false});
         $.get(contextPath + "/retrieveSAbyMT", {mt_type: option_parent, logbook: logbook}, function (data) {
-            samap = data;
-        }, 'json');
-        $.ajaxSetup({async: true});
-        saSEL = samap.SASEL;
-        if (saSEL.length == 0) {
-            return false;
-        }
+	        samap = data;
+	    }, 'json');
+	    $.ajaxSetup({async: true});
+	    saSEL = samap.SASEL;
+	    if (saSEL.length == 0) {
+	        return false;
+	    }
     }
     var el = $("#"+element+"").multiselect();
     $("#"+element+"").find('option').each(function() {
@@ -516,8 +516,8 @@ function initEditor() {
         'advlist autolink lists link charmap print preview autosave anchor',
         'visualblocks insertdatetime table paste code help wordcount'
         ],
-        toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help',
-        //toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help table',
+        //toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help',
+        toolbar: 'customDateTime | undo redo restoredraft preview | formatselect bold italic | bullist numlist | removeformat | help table',
         //table_toolbar: 'tableprops tabledelete | tableinsertrowbefore tableinsertrowafter tabledeleterow | tableinsertcolbefore tableinsertcolafter tabledeletecol',
         autosave_interval: "20s",
         autosave_restore_when_empty: false,

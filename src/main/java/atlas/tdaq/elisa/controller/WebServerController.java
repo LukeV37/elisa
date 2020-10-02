@@ -171,14 +171,19 @@ public class WebServerController {
         //TO DO: when to set it invalid??
         ne.setValid("valid");
 
+        /*trial without markdown
         //convert to latin1 - not sure it does something.
         String body_latin = new String(ne.getBody().getBytes("UTF-8"), "ISO-8859-1");
         logger.info("body_latin "+body_latin);
         //html2markdown body before inserting to DB
         String markdown = utils.cleanhtml2markdown(body_latin);
-        //String markdown = utils.cleanhtml2markdown(ne.getBody());
         logger.debug("markdown text: " + markdown);
         ne.setBody(markdown);
+        */
+        //trial without markdown
+        String body_latin = new String(ne.getBody().getBytes("UTF-8"), "ISO-8859-1");
+        ne.setBody(body_latin);
+        logger.info("body_latin "+body_latin);
 
         String[] sas = request.getParameterValues("insertSA");
         if (sas != null) {
@@ -312,13 +317,17 @@ public class WebServerController {
                 String body_latin = new String(addBody.getBytes("UTF-8"), "ISO-8859-1");
                 String origBody="";
                 if(!entry.getBody().contains("[Original date/time:")) {
-                    origBody = utils.markdown2html(entry.getBody()) + "<br/>[Original date/time: " + entry.getDateTime() + "]<br/>";
+                    //origBody = utils.markdown2html(entry.getBody()) + "<br/>[Original date/time: " + entry.getDateTime() + "]<br/>";
+                    origBody = entry.getBody() + "<br>[Original date/time: " + entry.getDateTime() + "]";
                 }
                 else {
-                    origBody = utils.markdown2html(entry.getBody());
+                    //origBody = utils.markdown2html(entry.getBody());
+                    origBody = entry.getBody();
                 }
-                String html = origBody + "<br/>" + body_latin;
-                entry.setBody(utils.cleanhtml2markdown(html));
+                String html = origBody + "<br>" + body_latin;
+                //entry.setBody(utils.cleanhtml2markdown(html));
+                logger.debug("html: "+html);
+                entry.setBody(html);
             } else {
                 logger.debug("in controller update.htm body null");
             }
@@ -326,14 +335,6 @@ public class WebServerController {
             try {
                 messageDAO.updateEntry(configDAO.getLogbookID(clientlogbook), Long.parseLong(request.getParameter("messID")), entry);
                 logger.info("email: " + request.getParameter("sendEmailNotification"));
-	    	/*String requestURL = request.getRequestURL().toString();
-	        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
-	        String baseURL="";
-	        if(request.getServletPath()!=null) {
-	        	logger.info("request.getServletPath(): "+request.getServletPath());      	
-	        	baseURL=requestURL.substring(0,requestURL.indexOf(request.getServletPath()) );
-	        	logger.info("baseURL: "+baseURL);
-	        } */
 
                 if (request.getParameter("sendEmailNotification") != null && request.getParameter("sendEmailNotification").equals("on")) {
                     Message message = messageDAO.getMessage(configDAO.getLogbookID(clientlogbook), messID);
@@ -438,7 +439,8 @@ public class WebServerController {
                 String body = request.getParameter("replyToBody");
                 logger.info("in controller reply.htm body " + body);
                 String body_latin = new String(body.getBytes("UTF-8"), "ISO-8859-1");
-                entry.setBody(utils.cleanhtml2markdown(body_latin));
+                //entry.setBody(utils.cleanhtml2markdown(body_latin));
+                entry.setBody(body_latin);
             }
 
             String[] sas = request.getParameterValues("replyToSA");
