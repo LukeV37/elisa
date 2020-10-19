@@ -47,7 +47,7 @@
 		<c:if test="${authType eq 'SSO'}">
 			<a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
 		</c:if>
-		<c:if test="${authType ne 'SSO'}">
+		<c:if test="${authType eq 'LDAP' || authType eq 'API'}">
 			<a href="<c:url value="/logout?auth=LDAP"/>">Logout</a>
 		</c:if>
 
@@ -737,7 +737,7 @@ jQuery.ajax({
 				$(this).addClass("thcolfilter");
 				var title = $(this).text();
 				if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
-				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey; text-decoration-line: underline">Reset</a>');
+				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey;">Reset</a>');
 				else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
 				$('input', this).on('keyup change', function () {
 					if (oTable.column(i).search() !== this.value) {
@@ -754,7 +754,7 @@ jQuery.ajax({
 				$(this).addClass("thcolfilter");
 				var title = $(this).text();
 				if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
-				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFiltersTh" title="Reset all filters" style="color: grey; text-decoration-line: underline">Reset</a>');
+				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFiltersTh" title="Reset all filters" style="color: grey;">Reset</a>');
 				else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
 				$('input', this).on('keyup change', function () {
 					if (oTableThread.column(i).search() !== this.value) {
@@ -804,7 +804,7 @@ jQuery.ajax({
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className":"nowrap" },
+				{ targets: [ 7 ], "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Subject
 				{ targets: [ 8 ], "width": "15%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
 				//Message Type
@@ -901,7 +901,7 @@ jQuery.ajax({
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className":"nowrap" },
+				{ targets: [ 7 ], "width": "10%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true)},
 				//Subject
 				{ targets: [ 8 ], "width": "15%", "className":"nowrap",
 					render: $.fn.dataTable.render.multi([
