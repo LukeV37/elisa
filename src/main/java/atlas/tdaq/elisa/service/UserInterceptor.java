@@ -17,6 +17,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -32,8 +33,17 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                     throws Exception {
 
         logRequest(request);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (!auth.isAuthenticated()) {
+            log.error("No authenticated user.");
+            return false;
+        }
 
         String username = getUserName();
+        if(username.contains("(null)") || username.contains("NOBODY")) {
+            log.error("No authenticated user.");
+            return false;
+        }
         String displayname = getDisplayName(request);
         String email = getUserEmail(request);
 
