@@ -1661,26 +1661,34 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             attach_id = retrieveLastAttachId() + 1;
             log.debug("attach_id to use:" + attach_id);
             String sql = "INSERT INTO   ATL2_BLOB ( ATTACH_ID,DATA ) VALUES (?, ?) ";
-            //String generatedColumns[] = {"ATTACH_ID"};
-            PreparedStatement stmt = jdbcTemplateMsg.getDataSource().getConnection().prepareStatement(sql);
-            stmt.setLong(1, attach_id);
-            stmt.setBlob(2, image.getFile());
-            stmt.executeUpdate();
-            //ResultSet rs = stmt.getGeneratedKeys();
-            //if (rs.next()) {
-            // The generated id
-            //System.out.println("Generated key: " + rs.getLong(1));
-            //attach_id=rs.getLong(1);
-            //}
-        } catch (SQLException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            //int count = jdbcTemplateMsg.update(sql, new MapSqlParameterSource()
+            //                    .addValue("ATTACH_ID",attach_id )
+            //                    .addValue("DATA", image.getFile(),Types.BLOB));
+            final LobHandler lobHandler = new DefaultLobHandler();
+            final long blobid;
+            blobid = jdbcTemplateMsg.execute(
+                    "INSERT INTO ATL2_BLOB (ATTACH_ID, DATA) VALUES (?, ?)",
+                    new AbstractLobCreatingPreparedStatementCallback(lobHandler) {
+                        protected void setValues(PreparedStatement ps, LobCreator lobCreator)
+                                throws SQLException {
+                            ps.setLong(1, attach_id);
+                            lobCreator.setBlobAsBinaryStream(ps, 2, image.getFile(), (int) image.getSize());
+                        }
+                    }
+            );
+            try {
+                image.getFile().close();
+            } catch (IOException e) {
+                log.error("Error closing blob handler stream " + e.getMessage());
+            }
+
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.error(erDAE.getMessage());
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());
         }
         try {
-            String sql_update =
-                    "UPDATE   ATL2_SEQUENCE SET NEXT_ID = ? ";
-
-
+            String sql_update = "UPDATE   ATL2_SEQUENCE SET NEXT_ID = ? ";
             int count = jdbcTemplateMsg.update(sql_update, attach_id + 1);
         } catch (EmptyResultDataAccessException erDAE) {
             log.info(erDAE.getMessage());
@@ -1689,7 +1697,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             log.info(eDAE.getMessage());
             throw eDAE;
         }
-
 
         //System.out.println("inserted key is "+attach_id);
         return attach_id;
