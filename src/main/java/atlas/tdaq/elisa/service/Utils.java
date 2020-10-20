@@ -251,7 +251,7 @@ public class Utils {
 		//input = input.replace("&", "&amp;");
 		//this is commented out, otherwise it is not seen as <blockquote> tag
 		//input = input.replace(">", "&gt;");
-		input = input.replace("<", "&lt;");
+		//input = input.replace("<", "&lt;");
 		return input;
 	}
 

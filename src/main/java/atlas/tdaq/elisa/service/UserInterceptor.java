@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 
+import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -40,10 +41,14 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         }
 
         String username = getUserName();
-        if(username.contains("(null)") || username.contains("NOBODY")) {
+        /*if(username.contains("(null)") || username.contains("NOBODY")) {
             log.error("No authenticated user.");
+            Cookie cookie = new Cookie("JSESSIONID", null);
+            cookie.setPath(request.getContextPath());
+            cookie.setMaxAge(0);
+            response.addCookie(cookie);
             return false;
-        }
+        }*/
         String displayname = getDisplayName(request);
         String email = getUserEmail(request);
 
