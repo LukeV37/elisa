@@ -1202,8 +1202,8 @@ jQuery.ajax({
 				}
 			    
 			});
-				
-			if ( $('#insertSA').val() == null ) {
+
+			if ( $('#insertSA').val() == null || $('#insertSA').val()=="") {
 				$('#error_sa').html("  Select at least one.");
 				$('#error_sa').show();			
 				return res=false;

@@ -111,7 +111,7 @@
 
             });
 
-            if ($('#replyToSA').val() == null) {
+            if ($('#replyToSA').val() == null || $('#replyToSA').val() == "") {
                 $('#error_sa_reply').html("  Select at least one.");
                 $('#error_sa_reply').show();
                 return res = false;
