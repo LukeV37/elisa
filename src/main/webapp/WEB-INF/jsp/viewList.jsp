@@ -198,7 +198,7 @@
 					<input type="text" id="user" name="user" value="${user}"/>
 				</td>
 				<td></td><td><b>OR</b> from last: 
-					       <input type="radio" id="lastXmonths1" name="lastXmonths" value="1" <%=session.getAttribute("lastXmonths1")%> onclick="checkradio(this);checkEnable(this);">1
+					       <input type="radio" id="lastXmonths1" name="lastXmonths" value="1" <%=session.getAttribute("lastXmonths1")%> onclick="checkradio(this);checkEnable(this);" checked="checked">1
 		       			   <input type="radio" id="lastXmonths3" name="lastXmonths" value="3" <%=session.getAttribute("lastXmonths3")%> onclick="checkradio(this);checkEnable(this);">3
 		       			   <input type="radio" id="lastXmonths6" name="lastXmonths" value="6" <%=session.getAttribute("lastXmonths6")%> onclick="checkradio(this);checkEnable(this);">6
 		       			   <input type="radio" id="lastXmonths12" name="lastXmonths" value="12" <%=session.getAttribute("lastXmonths12")%> onclick="checkradio(this);checkEnable(this);">12 months.
