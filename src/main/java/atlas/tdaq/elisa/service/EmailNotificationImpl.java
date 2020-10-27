@@ -290,7 +290,7 @@ public class EmailNotificationImpl implements EmailNotification {
             }
             text += "----------------------------------<br>" +
                     body +
-                    "--------Metadata------------------<br>" +
+                    "<br>--------Metadata------------------<br>" +
                     "Author:&emsp;" + em.getAuthor() + "<br>" +
                     "Status:&emsp;" + em.getStatus() + "<br>" +
                     "System Affected:&emsp;" + em.getSystemAffected() + "<br>" +
