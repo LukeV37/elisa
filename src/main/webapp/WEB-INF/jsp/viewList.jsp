@@ -275,7 +275,7 @@
 	</div>
 
   </div> <c:out value="${now}"/> Active users:${activeuser}
-	  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText><a id="changeLogLink"><b>ELisA v<fmt:message key="version"/>-<fmt:message key="release"/></b></a>
+	  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText><a id="changeLogLink" href="<c:url value="showChangeLog"/>" title="View ChangeLog file"><b>ELisA <fmt:message key="version"/>-<fmt:message key="release"/></b></a>
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
 <c:if test="${fn:startsWith(pageContext.request.remoteHost,'10.')==false}">

@@ -12,10 +12,10 @@ $(window).on('load',function() {
 	$("button").button();
 });
 </script>   
-<body background="<c:url value="/images/solid.png"/>" >
+<body>
 <img src="<c:url value="/images/logoELISA.gif"/>" align="right" height="70px"/>
 <button onclick='location.href="display"'>Back to ELisA</button>
 <pre>
-	<%@ include file="ChangeLog.txt" %>
+	<%@ include file="/WEB-INF/jsp/ChangeLog.txt" %>
 </pre>
 </body>

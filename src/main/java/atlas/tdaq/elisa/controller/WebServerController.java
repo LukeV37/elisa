@@ -1392,4 +1392,10 @@ public class WebServerController {
         }
         return options;
     }
+
+    @RequestMapping(value = "/showChangeLog", method = RequestMethod.GET)
+    public ModelAndView showChangeLog(HttpServletRequest request) {
+        return new ModelAndView("showChangeLog");
+    }
+
 }
