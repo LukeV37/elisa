@@ -263,41 +263,39 @@ public class EmailNotificationImpl implements EmailNotification {
                     "------- WRITE YOUR REPLY ABOVE ------<br>";
             if (em.getLogbookName().equals(DEFAULT_LOGBOOK_NAME)) {
                 text +=
-                        "Display:&emsp;<a href=\"" + mail_link + "display/" + em.getMessageID() + "\">"+ mail_link + "display/" + em.getMessageID() +"</a><br>" +
-                        "Reply:&emsp;<a href=\"" + mail_link + "replyTo/" + em.getMessageID() + "\">"+ mail_link + "replyTo/" + em.getMessageID() +"</a><br>" +
-                        "Edit:&emsp;<a href=\"" + mail_link + "edit/" + em.getMessageID() + "\">"+ mail_link + "edit/" + em.getMessageID() +"</a><br>";
+                        "Display: <a href=\"" + mail_link + "display/" + em.getMessageID() + "\">"+ mail_link + "display/" + em.getMessageID() +"</a><br>" +
+                        "Reply: <a href=\"" + mail_link + "replyTo/" + em.getMessageID() + "\">"+ mail_link + "replyTo/" + em.getMessageID() +"</a><br>" +
+                        "Edit: <a href=\"" + mail_link + "edit/" + em.getMessageID() + "\">"+ mail_link + "edit/" + em.getMessageID() +"</a><br>";
                 if (em.getAttachments() != null) {
-                    text += "Attachments:&emsp;";
+                    text += "Attachments: ";
                     for (Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext(); ) {
                         Attachment a = (Attachment) it.next();
                         text += "<a href=\"" + mail_link + "api/messages/" + em.getMessageID() + "/attachments/" + a.getID() + "\">"+mail_link + "api/messages/" + em.getMessageID() + "/attachments/" + a.getID()+"</a><br>";
-                        if (it.hasNext() == true) text += "&emsp;";
                     }
                 }
             } else {
                 text +=
-                        "Display:&emsp;<a href=\"" + mail_link + "display/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+ mail_link + "display/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>" +
-                        "Reply:&emsp;<a href=\"" + mail_link + "replyTo/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+ mail_link + "replyTo/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>" +
-                        "Edit:&emsp;<a href=\"" + mail_link + "edit/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+mail_link + "edit/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>";
+                        "Display: <a href=\"" + mail_link + "display/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+ mail_link + "display/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>" +
+                        "Reply: <a href=\"" + mail_link + "replyTo/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+ mail_link + "replyTo/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>" +
+                        "Edit: <a href=\"" + mail_link + "edit/" + em.getMessageID() + "?logbook=" + em.getLogbookName() + "\">"+mail_link + "edit/" + em.getMessageID() + "?logbook=" + em.getLogbookName() +"</a><br>";
                 if (em.getAttachments() != null) {
-                    text += "Attachments:&emsp;";
+                    text += "Attachments: ";
                     for (Iterator<Attachment> it = em.getAttachments().getList().iterator(); it.hasNext(); ) {
                         Attachment a = (Attachment) it.next();
                         text += "<a href=\"" + mail_link + "api/" + em.getLogbookName() + "/messages/" + em.getMessageID() + "/attachments/" + a.getID() + "\">"+ mail_link + "api/" + em.getLogbookName() + "/messages/" + em.getMessageID() + "/attachments/" + a.getID() +"</a><br>";
-                        if (it.hasNext() == true) text += "&emsp;";
                     }
                 }
             }
             text += "----------------------------------<br>" +
                     body +
                     "<br>--------Metadata------------------<br>" +
-                    "Author:&emsp;" + em.getAuthor() + "<br>" +
-                    "Status:&emsp;" + em.getStatus() + "<br>" +
-                    "System Affected:&emsp;" + em.getSystemAffected() + "<br>" +
-                    "Message type:&emsp;" + em.getMessageType() + "<br>";
+                    "Author: " + em.getAuthor() + "<br>" +
+                    "Status: " + em.getStatus() + "<br>" +
+                    "System Affected: " + em.getSystemAffected() + "<br>" +
+                    "Message type: " + em.getMessageType() + "<br>";
             if (em.getOptions() != null) {
                 for (Option o : em.getOptions().getList()) {
-                    text += o.getName() + ":&emsp;" + o.getValue() + "<br>";
+                    text += o.getName() + ": " + o.getValue() + "<br>";
                 }
             }
             text += "----------------------------------<br>" +

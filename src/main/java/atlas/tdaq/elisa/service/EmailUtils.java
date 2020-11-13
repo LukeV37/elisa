@@ -69,7 +69,13 @@ public class EmailUtils {
         email_obj.setStatus(entry.getStatus());
         if(entry.getBody()!=null) {
             //email_obj.setBody(utils.markdown2html(entry.getBody()));
-            email_obj.setBody(entry.getBody());
+            log.trace("Entry encoding: "+entry.getEncoding());
+            if(entry.getEncoding()==3) {
+                email_obj.setBody(utils.markdown2html(entry.getBody()));
+            }
+            else {
+                email_obj.setBody(entry.getBody());
+            }
         }
         if(entry.getHasAttachments()==1&&entry.getAttachments()!=null)
             email_obj.setAttachmentList(entry.getAttachments());
