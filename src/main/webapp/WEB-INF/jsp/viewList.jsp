@@ -853,6 +853,7 @@ jQuery.ajax({
 				fcmcAddRows(this, numcolumns, settings._iDisplayLength);
 			},
 			stateSave: true,
+			stateDuration: 0, //no time limit for the state saved
 			//use localStorage not cookie
 			stateSaveCallback: function (settings, data) {
 				localStorage.setItem( 'DataTables_F_'+window.location.pathname, JSON.stringify(data) );
@@ -936,6 +937,7 @@ jQuery.ajax({
 				fcmcAddRows(this, numcolumns, settings._iDisplayLength);
 			},
 			stateSave: true,
+			stateDuration: 0,
 			//use localStorage not cookie
 			stateSaveCallback: function (settings, data) {
 				localStorage.setItem( 'DataTables_TH_'+window.location.pathname, JSON.stringify(data) );
