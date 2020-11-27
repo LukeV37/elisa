@@ -81,6 +81,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
         auth.authenticationProvider(preAuthenticatedAuthenticationProvider());
+        //evaluate first the internal user before checking it against LDAP.
+        auth.inMemoryAuthentication()
+                .withUser("elisaAPI")
+                .password(passwordEncoder().encode("elisaAPIp"))
+                .roles("API_USER");
         auth
             .ldapAuthentication()
             .userDnPatterns(ldapUserDnPattern).userDetailsContextMapper(ldapUser)
@@ -89,10 +94,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .url(ldapUrls)
             .managerDn(ldapPrincipal)
             .managerPassword(ldapPrincipalPassword);
-         auth.inMemoryAuthentication()
-            .withUser("elisaAPI")
-            .password(passwordEncoder().encode("elisaAPIp"))
-            .roles("API_USER");
     }
 
     @Override
