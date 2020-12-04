@@ -81,6 +81,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
         auth.authenticationProvider(preAuthenticatedAuthenticationProvider());
+        auth.inMemoryAuthentication()
+                .withUser("elisaAPI")
+                .password(passwordEncoder().encode("elisaAPIp"))
+                .roles("API_USER");
         auth
             .ldapAuthentication()
             .userDnPatterns(ldapUserDnPattern).userDetailsContextMapper(ldapUser)
@@ -89,10 +93,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .url(ldapUrls)
             .managerDn(ldapPrincipal)
             .managerPassword(ldapPrincipalPassword);
-         auth.inMemoryAuthentication()
-            .withUser("elisaAPI")
-            .password(passwordEncoder().encode("elisaAPIp"))
-            .roles("API_USER");
     }
 
     @Override
@@ -135,16 +135,18 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          .antMatchers("/api/**").hasRole("API_USER")
          .antMatchers("/api/**").authenticated()
          .antMatchers("/**").authenticated();
-         http.authorizeRequests().antMatchers("/actuator/**").permitAll();
-         http.formLogin().loginPage("/login")
+        http.authorizeRequests().antMatchers("/actuator/**").permitAll();
+        http.formLogin().loginPage("/login")
                 .defaultSuccessUrl("/index",false) //will not always redirect to the default entry page, but will use previous page before authentication
                 .failureUrl("/login?fail=true");
-         http
+        http
                 .logout()
                 .logoutSuccessHandler(logoutSuccessHandler())
             	.invalidateHttpSession(true)
             //	.deleteCookies("JSESSIONID")
             	.permitAll();
+        http.oauth2Login()
+                .loginPage("/login").defaultSuccessUrl("/index",false);
         http.sessionManagement().maximumSessions(-1).sessionRegistry(sessionRegistry());
         http.csrf().disable();
         http.exceptionHandling().authenticationEntryPoint(new CustomAuthenticationEntryPoint());

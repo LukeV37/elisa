@@ -50,6 +50,9 @@
 		<c:if test="${authType eq 'LDAP' || authType eq 'API'}">
 			<a href="<c:url value="/logout?auth=LDAP"/>">Logout</a>
 		</c:if>
+		<c:if test="${authType eq 'OAuth2'}">
+			<a href="<c:url value="/logout"/>">Logout</a>
+		</c:if>
 
 		<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->
 	</h2>
