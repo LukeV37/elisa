@@ -1,12 +1,12 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <html>
 <head>
-    <link href="themes/alina/jquery-ui-1.8.24.custom.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
-    <link href="css/elisaTopPage.css?ver=<fmt:message key="version"/>" rel="stylesheet" type="text/css">
+    <link href="themes/alina/jquery-ui-1.8.24.custom.css" rel="stylesheet" type="text/css">
+    <link href="css/elisaTopPage.css" rel="stylesheet" type="text/css">
     <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
     <script type="text/javascript" src="${pageContext.request.contextPath}/js/jquery-migrate-1.0.0.js"></script>
-    <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-    <script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js?ver=<fmt:message key="version"/>"></script>
+    <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
+    <script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js"></script>
     <script>
         $(window).on('load', function() {
             $("input:button").button();

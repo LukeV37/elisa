@@ -16,11 +16,11 @@
 <link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.dataTables.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.jqueryui.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-fixedheader/fixedHeader.dataTables.min.css"/>
-<link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+<link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
 	  <!--<link rel="stylesheet" type="text/css" href="webjars/jquery-ui-themes/overcast/jquery-ui.min.css"/>-->
-<link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<link rel="stylesheet" type="text/css" href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/css/styleThread.css"></c:url>">
 
 <script type="text/javascript" src="webjars/jquery/jquery.min.js"></script>
 <script src="js/jquery-migrate-1.0.0.js"></script>
@@ -32,26 +32,26 @@
 <script type="text/javascript" src="webjars/datatables-fixedheader/dataTables.fixedHeader.min.js"></script>
 <script type="text/javascript" src="js/ellipsis.js"></script> <!-- plugin to cut long text in table and display it via tooltip -->
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="webjars/tinymce/tinymce.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
 <!--<script src="webjars/sockjs-client/sockjs.min.js"></script>
 <script src="webjars/stomp-websocket/stomp.min.js"></script>
 <script src="js/app.js"></script>-->
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"></c:url>"></script>
 </head>
 <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <div>
-	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u> -->
+	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
 		<c:if test="${authType eq 'SSO'}">
-			<a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
+			(SSO) --> <a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
 		</c:if>
 		<c:if test="${authType eq 'LDAP' || authType eq 'API'}">
-			<a href="<c:url value="/logout?auth=LDAP"/>">Logout</a>
+			(LDAP) --> <a href="<c:url value="/logout?auth=LDAP"/>">Logout</a>
 		</c:if>
 		<c:if test="${authType eq 'OAuth2'}">
-			<a href="<c:url value="/logout"/>">Logout</a>
+			(Google) --> <a href="<c:url value="/logout"/>">Logout</a>
 		</c:if>
 
 		<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->

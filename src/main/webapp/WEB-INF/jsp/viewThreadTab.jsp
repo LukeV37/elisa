@@ -1,15 +1,11 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><c:set var="threadList" value="${threadList}" scope="session"/><c:set var="Ddisplay" value="${target}" scope="session"/><c:set var="IDexpand" value="${expand}" scope="session"/><c:set var="IDthread" value="${threadID}" scope="session"/>
 <%@ page import="java.util.TreeMap"%>
 <%@ page import="java.util.Date"%>
-<link rel="shortcut icon" type="image/ico"
-	href="<c:url value="/images/favicon.ico"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<link rel="stylesheet" type="text/css" 
-	href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<link rel="stylesheet" type="text/css"
- 	href="<c:url value="/css/elisaTopPage.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<link rel="stylesheet" type="text/css"
- 	href="<c:url value="/css/styleThread.css"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>">
-<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"><c:param name="ver"><fmt:message key="version"/></c:param></c:url>"></script>
+<link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"></c:url>">
+<link rel="stylesheet" type="text/css" href="<c:url value="/css/styleThread.css"></c:url>">
+<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
 <script>
 $(document).ready(function() {	
 	$("input:button").button();

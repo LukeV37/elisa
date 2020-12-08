@@ -9,12 +9,11 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login ELisA</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-    <link rel="shortcut icon" type="image/ico" href="images/favicon.ico?ver=<fmt:message key="version"/>">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/webjars/bootstrap/css/bootstrap.min.css">
+    <link rel="shortcut icon" type="image/ico" href="${pageContext.request.contextPath}/images/favicon.ico"/>">
     <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
     <script type="text/javascript" src="${pageContext.request.contextPath}/js/jquery-migrate-1.0.0.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/bootstrap/js/bootstrap.min.js"></script>
 
     <style type="text/css">
         .login-form {
@@ -78,40 +77,43 @@
     <c:choose>
         <c:when test="${param.auth eq 'SSO'}">
             <span style="color: #080807; font-size: larger;">
-                You've been logged out from SSO. Please authenticate yourself.<br/>
-                <a href="${pageContext.servletContext.contextPath}/">SSO Login</a>
+                <h4>You've been logged out from SSO. Please authenticate yourself.<br/>
+                <a href="${pageContext.servletContext.contextPath}/">SSO Login</a></h4>
             </span>
         </c:when>
         <c:otherwise>
             <c:if test="${not empty param.fail}">
                 <span style="color: red; font-size: larger;">
-                    Your login attempt was not successful, try again.<br/>
-                    Reason: <c:out value="${SPRING_SECURITY_LAST_EXCEPTION.message}"/>.
+                    <h4>Your login attempt was not successful, try again.<br/>
+                    Reason: <c:out value="${SPRING_SECURITY_LAST_EXCEPTION.message}"/>.</h4>
                 </span>
             </c:if>
             <c:if test="${not empty param.timeout}">
                 <span style="color: #080807; font-size: larger;">
-                    Your session timeout. Please login again.<br/>
+                    <h4>Your session timeout. Please login again.<br/></h4>
                 </span>
             </c:if>
             <c:if test="${not empty param.logout}">
                 <span style="color: #080807; font-size: larger;">
-                    You've been logged out. Please authenticate again.<br/>
+                    <h4>You've been logged out. Please authenticate again.<br/></h4>
                 </span>
             </c:if>
 
             <form name="f" action="${pageContext.servletContext.contextPath}/login" method="POST" class="form-signin">
 
                 <h2 class="text-center">Sign in</h2>
+                <spring:eval expression="@environment.getProperty('spring.security.oauth2.client.registration.google.client-id')" var="googleoauth2" />
+                <c:if test="${googleoauth2 ne 'none'}">
                 <div class="text-center social-btn">
-                    <!--<a href="/oauth2/authorization/facebook" class="btn btn-primary btn-block"><i class="fa fa-facebook"></i> Sign in with <b>Facebook</b></a>-->
+                    <!--//<a href="/oauth2/authorization/facebook" class="btn btn-primary btn-block"><i class="fa fa-facebook"></i> Sign in with <b>Facebook</b></a>-->
                     <a href="/elisa/oauth2/authorization/google" class="btn btn-info btn-block"><i class="fa fa-google"></i> Sign in with <b>Google</b></a>
                 </div>
                 <div class="or-seperator"><i>or</i></div>
-
+                </c:if>
                 <c:if test="${not empty param.error}">
                     <div style="color: red"><c:out value="${SPRING_SECURITY_LAST_EXCEPTION.message}" /></div>
                 </c:if>
+                <h4 class="text-center">LDAP (NICE) credentials</h4>
                 <div class="form-group">
                     <div class="input-group">
                         <span class="input-group-addon"><i class="fa fa-user"></i></span>
