@@ -1,5 +1,9 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
+ Dec 2020 (2.5.2-0)
+ -add new profile for DUNE-ILASER
+ -add generic Oracle profile. This can be overwritten in the local installation.
+ -fix for elisaAPI user authentication
 
  LS2 development - v 2.*
  -merging WebInterface and RestAPI in one application (REST API URL change from /elisa.api/api/* to /elisa/api/*)
