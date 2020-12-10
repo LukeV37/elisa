@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login ELisA</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/webjars/bootstrap/css/bootstrap.min.css">
-    <link rel="shortcut icon" type="image/ico" href="${pageContext.request.contextPath}/images/favicon.ico"/>">
+    <link rel="shortcut icon" type="image/ico" href="${pageContext.request.contextPath}/images/favicon.ico"/>
     <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
     <script type="text/javascript" src="${pageContext.request.contextPath}/js/jquery-migrate-1.0.0.js"></script>
     <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/bootstrap/js/bootstrap.min.js"></script>
@@ -73,7 +73,6 @@
 
 <body background="images/bkg-small.jpg"><img src="images/logoELISA.gif" align="right" height="100px" style="margin-right:30px"/>
 <div class="login-form">
-
     <c:choose>
         <c:when test="${param.auth eq 'SSO'}">
             <span style="color: #080807; font-size: larger;">
@@ -102,16 +101,23 @@
             <form name="f" action="${pageContext.servletContext.contextPath}/login" method="POST" class="form-signin">
 
                 <h2 class="text-center">Sign in</h2>
-                <spring:eval expression="@environment.getProperty('spring.security.oauth2.client.registration.google.client-id')" var="googleoauth2" />
+                <spring:eval expression="@environment.getProperty('spring.security.oauth2.client.registration.google.client-id')" var="googleoauth2"/>
                 <c:if test="${googleoauth2 ne 'none'}">
-                <div class="text-center social-btn">
-                    <!--//<a href="/oauth2/authorization/facebook" class="btn btn-primary btn-block"><i class="fa fa-facebook"></i> Sign in with <b>Facebook</b></a>-->
-                    <a href="/elisa/oauth2/authorization/google" class="btn btn-info btn-block"><i class="fa fa-google"></i> Sign in with <b>Google</b></a>
-                </div>
-                <div class="or-seperator"><i>or</i></div>
+                    <div class="text-center social-btn">
+                        <a href="/elisa/oauth2/authorization/google" class="btn btn-info btn-block"><i class="fa fa-google"></i> Sign in with <b>Google</b></a>
+                    </div>
+                </c:if>
+                <spring:eval expression="@environment.getProperty('spring.security.oauth2.client.registration.github.client-id')" var="githuboauth2"/>
+                <c:if test="${githuboauth2 ne 'none'}">
+                    <div class="text-center social-btn">
+                        <a href="/elisa/oauth2/authorization/github" class="btn btn-info btn-block"><i class="fa fa-github"></i> Sign in with <b>Github</b></a>
+                    </div>
+                </c:if>
+                <c:if test="${githuboauth2 ne 'none' || googleoauth2 ne 'none'}">
+                    <div class="or-seperator"><i>or</i></div>
                 </c:if>
                 <c:if test="${not empty param.error}">
-                    <div style="color: red"><c:out value="${SPRING_SECURITY_LAST_EXCEPTION.message}" /></div>
+                    <div style="color: red"><c:out value="${SPRING_SECURITY_LAST_EXCEPTION.message}"/></div>
                 </c:if>
                 <h4 class="text-center">LDAP (NICE) credentials</h4>
                 <div class="form-group">

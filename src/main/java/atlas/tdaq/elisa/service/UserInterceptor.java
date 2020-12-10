@@ -105,9 +105,9 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             }
             else if (auth instanceof OAuth2AuthenticationToken) {
                 OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
-                OAuth2User user = authenticationToken.getPrincipal(); // When you login with OAuth it gives you OAuth2User else UserDetails
+                OAuth2User user = authenticationToken.getPrincipal();
                 displayName = (String) user.getAttributes().get("name");
-                request.setAttribute("authenticationType","OAuth2");
+                request.setAttribute("authenticationType",authenticationToken.getAuthorizedClientRegistrationId());
             }
         }
         else {
@@ -159,7 +159,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             }
             else if (auth instanceof OAuth2AuthenticationToken) {
                 OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
-                OAuth2User user = authenticationToken.getPrincipal(); // When you login with OAuth it gives you OAuth2User else UserDetails
+                OAuth2User user = authenticationToken.getPrincipal();
                 email = (String) user.getAttributes().get("email");
             }
             //log.info("user email: "+email);
