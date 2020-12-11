@@ -12,7 +12,6 @@
 		             fileName="logs/elisa.log"
 					 filePattern="logs/$${date:yyyy-MM}/elisa-%d{-dd-MMMM-yyyy}-%i.log.gz">
 			<PatternLayout>
-				<!--<pattern>%d %p %C{1.} [%t] %m%n</pattern>-->
 				<pattern>%d -%X{username}-(%F:%L) %-5p %c - %m%n</pattern>
 			</PatternLayout>
 			<Policies>

@@ -18,16 +18,23 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.ldap.userdetails.InetOrgPerson;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
 public class UserInterceptor extends HandlerInterceptorAdapter {
     private static final Log log = LogFactory.getLog(UserInterceptor.class);
-   
+    @Autowired
+    OAuth2AuthorizedClientService authclientService;
+
     //before the actual handler will be executed
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
@@ -39,16 +46,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             log.error("No authenticated user.");
             return false;
         }
-
         String username = getUserName();
-        /*if(username.contains("(null)") || username.contains("NOBODY")) {
-            log.error("No authenticated user.");
-            Cookie cookie = new Cookie("JSESSIONID", null);
-            cookie.setPath(request.getContextPath());
-            cookie.setMaxAge(0);
-            response.addCookie(cookie);
-            return false;
-        }*/
         String displayname = getDisplayName(request);
         String email = getUserEmail(request);
 
@@ -62,13 +60,13 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
         return true;
     }
-    
-    /**
-     * Return the full name of the user. "NOBODY" if there is no security context.
-     * The logic depends on the auth mechanism, LDAP or SSO.
-     * @param HttpServletRequest request
-     * @return the full user name
-     */
+
+        /**
+         * Return the full name of the user. "NOBODY" if there is no security context.
+         * The logic depends on the auth mechanism, LDAP or SSO.
+         * @param HttpServletRequest request
+         * @return the full user name
+         */
     private String getDisplayName(HttpServletRequest request) {
 
     	String displayName="NOBODY"  ;
@@ -76,6 +74,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
         if(SecurityContextHolder.getContext()!=null && SecurityContextHolder.getContext().getAuthentication()!=null){
             log.trace("getAuthentication is not null");
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             //log.debug("principal "+principal.toString());
             if(principal instanceof org.springframework.security.core.userdetails.User) {
@@ -104,6 +103,12 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                 request.setAttribute("authenticationType","LDAP");
                 log.trace("LDAP authentication for: "+displayName);
             }
+            else if (auth instanceof OAuth2AuthenticationToken) {
+                OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
+                OAuth2User user = authenticationToken.getPrincipal();
+                displayName = (String) user.getAttributes().get("name");
+                request.setAttribute("authenticationType",authenticationToken.getAuthorizedClientRegistrationId());
+            }
         }
         else {
             log.trace("get authentication is NULL");
@@ -118,17 +123,26 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
      * @return the username
      */
     private String getUserName() {
-    	
+        String username = "NOBODY";
         if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
-            return SecurityContextHolder.getContext().getAuthentication().getName();
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth instanceof OAuth2AuthenticationToken) {
+                OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
+                OAuth2User user = authenticationToken.getPrincipal();
+                username = (String) user.getAttributes().get("name");
+            }
+            else {
+                username = SecurityContextHolder.getContext().getAuthentication().getName();
+            }
         }
-        return "NOBODY";
+        return username;
     }
 
     private String getUserEmail(HttpServletRequest request) {
         String email = "NOEMAIL";
         if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             //log.debug("principal "+principal.toString());
             if(principal instanceof org.springframework.security.core.userdetails.User) {
                 //get email from SSO
@@ -142,6 +156,11 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             //get email from LDAP
             else if(principal instanceof InetOrgPerson) {
                 email=((InetOrgPerson)principal).getMail();
+            }
+            else if (auth instanceof OAuth2AuthenticationToken) {
+                OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
+                OAuth2User user = authenticationToken.getPrincipal();
+                email = (String) user.getAttributes().get("email");
             }
             //log.info("user email: "+email);
         }

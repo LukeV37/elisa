@@ -1,15 +1,14 @@
 package atlas.tdaq.elisa.controller;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.Map;
-
 @Controller
 public class LoginController {
-
+	protected final Logger logger = LogManager.getLogger(getClass());
     // inject via application.properties
 	/*@Value("${welcome.message:test}")
 	private String message = "Hello World";
@@ -28,10 +27,4 @@ public class LoginController {
         }
         return "login";
     }
-
-    @GetMapping("/index")
-	public String index(Map<String, Object> model) {
-		return "index";
-	}
-
 }

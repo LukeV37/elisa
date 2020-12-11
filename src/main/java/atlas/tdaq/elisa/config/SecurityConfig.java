@@ -136,16 +136,18 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          .antMatchers("/api/**").hasRole("API_USER")
          .antMatchers("/api/**").authenticated()
          .antMatchers("/**").authenticated();
-         http.authorizeRequests().antMatchers("/actuator/**").permitAll();
-         http.formLogin().loginPage("/login")
+        http.authorizeRequests().antMatchers("/actuator/**").permitAll();
+        http.formLogin().loginPage("/login")
                 .defaultSuccessUrl("/index",false) //will not always redirect to the default entry page, but will use previous page before authentication
                 .failureUrl("/login?fail=true");
-         http
+        http
                 .logout()
                 .logoutSuccessHandler(logoutSuccessHandler())
             	.invalidateHttpSession(true)
             //	.deleteCookies("JSESSIONID")
             	.permitAll();
+        http.oauth2Login()
+                .loginPage("/login").defaultSuccessUrl("/index",false);
         http.sessionManagement().maximumSessions(-1).sessionRegistry(sessionRegistry());
         http.csrf().disable();
         http.exceptionHandling().authenticationEntryPoint(new CustomAuthenticationEntryPoint());

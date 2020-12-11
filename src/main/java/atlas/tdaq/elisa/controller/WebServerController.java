@@ -1012,7 +1012,8 @@ public class WebServerController {
     public @ResponseBody
     List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type, @RequestParam(value = "fetch", required = false) String fetch, @RequestParam(value = "clientlogbook", required = false) String clientlogbook) throws ServletException, IOException, ParseException {
         logger.trace("getEntries on view: " + view_type + " " + (new Date()).toString());
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        //String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        String username = (String) request.getAttribute("username");
 
         List<Entry> locallist = new ArrayList<Entry>();
         List<Entry> entrList = new ArrayList<Entry>();

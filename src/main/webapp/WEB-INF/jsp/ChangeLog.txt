@@ -8,13 +8,15 @@ ELisA (Electronic Logbook for Information Storage for Atlas) change log
  LS2 development - v 2.*
  -merging WebInterface and RestAPI in one application (REST API URL change from /elisa.api/api/* to /elisa/api/*)
  -use Spring Boot and embedded Tomcat container
- -deploy as rpm with runtime customized configuration
+ -deploy application as RPM with runtime customized configuration. Client configuration preserved after sw update
  -adding MySQL backend in addition to Oracle backend
  -use egroups web services to manage user subscription to egroups used in the logbook email notification
  -store messages text as HTML in the database, thus possible to use tables in the editor and to preserve user text formatting. Messages text from API are stored as markdown (as before). Emails are sent as HTML.
  -quick predefined time search added in the main tab
  -table columns filters always visible on the table and header visible when scrolling the viewport
+ -Google and Github user authentication possible as an alternative to SSO
 
+----Old dismissed version----------------
  06.08.2018 (8.5.5)
  -change system affected "Beam Conditions" to "Lumi/Beam Conditions"
   

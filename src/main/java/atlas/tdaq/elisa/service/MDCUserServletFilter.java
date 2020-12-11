@@ -12,6 +12,10 @@ import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 
 import org.slf4j.MDC;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
 
 /**
@@ -31,20 +35,29 @@ public class MDCUserServletFilter implements Filter
             FilterChain chain) throws IOException, ServletException
     {
         HttpServletRequest httprequest = (HttpServletRequest) request;
-        Principal user = httprequest.getUserPrincipal();
+        String strUser=null;
+        if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth instanceof OAuth2AuthenticationToken) {
+                OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
+                OAuth2User userO = authenticationToken.getPrincipal();
+                strUser= (String) userO.getAttributes().get("name");
+            }
+            else {
+                Principal user = httprequest.getUserPrincipal();
+                if (user != null) {
+                    strUser = user.getName();
+                }
+            }
+        }
 
         boolean bUserAdded = false;
-        if (user != null)
+        if (strUser != null && strUser.length() > 0)
         {
-            String strUser = user.getName();
-            if (strUser != null && strUser.length() > 0)
-            {
-                // Put the principal's name into the message diagnostic
-                // context. May be shown using %X{username} in the layout
-                // pattern.
-                MDC.put("username", strUser);
-                bUserAdded = true;
-            }
+            // Put the principal's name into the message diagnostic
+            // context. May be shown using %X{username} in the layout pattern.
+            MDC.put("username", strUser);
+            bUserAdded = true;
         }
 
         try
