@@ -29,6 +29,9 @@ cp -p %{_sourcedir}/elisa.conf $RPM_BUILD_ROOT/var/local/elisa/
 cp -p %{_sourcedir}/elisa.service $RPM_BUILD_ROOT/var/local/elisa/
 
 %post
+if [ -x "$(command -v mail)" ]; then
+  echo "ELisA RPM %{name}-%{version}-%{release} installed on $(hostname -s)" | mail -s "[ELisA] RPM %{name}-%{version}-%{release} installed on $(hostname -s)" alina.radu@cern.ch
+fi
 cp -p $RPM_BUILD_ROOT/var/local/elisa/elisa.service /etc/systemd/system/.
 ##start elisa service
 systemctl restart elisa
