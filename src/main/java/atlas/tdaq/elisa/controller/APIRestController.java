@@ -825,7 +825,7 @@ public class APIRestController {
             
             log.info("Attachment "+attachmentID+" of type "+s+" retrieved for message "+messageID+". Returning as response body.");
             //responseHeaders.set("Content-Disposition", "attachment; filename=\""+attachment.getFileName()+"\"");
-            return new ResponseEntity<byte[]>(attachment.getByteArray(), responseHeaders, HttpStatus.FOUND);
+            return new ResponseEntity<byte[]>(attachment.getByteArray(), responseHeaders, HttpStatus.OK);
             
         } catch (DataAccessException e) {
             log.error("Attachments not found for message: "+messageID+".");
