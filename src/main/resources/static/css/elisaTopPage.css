@@ -170,6 +170,11 @@ table.display thead th div.DataTables_sort_wrapper span {
    margin:3px;
    float:right;
 }
+#CClogo {
+	height:25px;
+	float:left;
+	margin-right:5px;
+}
 #contactlabel {
    cursor: pointer;
    font-size:1.5em;
