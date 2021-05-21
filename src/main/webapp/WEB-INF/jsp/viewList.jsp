@@ -1107,19 +1107,19 @@ jQuery.ajax({
         $("#selectboxSA").multiselect({
 			noneSelectedText : 'Select filter',
 			selectedList : 4,
-			minWidth: 850
+			minWidth: 1000
 		});
 
 		$("#selectboxSA-NC").multiselect({
 			noneSelectedText : 'Choose one or more',
 			selectedList : 4,
-			minWidth: 850
+			minWidth: 1000
 		});
 
 		$("#insertSA").multiselect({ 
 			noneSelectedText : 'Select system affected',			
 			selectedList : 4,
-			minWidth: 850
+			minWidth: 1000
 		});
 
 		$('#messDisplay').click(function() {
