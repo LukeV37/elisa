@@ -147,40 +147,12 @@
                 </c:forEach>
 				</select></td>
 				<td><b>Author:</b></td>
-				<td>
- 					<% 
- 					   String author;
- 					   if(session.getAttribute("author")==null) {
- 					   author=""; 
- 					   }
- 					   else {
- 					   author=(String)session.getAttribute("author");
- 					   }
- 					%>					
-					<input type="text" id="author" name="author" value="${author}"/>
+				<td><input type="checkbox" title="Match Case" id="authorMC" name="authorMC" <%=session.getAttribute("authorMC")%> ><input type="text" id="author" name="author" value="${author}"/>
 				</td>
 				<td><b>Entry date:</b></td>
-				<td>                     
- 					<% 
- 					   String from;
- 					   if(session.getAttribute("from")==null) {
- 					   from=""; 
- 					   }
- 					   else {
- 					   from=(String)session.getAttribute("from");
- 					   }
- 					%>
+				<td>
  					<label for="from">from</label>
 					<input type="text" id="from" name="from" value="${from}" style="width:120px"/>
- 					<% 
- 					   String to;
- 					   if(session.getAttribute("to")==null) {
- 					   to=""; 
- 					   }
- 					   else {
- 					   to=(String)session.getAttribute("to");
- 					   }
- 					%>					
  					<label for="to">to</label>
  					<input type="text" id="to" name="to" value="${to}" style="width:120px"/>
 				</td>
@@ -189,18 +161,7 @@
 				<td>
 				</td>
 				<td><b>Username:</b></td>
-				<td>
- 					<% 
- 					   String user;
- 					   if(session.getAttribute("user")==null) {
- 					   user=""; 
- 					   }
- 					   else {
- 					   user=(String)session.getAttribute("user");
- 					   }
- 					%>					
-					<input type="text" id="user" name="user" value="${user}"/>
-				</td>
+				<td><input type="checkbox" title="Match Case" id="userMC" name="userMC" <%=session.getAttribute("userMC")%> ><input type="text" id="user" name="user" value="${user}"/></td>
 				<td></td><td><b>OR</b> from last: 
 					       <input type="radio" id="lastXmonths1" name="lastXmonths" value="1" <%=session.getAttribute("lastXmonths1")%> onclick="checkradio(this);checkEnable(this);" checked="checked">1
 		       			   <input type="radio" id="lastXmonths3" name="lastXmonths" value="3" <%=session.getAttribute("lastXmonths3")%> onclick="checkradio(this);checkEnable(this);">3
@@ -231,11 +192,11 @@
 		       		<input type="radio" id="statusclosed" name="status" value="closed" <%=session.getAttribute("closed")%> onclick="checkradio(this);">closed		       						
 				</td>
 				<td><b>Subject:</b></td>
-				<td><input type="text" id="subject" name="subject" value="${subject}" style="width:100%;"/></td>
+				<td><input type="checkbox" title="Match Case" id="subjectMC" name="subjectMC" <%=session.getAttribute("subjectMC")%> ><input type="text" id="subject" name="subject" value="${subject}" style="width:95%;"/></td>
 				</tr>
 				<tr><td></td><td></td><td></td><td></td>
 				<td><b>Message text:</b></td>
-				<td><input type="text" id="filterbody" name="filterbody" value="${filterbody}" style="width:100%;"/></td>
+				<td><input type="checkbox" title="Match Case" id="textMC" name="textMC" <%=session.getAttribute("textMC")%> ><input type="text" id="filterbody" name="filterbody" value="${filterbody}" style="width:95%;"/></td>
 				</tr>	
 		    </table>
 	     </form>

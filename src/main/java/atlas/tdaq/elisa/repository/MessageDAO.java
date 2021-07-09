@@ -30,6 +30,7 @@ public interface MessageDAO {
     public void addFilter(String a,String b);
     public void addFilter(String a,int x);
     public void addFilter(String a,String[] b);
+    public void addFilter(String a,String b, String c);
     public Entry getEntry(int logbookid,long id);
     public int checkEncoding(int logbookid,long id);
     public String decodeEntryBody(int logbookid,long id, String input);

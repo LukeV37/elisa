@@ -1277,36 +1277,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     public void addFilter(String filter_type, String filter) {
         log.info("Add string filter " + filter_type + " = " + filter);
 
-        if (filter_type.equals("author")) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.AUTHOR) LIKE upper('%" + filter + "%') ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.AUTHOR) LIKE upper('%" + filter + "%') ");
-            }
-            firstFilter = false;
-            //log.info(query4_tmp);
-        } else if (filter_type.equals("user")) {
-            query0_tmp = query0_tmp.concat(", ATTRIBUTES.USERNAME ");
-            query21_tmp = query21_tmp.concat(", max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERNAME ");
-            if (firstFilter == true) {//first occurence of final WHERE key
-                if (filter.compareTo("*") == 0) {
-                    query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.USERNAME) IS NOT NULL ");
-                } else {
-                    query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.USERNAME) LIKE upper('%" + filter + "%') ");
-                }
-            } else {
-                if (filter.compareTo("*") == 0) {
-                    query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.USERNAME) IS NOT NULL ");
-                } else {
-                    query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.USERNAME) LIKE upper('%" + filter + "%') ");
-                }
-            }
-            firstFilter = false;
-            //log.info(query1_tmp);
-            //log.info(query4_tmp);
-        }
         //if filter type is status, add corresponding condition to the query
-        else if (filter_type.equals("status")) {
+        if (filter_type.equals("status")) {
             if (firstFilter == true) {//first occurence of final WHERE key
                 query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES.STATUS ='" + filter + "' ");
             } else {
@@ -1314,26 +1286,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             }
             firstFilter = false;
             //log.info(query1_tmp);
-            //log.info(query4_tmp);
-        }
-        //if filter type is subject, add corresponding filter to the query
-        else if (filter_type.equals("subject")) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.SUBJECT) LIKE upper('%" + filter + "%') ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.SUBJECT) LIKE upper('%" + filter + "%') ");
-            }
-            firstFilter = false;
-            //log.info(query4_tmp);
-        }
-        //if filter type is free text search, add condition
-        else if (filter_type.equals("filterbody")) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE lower(MESSAGE.BODY) LIKE lower('%" + filter + "%') ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND lower(MESSAGE.BODY) LIKE lower('%" + filter + "%') ");
-            }
-            firstFilter = false;
             //log.info(query4_tmp);
         } else if (filter_type.equals("opt_attr")) {
             String[] splitting = filter.split("=");
@@ -1403,6 +1355,103 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             query1_tmp = query1_tmp.concat("AND ATL2_METADATA.DATE_TIME BETWEEN TO_DATE('" + from + "','yyyy-mm-dd HH:mi:ss') AND TO_DATE('" + to + "','yyyy-mm-dd HH:mi:ss')+1 ");
             query22_tmp = query22_tmp.concat("AND ATL2_METADATA.DATE_TIME BETWEEN TO_DATE('" + from + "','yyyy-mm-dd HH:mi:ss') AND TO_DATE('" + to + "','yyyy-mm-dd HH:mi:ss')+1 ");
         }
+    }
+
+    public void addFilter(String filter_type, String filter, String match_case) {
+        log.info("Add string filter " + filter_type + " = " + filter +" with case sensitive = "+match_case);
+
+        if (filter_type.equals("author")) {
+            if(match_case.equals("on")) {
+                if (firstFilter == true) {//first occurence of final WHERE key
+                    query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES.AUTHOR LIKE '%" + filter + "%' ");
+                } else {
+                    query4_tmp = query4_tmp.concat("AND ATTRIBUTES.AUTHOR LIKE '%" + filter + "%' ");
+                }
+            }
+            else {
+                if (firstFilter == true) {//first occurence of final WHERE key
+                    query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.AUTHOR) LIKE upper('%" + filter + "%') ");
+                } else {
+                    query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.AUTHOR) LIKE upper('%" + filter + "%') ");
+                }
+            }
+            firstFilter = false;
+            //log.info(query4_tmp);
+        } else if (filter_type.equals("user")) {
+            query0_tmp = query0_tmp.concat(", ATTRIBUTES.USERNAME ");
+            query21_tmp = query21_tmp.concat(", max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERNAME ");
+            if(match_case.equals("on")) {
+                if (firstFilter == true) {//first occurence of final WHERE key
+                    if (filter.compareTo("*") == 0) {
+                        query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES.USERNAME IS NOT NULL ");
+                    } else {
+                        query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES.USERNAME LIKE '%" + filter + "%' ");
+                    }
+                } else {
+                    if (filter.compareTo("*") == 0) {
+                        query4_tmp = query4_tmp.concat("AND ATTRIBUTES.USERNAME IS NOT NULL ");
+                    } else {
+                        query4_tmp = query4_tmp.concat("AND ATTRIBUTES.USERNAME LIKE '%" + filter + "%' ");
+                    }
+                }
+            }
+            else {
+                if (firstFilter == true) {//first occurence of final WHERE key
+                    if (filter.compareTo("*") == 0) {
+                        query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.USERNAME) IS NOT NULL ");
+                    } else {
+                        query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.USERNAME) LIKE upper('%" + filter + "%') ");
+                    }
+                } else {
+                    if (filter.compareTo("*") == 0) {
+                        query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.USERNAME) IS NOT NULL ");
+                    } else {
+                        query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.USERNAME) LIKE upper('%" + filter + "%') ");
+                    }
+                }
+            }
+            firstFilter = false;
+            //log.info(query1_tmp);
+            //log.info(query4_tmp);
+        }
+        //if filter type is subject, add corresponding filter to the query
+        else if (filter_type.equals("subject")) {
+            if(match_case.equals("on")) {
+                if (firstFilter == true) {//first occurence of final WHERE key
+                    query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES.SUBJECT LIKE '%" + filter + "%' ");
+                } else {
+                    query4_tmp = query4_tmp.concat("AND ATTRIBUTES.SUBJECT LIKE '%" + filter + "%' ");
+                }
+            }
+            else {
+                if (firstFilter == true) {//first occurence of final WHERE key
+                    query4_tmp = query4_tmp.concat("WHERE upper(ATTRIBUTES.SUBJECT) LIKE upper('%" + filter + "%') ");
+                } else {
+                    query4_tmp = query4_tmp.concat("AND upper(ATTRIBUTES.SUBJECT) LIKE upper('%" + filter + "%') ");
+                }
+            }
+            firstFilter = false;
+            //log.info(query4_tmp);
+        }
+        //if filter type is free text search, add condition
+        else if (filter_type.equals("filterbody")) {
+            if (match_case.equals("on")) {
+                if (firstFilter == true) {//first occurence of final WHERE key
+                    query4_tmp = query4_tmp.concat("WHERE MESSAGE.BODY LIKE '%" + filter + "%' ");
+                } else {
+                    query4_tmp = query4_tmp.concat("AND MESSAGE.BODY LIKE '%" + filter + "%' ");
+                }
+            } else {
+                if (firstFilter == true) {//first occurence of final WHERE key
+                    query4_tmp = query4_tmp.concat("WHERE lower(MESSAGE.BODY) LIKE lower('%" + filter + "%') ");
+                } else {
+                    query4_tmp = query4_tmp.concat("AND lower(MESSAGE.BODY) LIKE lower('%" + filter + "%') ");
+                }
+            }
+            firstFilter = false;
+            //log.info(query4_tmp);
+        }
+
     }
 
     public List<Entry> getEntriesWithFilter(int logbookid, List<String> extra_cols) {

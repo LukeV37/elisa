@@ -828,23 +828,11 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     public void addFilter(String filter_type, String filter) {
         log.debug("Add string filter " + filter_type + " = " + filter);
-        if (filter_type.equals("author")) {
-            query1_tmp = query1_tmp.concat("AND D_MESSAGES.AUTHOR like '%" + filter + "%' ");
-        } else if (filter_type.equals("user")) {
-            query0_tmp = query0_tmp.concat(", D_MESSAGES.username ");
-            query1_tmp = query1_tmp.concat("AND D_MESSAGES.username LIKE '%" + filter + "%' ");
-        }
+
         //if filter type is status, add corresponding condition to the query
-        else if (filter_type.equals("status")) {
+        if (filter_type.equals("status")) {
             query1_tmp = query1_tmp.concat("AND D_MESSAGES.status = '" + filter + "' ");
-        }
-        //if filter type is subject, add corresponding filter to the query
-        else if (filter_type.equals("subject")) {
-            query1_tmp = query1_tmp.concat("AND D_MESSAGES.SUBJECT LIKE '%" + filter + "%' ");
-        }
         //if filter type is free text search, add condition
-        else if (filter_type.equals("filterbody")) {
-            query1_tmp = query1_tmp.concat("AND lower(D_MESSAGES.BODY) LIKE lower('%" + filter + "%') ");
         } else if (filter_type.equals("opt_attr") || filter_type.equals("opt_attr_txt")) {
             String[] splitting = filter.split("=");
             log.debug(splitting[0] + " and the value " + splitting[1]);
@@ -866,6 +854,43 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             // the query is done between DATE1 00:00:00 and DATE2 00:00:00, therefore the last day is actually not included
             // to include the DATE2 as well we add 1 day.
             query1_tmp = query1_tmp.concat("and D_MESSAGES.date_time BETWEEN STR_TO_DATE('" + from + "','%Y-%m-%d %H:%i:%s') AND STR_TO_DATE('" + to + "','%Y-%m-%d %H:%i:%s')+1 ");
+        }
+    }
+    public void addFilter(String filter_type, String filter, String match_case) {
+        log.debug("Add string filter " + filter_type + " = " + filter+" case sensitive = "+match_case);
+        if (filter_type.equals("author")) {
+            if(match_case.equals("on")) {
+                query1_tmp = query1_tmp.concat("AND D_MESSAGES.AUTHOR like BINARY '%" + filter + "%' ");
+            } else {
+                query1_tmp = query1_tmp.concat("AND D_MESSAGES.AUTHOR like '%" + filter + "%' ");
+            }
+        }
+        else if (filter_type.equals("user")) {
+            query0_tmp = query0_tmp.concat(", D_MESSAGES.username ");
+            if(match_case.equals("on")) {
+                query1_tmp = query1_tmp.concat("AND D_MESSAGES.username LIKE BINARY '%" + filter + "%' ");
+            }
+            else {
+                query1_tmp = query1_tmp.concat("AND D_MESSAGES.username LIKE '%" + filter + "%' ");
+            }
+        }
+        //if filter type is subject, add corresponding filter to the query
+        else if (filter_type.equals("subject")) {
+            if(match_case.equals("on")) {
+                query1_tmp = query1_tmp.concat("AND D_MESSAGES.SUBJECT LIKE BINARY '%" + filter + "%' ");
+            }
+            else {
+                query1_tmp = query1_tmp.concat("AND D_MESSAGES.SUBJECT LIKE '%" + filter + "%' ");
+            }
+        }
+        //if filter type is free text search, add condition
+        else if (filter_type.equals("filterbody")) {
+            if(match_case.equals("on")) {
+                query1_tmp = query1_tmp.concat("AND D_MESSAGES.BODY LIKE '%" + filter + "%' ");
+            }
+            else {
+                query1_tmp = query1_tmp.concat("AND lower(D_MESSAGES.BODY) LIKE lower('%" + filter + "%') ");
+            }
         }
     }
 

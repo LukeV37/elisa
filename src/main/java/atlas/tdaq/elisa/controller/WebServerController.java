@@ -694,17 +694,32 @@ public class WebServerController {
         String authorfield = request.getParameter("author");
         if (authorfield == null) authorfield = "";
         request.getSession().setAttribute("author", authorfield);
-        if (authorfield != "") {
-            logger.info("author: " + authorfield);
-            messageDAO.addFilter("author", authorfield);
+        String authorMC = request.getParameter("authorMC");
+        if (authorMC == null) {
+            authorMC="";
+            request.getSession().setAttribute("authorMC", "");
+        } else {
+            if (authorMC.equals("on")) request.getSession().setAttribute("authorMC", "checked");
+            else request.getSession().setAttribute("authorMC", "");
+        }
+        if(authorfield != "") {
+            messageDAO.addFilter("author", authorfield, authorMC);
         }
 
         String userfield = request.getParameter("user");
         if (userfield == null) userfield = "";
         request.getSession().setAttribute("user", userfield);
+        String userMC = request.getParameter("userMC");
+        if (userMC == null) {
+            userMC="";
+            request.getSession().setAttribute("userMC", "");
+        } else {
+            if (userMC.equals("on")) request.getSession().setAttribute("userMC", "checked");
+            else request.getSession().setAttribute("userMC", "");
+        }
         if (userfield != "") {
             logger.info("user: " + userfield);
-            messageDAO.addFilter("user", userfield);
+            messageDAO.addFilter("user", userfield,userMC);
             extra_columns.add("username");
         }
 
@@ -731,18 +746,34 @@ public class WebServerController {
         String subjectfield = request.getParameter("subject");
         if (subjectfield == null) subjectfield = "";
         request.getSession().setAttribute("subject", subjectfield);
+        String subjectMC=request.getParameter("subjectMC");
+        if (subjectMC == null) {
+            subjectMC="";
+            request.getSession().setAttribute("subjectMC", "");
+        } else {
+            if (subjectMC.equals("on")) request.getSession().setAttribute("subjectMC", "checked");
+            else request.getSession().setAttribute("subjectMC", "");
+        }
         if (subjectfield != "") {
             logger.info("subject filter: " + subjectfield);
-            messageDAO.addFilter("subject", subjectfield);
+            messageDAO.addFilter("subject", subjectfield, subjectMC);
         }
 
         //get free text filter
         String bodyfield = request.getParameter("filterbody");
         if (bodyfield == null) bodyfield = "";
         request.getSession().setAttribute("filterbody", bodyfield);
+        String textMC=request.getParameter("textMC");
+        if (textMC == null) {
+            textMC="";
+            request.getSession().setAttribute("textMC", "");
+        } else {
+            if (textMC.equals("on")) request.getSession().setAttribute("textMC", "checked");
+            else request.getSession().setAttribute("textMC", "");
+        }
         if (bodyfield != "") {
             logger.info("free text filter: " + bodyfield);
-            messageDAO.addFilter("filterbody", bodyfield);
+            messageDAO.addFilter("filterbody", bodyfield, textMC);
         }
 
         String[] mtfields = request.getParameterValues("messType");
