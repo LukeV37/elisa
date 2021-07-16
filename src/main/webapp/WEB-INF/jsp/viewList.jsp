@@ -657,6 +657,7 @@ jQuery.ajax({
 			oTable.ajax.url("entries2json.htm?view_type=flat&fetch=all&clientlogbook="+"${logbookName}").load();
 			setTimeout(function(){ oTableThread.ajax.url("entries2json.htm?view_type=thread&fetch=all&clientlogbook="+"${logbookName}").load(); },1000 );
 			$("#daterange").prop("selectedIndex", 0);
+			window.history.pushState(null,null,"display?logbook="+"${logbookName}");
     }};
 
 	$(document).ready(function() {
@@ -1024,7 +1025,8 @@ jQuery.ajax({
 			<option>12 months</option></select>\
 			<input type='button' class='tableButton' height='28px;' value='Fetch' title='Fetch entries. Default data table is from the last 6 months or last 500 entries' \
 		        onclick='oTable.ajax.url(\"entries2json.htm?view_type=flat&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\").load();\
-		        setTimeout(function() { oTableThread.ajax.url(\"entries2json.htm?view_type=thread&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\").load(); },1000);'/>");
+		        setTimeout(function() { oTableThread.ajax.url(\"entries2json.htm?view_type=thread&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\").load(); },1000);\
+				window.history.pushState(null,null,\"display?logbook="+"${logbookName}"+"\"); '/>");
 
 		/* Add event listener for opening and closing details
 		 * Note that the indicator for showing which row is open is not controlled by DataTables,
