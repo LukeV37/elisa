@@ -22,11 +22,13 @@ rm -rf $RPM_BUILD_ROOT
 mkdir -p $RPM_BUILD_ROOT/var/local/elisa
 rm -rf $RPM_BUILD_ROOT/var/local/elisa/src/main/webapp/WEB-INF/jsp/*
 mkdir -p $RPM_BUILD_ROOT/var/local/elisa/src/main/webapp/WEB-INF/jsp
+mkdir -p $RPM_BUILD_ROOT/var/local/elisa/db/mysql
 
 cp -p %{_sourcedir}/target/elisa.jar $RPM_BUILD_ROOT/var/local/elisa/
 cp -p %{_sourcedir}/src/main/webapp/WEB-INF/jsp/* $RPM_BUILD_ROOT/var/local/elisa/src/main/webapp/WEB-INF/jsp/
 cp -p %{_sourcedir}/elisa.conf $RPM_BUILD_ROOT/var/local/elisa/
 cp -p %{_sourcedir}/elisa.service $RPM_BUILD_ROOT/var/local/elisa/
+cp -p %{_sourcedir}/db/mysql/* $RPM_BUILD_ROOT/var/local/elisa/db/mysql/
 
 %post
 if [ -x "$(command -v mail)" ]; then

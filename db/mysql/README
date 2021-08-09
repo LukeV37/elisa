@@ -1,3 +1,4 @@
+### mySQL localhost
 elisahost:> yum install mariadb-server
 elisahost:>systemctl start mariadb
 
@@ -8,14 +9,13 @@ Under [mysqld] section add line:
 lower_case_table_names = 1
 systemctl restart mariadb
 
-
 elisahost:> mysql -u root -p (no pwd)
 
 #####all history is in ~/.mysql_history
 
 msql:> CREATE DATABASE elisa_db;
 msql:> USE elisa_db;
-msql:> create USER 'elisa_config'@'%' IDENTIFIED BY 'elisa_config_p';
+msql:> create USER 'elisa_config'@'%' IDENTIFIED BY 'pwddd';
 msql:> grant all privileges on *.* to 'elisa_config'@'%' with grant option;
 
 ##use elisa_emptydb to start your setup
