@@ -25,6 +25,8 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -75,6 +77,7 @@ public class WebServerController {
     }
 
     private String clientLogbook(@RequestParam(value = "logbook", required = false) String logbookname, HttpServletRequest request) {
+        //logger.debug(request.getServerName());
         if (logbookname != null) {
             logger.info("use url logbook:" + logbookname);
         } else {
@@ -87,8 +90,34 @@ public class WebServerController {
                     logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : DEFAULT_LOGBOOK_NAME;
                     logger.info("use config logbook:" + logbookname);
                 } else {
-                    logbookname = DEFAULT_LOGBOOK_NAME;
-                    logger.info("use default_logbook_name:" + logbookname);
+                    //do DNS lookup on the host alias in the mail_link and match its IP address with the server IP address
+                    for (String mail_link : maillinks) {
+                        //logger.debug(mail_link);
+                        if(!mail_link.contains("null")) {
+                            InetAddress adresa = null;
+                            try {
+                                String servertosearch = mail_link.substring(mail_link.indexOf("//") + 2, mail_link.indexOf("/elisa/"));
+                                //remove mail_link that contains something like host:port that is not found by lookup
+                                if(!servertosearch.contains(":")) {
+                                    adresa = InetAddress.getByName(servertosearch);
+                                    logger.trace(adresa.getHostName());
+                                    logger.trace(adresa.getHostAddress());
+                                    InetAddress serveradd = InetAddress.getLocalHost();
+                                    logger.trace(serveradd.getHostAddress());
+                                    if(adresa.getHostAddress().equals(serveradd.getHostAddress())) {
+                                        logbookname = configDAO.getLogbookNamePerHost(mail_link);
+                                        logger.info("use config logbook:" + logbookname);
+                                    }
+                                }
+                            } catch (UnknownHostException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                        else {
+                            logbookname = DEFAULT_LOGBOOK_NAME;
+                            logger.info("use default_logbook_name:" + logbookname);
+                        }
+                    }
                 }
             } else {
                 logbookname = DEFAULT_LOGBOOK_NAME;
