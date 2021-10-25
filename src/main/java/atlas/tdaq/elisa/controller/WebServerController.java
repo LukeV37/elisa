@@ -107,6 +107,7 @@ public class WebServerController {
                                     if(adresa.getHostAddress().equals(serveradd.getHostAddress())) {
                                         logbookname = configDAO.getLogbookNamePerHost(mail_link);
                                         logger.info("use config logbook:" + logbookname);
+                                        break; //use the first match
                                     }
                                 }
                             } catch (UnknownHostException e) {
