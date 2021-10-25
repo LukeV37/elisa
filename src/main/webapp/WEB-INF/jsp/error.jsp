@@ -10,6 +10,7 @@
     <script>
         $(window).on('load', function() {
             $("input:button").button();
+            getLogIDs();
         });
     </script>
 </head>
@@ -76,7 +77,7 @@
         }
     </script>
     <tr>
-        <td></td><td><input type="button" name="SelectLogbook" value="Select a valid logbook" onclick="getLogIDs();"></td>
+        <td></td><td><input type="button" name="SelectLogbook" value="Select a valid logbook"></td>
     </tr>
     <tr>
         <td></td><td><div id="radio_container"></div></td>
