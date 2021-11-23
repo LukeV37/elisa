@@ -32,14 +32,14 @@
 <script type="text/javascript" src="webjars/datatables-fixedheader/dataTables.fixedHeader.min.js"></script>
 <script type="text/javascript" src="js/ellipsis.js"></script> <!-- plugin to cut long text in table and display it via tooltip -->
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
+<script type="text/javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="webjars/tinymce/tinymce.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
 <!--<script src="webjars/sockjs-client/sockjs.min.js"></script>
 <script src="webjars/stomp-websocket/stomp.min.js"></script>
 <script src="js/app.js"></script>-->
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"></c:url>"></script>
-<script type="text/javascript" language="javascript" src="<c:url value="/js/jquery.multiselect.js"></c:url>"></script>
+<script type="text/javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"></c:url>"></script>
+<script type="text/javascript" src="<c:url value="/js/jquery.multiselect.js"></c:url>"></script>
 </head>
 <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <img id="CClogo" src="<c:url value="/images/CClogo.png" />" />
@@ -244,7 +244,7 @@
 	  <a id="changeLogLink" href="<c:url value="showChangeLog"/>" title="View ChangeLog file">Change log <b>ELisA <fmt:message key="version"/>-<fmt:message key="release"/></b></a>
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
-<c:if test="${fn:startsWith(pageContext.request.remoteHost,'10.')==false}">
+<c:if test="${fn:contains(pageContext.request.contextPath,'pc-atlas-www')==false}">
 <script>
 jQuery.ajax({
     url: "https://its.cern.ch/jira/s/en_US4nnfhl-1988229788/6100/98/1.4.0-m3/_/download/batch/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector-embededjs/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector-embededjs.js?collectorId=f19a0dd6",
@@ -255,7 +255,7 @@ jQuery.ajax({
 
  window.ATL_JQ_PAGE_PROPS =  {
 	"triggerFunction": function(showCollectorDialog) {
-		//Requries that jQuery is available! 
+		//Requires that jQuery is available!
 		jQuery("#JiraIssueCollector").click(function(e) {
 			e.preventDefault();
 			showCollectorDialog();

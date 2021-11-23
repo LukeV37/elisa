@@ -14,6 +14,7 @@ ELisA (Electronic Logbook for Information Storage for Atlas) change log
  -add new profile for DUNE-ILASER and a generic Oracle profile. This can be overwritten in the local installation
  -add case sensitive search for subject, author, user, text in Advanced search tab
  -use DNS lookup to match between configuration host alias and the server ip
+ -fix JIRA link from outside ATLAS P1
 
 ----Old dismissed version----------------
  06.08.2018 (8.5.5)
