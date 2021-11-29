@@ -81,10 +81,14 @@ public class WebServerController {
         if (logbookname != null) {
             logger.info("use url logbook:" + logbookname);
         } else {
+            //set it by default to ATLAS, if is configured correctly in the DB, it will be overwritten
+            logbookname = DEFAULT_LOGBOOK_NAME;
+            logger.trace("initial default_logbook_name: "+logbookname);
             //get the setting from mail_link - a default LOGBOOK per host
             List<String> maillinks = configDAO.getAllMailLink();
             if (maillinks != null) {
                 //find first occurence in the list of mail_links that contains the serverName
+                logger.trace("request server name: "+request.getServerName());
                 Optional<String> result = maillinks.stream().filter(elem -> elem.contains(request.getServerName())).findFirst();
                 if (result.isPresent()) {
                     logbookname = (result.get() != "") ? configDAO.getLogbookNamePerHost(result.get()) : DEFAULT_LOGBOOK_NAME;
@@ -92,7 +96,7 @@ public class WebServerController {
                 } else {
                     //do DNS lookup on the host alias in the mail_link and match its IP address with the server IP address
                     for (String mail_link : maillinks) {
-                        //logger.debug(mail_link);
+                        logger.trace("mail_link: "+mail_link);
                         if(!mail_link.contains("null")) {
                             InetAddress adresa = null;
                             try {
@@ -100,10 +104,10 @@ public class WebServerController {
                                 //remove mail_link that contains something like host:port that is not found by lookup
                                 if(!servertosearch.contains(":")) {
                                     adresa = InetAddress.getByName(servertosearch);
-                                    logger.trace(adresa.getHostName());
-                                    logger.trace(adresa.getHostAddress());
+                                    logger.trace("mail_link db host name: "+adresa.getHostName());
+                                    logger.trace("mail_link db host IP: "+adresa.getHostAddress());
                                     InetAddress serveradd = InetAddress.getLocalHost();
-                                    logger.trace(serveradd.getHostAddress());
+                                    logger.trace("request host IP: "+serveradd.getHostAddress());
                                     if(adresa.getHostAddress().equals(serveradd.getHostAddress())) {
                                         logbookname = configDAO.getLogbookNamePerHost(mail_link);
                                         logger.info("use config logbook:" + logbookname);
@@ -111,20 +115,14 @@ public class WebServerController {
                                     }
                                 }
                             } catch (UnknownHostException e) {
-                                e.printStackTrace();
+                                logger.error("Host not found. Check your configuration. " + e.getMessage());
                             }
-                        }
-                        else {
-                            logbookname = DEFAULT_LOGBOOK_NAME;
-                            logger.info("use default_logbook_name:" + logbookname);
                         }
                     }
                 }
-            } else {
-                logbookname = DEFAULT_LOGBOOK_NAME;
-                logger.info("use default_logbook_name:" + logbookname);
             }
         }
+        logger.info("logbook name:"+logbookname);
         return logbookname;
     }
 
