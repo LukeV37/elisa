@@ -710,7 +710,8 @@ jQuery.ajax({
 					if (oTable.column(i).search() !== this.value) {
 						oTable
 								.column(i)
-								.search(this.value)
+								//enable regex
+								.search(this.value, true, false)
 								.draw();
 					}
 				});
@@ -727,7 +728,7 @@ jQuery.ajax({
 					if (oTableThread.column(i).search() !== this.value) {
 						oTableThread
 								.column(i)
-								.search(this.value)
+								.search(this.value,true, false)
 								.draw();
 					}
 				});
