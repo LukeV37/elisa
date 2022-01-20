@@ -1,8 +1,8 @@
--- MySQL dump 10.14  Distrib 5.5.64-MariaDB, for Linux (x86_64)
+-- MySQL dump 10.14  Distrib 5.5.68-MariaDB, for Linux (x86_64)
 --
--- Host: localhost    Database: elisa_emptydb
+-- Host: dbod-spotelisa.cern.ch    Database: elisa_db
 -- ------------------------------------------------------
--- Server version	5.5.64-MariaDB
+-- Server version	8.0.16
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -31,7 +31,7 @@ CREATE TABLE `D_ATTACH4MESSAGE` (
   PRIMARY KEY (`attach_id`),
   KEY `message_id` (`message_id`),
   KEY `logbook_id` (`logbook_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=18 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=23 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -65,6 +65,7 @@ CREATE TABLE `D_MESSAGES` (
   `status` varchar(50) DEFAULT NULL,
   `host_ip` varchar(50) DEFAULT NULL,
   `body` text,
+  `encoding` int(11) DEFAULT NULL,
   KEY `thread_head` (`thread_head`),
   KEY `reply_to` (`reply_to`),
   KEY `logbook_id` (`logbook_id`),
@@ -252,7 +253,7 @@ CREATE TABLE `MESSAGE_TYPE` (
   `mt_name` varchar(50) NOT NULL,
   `email` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=24 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=26 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -353,7 +354,7 @@ DROP TABLE IF EXISTS `OPTIONS`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `OPTIONS` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `opt_name` varchar(50) DEFAULT NULL,
+  `opt_name` varchar(256) DEFAULT NULL,
   `opt_level` varchar(10) DEFAULT NULL,
   `opt_type` varchar(20) DEFAULT NULL,
   `opt_values` varchar(2056) DEFAULT NULL,
@@ -362,7 +363,7 @@ CREATE TABLE `OPTIONS` (
   `opt_default_value` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `option_parent_id` (`opt_parent_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=14 DEFAULT CHARSET=latin1;
+) ENGINE=MyISAM AUTO_INCREMENT=182 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -568,4 +569,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2019-11-29 10:57:13
+-- Dump completed on 2021-08-10 15:13:36
