@@ -784,7 +784,7 @@ public class APIRestController {
      */
     
     @RequestMapping(value={"/messages/{messageID:[0-9]+}/attachments/{attachmentID:[0-9]+}","/{logbookName}/messages/{messageID:[0-9]+}/attachments/{attachmentID:[0-9]+}"}, method = RequestMethod.GET)
-    public ResponseEntity<byte[]> getAttachment(HttpServletRequest request, 
+    public ResponseEntity<byte[]> getAttachment(HttpServletRequest request,
             /*@PathVariable Long messageID,
             @PathVariable Long attachmentID, @PathVariable String logbookName, */
             HttpServletResponse response) {
@@ -820,7 +820,7 @@ public class APIRestController {
             s = tika.detect(attachment.getFileName());
             if(s==null)
                 s=tika.detect(new ByteArrayInputStream(attachment.getByteArray()));
-            
+
             responseHeaders.setContentType(MediaType.valueOf(s));
             
             log.info("Attachment "+attachmentID+" of type "+s+" retrieved for message "+messageID+". Returning as response body.");
@@ -1156,10 +1156,14 @@ public class APIRestController {
             }
             MultipartFile file = (MultipartFile)  data;
             try {
-                //Creating attachment
-                Attachment attachment = messageDAO.createAttachment(configurationDAO.getLogbookID(logbookName), messageID, file.getInputStream(), file.getSize(), file.getOriginalFilename());
-                log.info("Attachment created for message " +messageID +" with ID "+attachment.getID());
-                attachments.add(attachment);
+                //log.info(file.getName()+" "+file.getOriginalFilename());
+                //workaround to remove filename created automatically by acrchecklist FormData
+                if(!file.getOriginalFilename().equals("blobFormData2remove")) {
+                    //Creating attachment
+                    Attachment attachment = messageDAO.createAttachment(configurationDAO.getLogbookID(logbookName), messageID, file.getInputStream(), file.getSize(), file.getOriginalFilename());
+                    log.info("Attachment created for message " + messageID + " with ID " + attachment.getID() + " and size " + file.getSize());
+                    attachments.add(attachment);
+                }
             } catch (IOException e) {
                 log.error("Problem creating attachment."+e);
             } catch (NoSuchLogbookException e) {
