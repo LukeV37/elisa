@@ -140,9 +140,11 @@ public class APIRestController {
             Message message = messageDAO.getMessage(configurationDAO.getLogbookID(logbookName),messageID);
             //Augment message information with attachment links, relative to request URL
             setAttachmentLinks(message, request);
-            log.trace("Body remove html tags: "+Jsoup.parse(message.getBody()).text());
             if (message.getEncoding()==183) {
-                message.setBody(Jsoup.parse(message.getBody()).text());
+                if(message.getBody()!=null)
+                    message.setBody(Jsoup.parse(message.getBody()).text());
+                else
+                    message.setBody("");
             }
             log.debug("Returning "+messageID+".");
             return message;
