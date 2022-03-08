@@ -44,6 +44,10 @@ public class WebServerController {
     private int def_rlimit;
     @Value("${elisa.default.months.interval}")
     private int def_xmonths;
+    @Value("${version}")
+    private String elisaVersion;
+    @Value("${release}")
+    private String elisaRelease;
 
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
@@ -1055,6 +1059,8 @@ public class WebServerController {
         if (request.getSession().getAttribute("cols") == null) extra_columns.clear();
         myModel.put("addCols", extra_columns);
         myModel.put("logbookName", clientlogbook);
+        myModel.put("elisaVersion",elisaVersion);
+        myModel.put("elisaRelease",elisaRelease);
         return new ModelAndView("viewList", myModel);
 
     }
