@@ -1294,22 +1294,35 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Override
     public boolean updateEntry(int logbookid, long id, Entry e) {
         boolean return_value = false;
-        //update has_attachments if it is 0
-        String update_metadata =
-                "update D_MESSAGES set date_time=:DATE_TIME, has_attachments=:HAS_ATTACHMENTS, BODY = :BODY " +
-                        "where logbook_id=:LOGBOOK and message_id=:MESS_ID and has_attachments=0 ";
-        try {
-            int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
-                    .addValue("LOGBOOK", logbookid)
-                    .addValue("MESS_ID", id)
-                    .addValue("HAS_ATTACHMENTS", (e.getHasAttachments()) ? 1 : 0)
-                    .addValue("DATE_TIME", new java.sql.Timestamp(Calendar.getInstance().getTime().getTime()))
-                    .addValue("BODY", e.getBody()));
-            return_value = true;
-        } catch (EmptyResultDataAccessException erDAE) {
-            log.error(erDAE.getMessage());//throw erDAE;
-        } catch (DataAccessException eDAE) {
-            log.error(eDAE.getMessage());//throw eDAE;
+        String update_metadata = "update D_MESSAGES set date_time=:DATE_TIME, BODY = :BODY " +
+                    "where logbook_id=:LOGBOOK and message_id=:MESS_ID ";
+            try {
+                int count = namedParameterJdbcTemplateMsg.update(update_metadata, new MapSqlParameterSource()
+                        .addValue("LOGBOOK", logbookid)
+                        .addValue("MESS_ID", id)
+                        .addValue("DATE_TIME", new java.sql.Timestamp(Calendar.getInstance().getTime().getTime()))
+                        .addValue("BODY", e.getBody()));
+                return_value = true;
+            } catch (EmptyResultDataAccessException erDAE) {
+                log.error(erDAE.getMessage());//throw erDAE;
+            } catch (DataAccessException eDAE) {
+                log.error(eDAE.getMessage());//throw eDAE;
+            }
+        //update has_attachments if it has any
+        if(e.getHasAttachments()) {
+            String update_hasAttach = "update D_MESSAGES set has_attachments=:HAS_ATTACHMENTS " +
+                    "where logbook_id=:LOGBOOK and message_id=:MESS_ID ";
+            try {
+                int count = namedParameterJdbcTemplateMsg.update(update_hasAttach, new MapSqlParameterSource()
+                        .addValue("LOGBOOK", logbookid)
+                        .addValue("MESS_ID", id)
+                        .addValue("HAS_ATTACHMENTS", 1));
+                return_value = true;
+            } catch (EmptyResultDataAccessException erDAE) {
+                log.error(erDAE.getMessage());//throw erDAE;
+            } catch (DataAccessException eDAE) {
+                log.error(eDAE.getMessage());//throw eDAE;
+            }
         }
 
         //add attachments if there are any
