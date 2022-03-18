@@ -260,7 +260,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             //insert
             else if (table=="netable"){
                 if(levelmt=="level1mt") o.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
-                else if(levelmt=="level2mt") o.setAttribute("onclick","fillPresetSubject(this.value,\""+mt+"\")");
+                else if(levelmt=="level2mt") o.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillPresetSubOption(this.value)");
             }
             //reply do not loadTemplate
             else {

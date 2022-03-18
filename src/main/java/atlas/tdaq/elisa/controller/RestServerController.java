@@ -220,7 +220,7 @@ public class RestServerController {
     @GetMapping("retrievePresetText")
     public String retrievePresetText(@RequestParam("option_name") String option_name)
     {
-        logger.debug("Post html request to retrieve preset text for option: "+option_name);
+        logger.debug("Request to retrieve preset text for option: "+option_name);
         String template_location;
         try {
             template_location=configDAO.getPresetText(option_name);
@@ -243,11 +243,14 @@ public class RestServerController {
                 }
                 reader.close();
                 template = sb.toString();
+            } catch (java.io.FileNotFoundException e) {
+                template = "Template file "+ template_location+" not found!";
+                logger.error("Template file not found");
             } catch (Exception e) {
-                template = "";
+                template = "Error reading template file.";
                 e.printStackTrace();
             }
-            logger.debug("final:" + template);
+            logger.trace("template text:" + template);
         }
         return template;
     }
