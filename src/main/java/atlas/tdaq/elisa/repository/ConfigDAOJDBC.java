@@ -8,12 +8,15 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import atlas.tdaq.elisa.model.OptionMetadata;
 import atlas.tdaq.elisa.service.NoSuchLogbookException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -43,6 +46,18 @@ public class ConfigDAOJDBC implements ConfigDAO{
     private String logbookname;
     private final static String DEFAULT_LOGBOOK_NAME ="ATLAS";
 
+	/*
+	* optional property to define a custom SA display order; default is blank string
+	*/
+	@Value("${elisa.config.definedOrder.SA:}")
+	private String order_SA;
+
+	/*
+	 * optional property to define a custom MT display order; default is blank string
+	 */
+	@Value("${elisa.config.definedOrder.MT:}")
+	private String order_MT;
+
     /*
 	 * (non-Javadoc)
 	 * @see elisa.config.ConfigDAO#getMT()
@@ -67,6 +82,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
 			List mts = namedParameterJdbcTemplateConfig.query(sql,namedParameters,new OneObjRowMapper());
 			//remove the additional square brackets []
 			List<String> clean_list=removeBrackets(mts);
+			Collections.sort(clean_list, new MTCustomComparator());
 			return clean_list;
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	log.error(erDAE.getMessage());
@@ -92,7 +108,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
      * To be used to fill the multiselect box
      * 
      */
-	public List<String> getSA4LgName(String logname) {			 		
+	public List<String> getSA4LgName(String logname) {
 		final String sql = "select SA_NAME from LOGBOOK2SA_VIEW WHERE LOGBOOKNAME=:LOGNAME ORDER BY SA_ID ";
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
 				.addValue("LOGNAME", logname);
@@ -100,7 +116,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
 			List sas = namedParameterJdbcTemplateConfig.query(sql,namedParameters,new OneObjRowMapper());
 			//remove the additional square brackets []
 			List<String> clean_list=removeBrackets(sas);
-			if(logname.equals(DEFAULT_LOGBOOK_NAME)) Collections.sort(clean_list, new SACustomComparator());
+			Collections.sort(clean_list, new SACustomComparator());
 			return clean_list;
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	log.error(erDAE.getMessage());
@@ -110,17 +126,41 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	    	throw eDAE;
 	    }
 	}
+	/*
+	 *  Need a custom order for MT list just for display purpose. Otherwise need to change the objects ID in the database.
+	 */
+	class MTCustomComparator implements Comparator<String>
+	{
+		//alphabetical order
+    	/*public int compare(String c1, String c2)
+        {
+            return c1.compareTo(c2);
+        }*/
+		List<String> definedOrder = // define your custom order
+				Stream.of(order_MT.split(","))
+						.collect(Collectors.toList());
+		public int compare(final String o1, final String o2){
+			return Integer.valueOf(
+							definedOrder.indexOf(o1))
+					.compareTo(
+							Integer.valueOf(
+									definedOrder.indexOf(o2)));
+		}
+	}
 
 	/*
 	 *  Need a custom order for SA list just for display purpose. Otherwise need to change the objects ID in the database. 
     */
-    static class SACustomComparator implements Comparator<String>
+	class SACustomComparator implements Comparator<String>
     {
         //alphabetical order
     	/*public int compare(String c1, String c2)
         {
             return c1.compareTo(c2);
         }*/
+		List<String> definedOrder = // define your custom order
+				Stream.of(order_SA.split(","))
+						.collect(Collectors.toList());
         public int compare(final String o1, final String o2){
             return Integer.valueOf(
                 definedOrder.indexOf(o1))
@@ -129,8 +169,9 @@ public class ConfigDAOJDBC implements ConfigDAO{
                         definedOrder.indexOf(o2)));
         }    	
     }
+
     //this list has to match exactly the elements in the unordered list
-   	static List<String> definedOrder = // define your custom order
+   	 /*statc ist<String> definedOrder = // define your custom order
 	    Arrays.asList(
 	    		"Pixel",
 	    		"SCT",
@@ -174,7 +215,9 @@ public class ConfigDAOJDBC implements ConfigDAO{
 	    		"Tier0",
 	    		"RunCoord Info",
 	    		"OnlineDB",
-	    		"Other");
+	    		"Other"
+	    		);
+*/
    				
 	/*
 	 * Method to get the list of preset SA for a given MT=mt_type

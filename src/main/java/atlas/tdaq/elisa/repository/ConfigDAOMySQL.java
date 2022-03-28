@@ -5,6 +5,7 @@ import atlas.tdaq.elisa.service.NoSuchLogbookException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -18,6 +19,8 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 @SuppressWarnings("serial")
@@ -38,7 +41,18 @@ public class ConfigDAOMySQL implements ConfigDAO{
     private String logbookname;
     private final static String DEFAULT_LOGBOOK_NAME ="ATLAS";
 
-    /*
+	/*
+	* optional property to define a custom SA display order; default is blank string
+	*/
+	@Value("${elisa.config.definedOrder.SA:}")
+	private String order_SA;
+	/*
+	 * optional property to define a custom MT display order; default is blank string
+	 */
+	@Value("${elisa.config.definedOrder.MT:}")
+	private String order_MT;
+
+	/*
 	 * (non-Javadoc)
 	 * @see elisa.config.ConfigDAO#getMT()
 	 * Method to get a list of all the message types defined in the configuration
@@ -61,6 +75,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 			List mts = namedParameterJdbcTemplateMsg.query(sql,namedParameters,new OneObjRowMapper());
 			//remove the additional square brackets []
 			List<String> clean_list=removeBrackets(mts);
+			Collections.sort(clean_list, new MTCustomComparator());
 			return clean_list;
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	log.error(erDAE.getMessage());
@@ -111,7 +126,7 @@ public class ConfigDAOMySQL implements ConfigDAO{
 			List sas = namedParameterJdbcTemplateMsg.query(sql,namedParameters,new OneObjRowMapper());
 			//remove the additional square brackets []
 			List<String> clean_list=removeBrackets(sas);
-			if(logname.equals(DEFAULT_LOGBOOK_NAME)) Collections.sort(clean_list, new SACustomComparator());
+			Collections.sort(clean_list, new SACustomComparator());
 			return clean_list;
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	log.error(erDAE.getMessage());
@@ -139,17 +154,41 @@ public class ConfigDAOMySQL implements ConfigDAO{
                 throw eDAE;
             }
     }
+	/*
+	 *  Need a custom order for MT list just for display purpose. Otherwise need to change the objects ID in the database.
+	 */
+	class MTCustomComparator implements Comparator<String>
+	{
+		//alphabetical order
+    	/*public int compare(String c1, String c2)
+        {
+            return c1.compareTo(c2);
+        }*/
+		List<String> definedOrder = // define your custom order
+				Stream.of(order_MT.split(","))
+						.collect(Collectors.toList());
+		public int compare(final String o1, final String o2){
+			return Integer.valueOf(
+							definedOrder.indexOf(o1))
+					.compareTo(
+							Integer.valueOf(
+									definedOrder.indexOf(o2)));
+		}
+	}
 
 	/*
 	 *  Need a custom order for SA list just for display purpose. Otherwise need to change the objects ID in the database.
     */
-    static class SACustomComparator implements Comparator<String>
+    class SACustomComparator implements Comparator<String>
     {
         //alphabetical order
     	/*public int compare(String c1, String c2)
         {
             return c1.compareTo(c2);
         }*/
+		List<String> definedOrder = // define your custom order
+				Stream.of(order_SA.split(","))
+						.collect(Collectors.toList());
         public int compare(final String o1, final String o2){
             return Integer.valueOf(
                 definedOrder.indexOf(o1))
@@ -158,50 +197,6 @@ public class ConfigDAOMySQL implements ConfigDAO{
                         definedOrder.indexOf(o2)));
         }
     }
-    //this list has to match exactly the elements in the unordered list
-   	static List<String> definedOrder = // define your custom order
-	    Arrays.asList(
-	    		"Pixel",
-	    		"SCT",
-	    		"TRT",
-	    		"ID Gen. (IC)",
-	    		"BCM",
-	    		"Lumi/Beam Conditions",
-	    		"LAr",
-	    		"Tile",
-	    		"Lucid",
-	    		"ZDC",
-	    		"ALFA (RPO)",
-	    		"AFP",
-	    		"MDT",
-	    		"RPC",
-	    		"TGC",
-	    		"CSC",
-	    		"MMG",
-	    		"DAQ",
-	    		"Central DAQ",
-	    		"HLT",
-	    		"LVL1",
-	    		"FTK",
-	    		"Monitoring",
-	    		"DataQuality",
-	    		"Event Displays",
-	    		"Network",
-	    		"SysAdmins",
-	    		"Magnets",
-	    		"Cryo",
-	    		"DCS",
-	    		"Central DCS",
-	    		"DSS",
-	    		"Counting Room",
-	    		"GAS",
-	    		"Radioprotection",
-	    		"Tech. Infra",
-	    		"Safety",
-	    		"Tier0",
-	    		"RunCoord Info",
-	    		"OnlineDB",
-	    		"Other");
 
 	/*
 	 * Method to get the list of preset SA for a given MT=mt_type
