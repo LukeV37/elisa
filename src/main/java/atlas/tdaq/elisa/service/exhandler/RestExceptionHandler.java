@@ -40,6 +40,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -163,7 +164,7 @@ public class RestExceptionHandler extends AbstractHandlerExceptionResolver imple
 
         //user configured values take precedence:
         if (this.messageConverters != null && this.messageConverters.length > 0) {
-            converters.addAll(CollectionUtils.arrayToList(this.messageConverters));
+            converters.addAll((Collection<? extends HttpMessageConverter<?>>) CollectionUtils.arrayToList(this.messageConverters));
         }
 
         //defaults next:
