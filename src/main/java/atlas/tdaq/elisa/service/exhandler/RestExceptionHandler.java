@@ -164,7 +164,8 @@ public class RestExceptionHandler extends AbstractHandlerExceptionResolver imple
 
         //user configured values take precedence:
         if (this.messageConverters != null && this.messageConverters.length > 0) {
-            converters.addAll((Collection<? extends HttpMessageConverter<?>>) CollectionUtils.arrayToList(this.messageConverters));
+            //converters.addAll((Collection<? extends HttpMessageConverter<?>>) CollectionUtils.arrayToList(this.messageConverters));
+            converters.addAll(CollectionUtils.arrayToList(this.messageConverters));
         }
 
         //defaults next:

@@ -1344,7 +1344,7 @@ function initNewEntry() {
 	mmt.onchange=function() {
 	//clear subject and text fields on change of MT
 	fillPresetSubject("",this.value);
-	tinyMCE.activeEditor.setContent("");
+	//tinyMCE.activeEditor.setContent("");
 	if(this.value=="No selection") {
 		$("#insertSA").multiselect("disable");
 		$('#netable tr[name=level1mt-row]').remove();
