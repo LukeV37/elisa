@@ -17,7 +17,7 @@ if built as a war it finds correctly all jsp files, but we can't run war on the 
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.3.0.RELEASE</version>
+        <version>2.6.5</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
@@ -25,7 +25,7 @@ if built as a war it finds correctly all jsp files, but we can't run war on the 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <java.version>1.8</java.version>
-        <log4j2.version>2.17.1</log4j2.version>
+        <spring-framework.version>5.3.18</spring-framework.version>
         <!--update for Java 11
         <maven.compiler.release>11</maven.compiler.release> -->
     </properties>
