@@ -589,7 +589,7 @@ jQuery.ajax({
 				if (ismemberOf === 'Subscribe') {
 					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"subscribeEGroup(this,'" + egrname[0] + "');\" /></td><td class='td3'></td></tr>";
 				} else if (ismemberOf === 'Unsubscribe') {
-					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "<img src=\"<c:url value='/images/member.png'></c:url>\" style=\"vertical-align: middle;float: right;\" height=25 width=25></img></td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"unsubscribeEGroup(this,'" + egrname[0] + "');\" /></td><td class='td3'></td></tr>";
+					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"unsubscribeEGroup(this,'" + egrname[0] + "');\" /></td><td class='td3'></td></tr>";
 				} else if (ismemberOf.startsWith("NOT_MEMBER")) {
 					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"Subscribe\" onclick=\"subscribeEGroup(this,'" + egrname[0] + "');\" />" + ismemberOf + "</td><td class='td3'></td></tr>";
 				} else {
@@ -610,7 +610,11 @@ jQuery.ajax({
 			resp=result;
  		}, 'text');
 		$.ajaxSetup({async: true});
-		var pn=$(elem).parent().next().text(resp);
+		$(elem).parent().next().text(resp+"! Done");
+		if(resp==='Success') {
+			$(elem).val('Unsubscribe');
+			$(elem).attr('onclick', 'unsubscribeEGroup(this,\'' + egroup + '\')');
+		}
 	}
 
 	function unsubscribeEGroup(elem,egroup) {
@@ -622,7 +626,12 @@ jQuery.ajax({
 			resp=result;
  		}, 'text');
 		$.ajaxSetup({async: true});
-		var pn=$(elem).parent().next().text(resp);
+		$(elem).parent().next().text(resp+"! Done");
+		if(resp==='Success') {
+			$(elem).val('Subscribe');
+			$(elem).attr('onclick', 'subscribeEGroup(this,\'' + egroup + '\')');
+		}
+
 	}
 
 	function searchEGroup(egroup) {
