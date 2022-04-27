@@ -90,20 +90,22 @@ function resetFilters() {
     document.search.filterbody.value="";
     selObj = document.getElementById('user');
     selObj.value="";
-    selObj = document.getElementById('lastXmonths1');
-    selObj.checked="";
-    selObj = document.getElementById('lastXmonths3');
-    selObj.checked="";
-    selObj = document.getElementById('lastXmonths6');
-    selObj.checked="";
-    selObj = document.getElementById('lastXmonths12');
-    selObj.checked="";
-    document.search.status[0].checked = false;
-    document.search.status[1].checked = false;
+    var $radioss = $('input:radio[name="status"]');
+    if($radioss.is(':checked') === true) {
+        $radioss.prop('checked', false);
+    }
     $("#selectboxMT").multiselect("uncheckAll");
     $("#selectboxSA").multiselect("uncheckAll");
-    //selObj = document.getElementById('userinput');
-    //selObj.value="";
+    var $radios = $('input:radio[name="lastXmonths"]');
+    if($radios.is(':checked') === true) {
+        $radios.prop('checked', false);
+    }
+    $('#filtertable tr[name=level1mt-row]').remove();
+    $('#filtertable tr[name=level2mt-row]').remove();
+    var $checkboxs = $('input:checkbox[name$="MC"]');
+    if($checkboxs.is(':checked') === true) {
+        $checkboxs.prop('checked', false);
+    }
 }
 
 //level is not used as the fucntion is used always to get the L1 options.
