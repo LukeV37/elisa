@@ -141,7 +141,7 @@
 		    <input type="button" value="Reset filters" onclick="resetFilters();<%session.setAttribute("cols",null);%>" title="Reset all filters"/>
 			<input type="hidden" id="hiddensearchlogbook" name="searchlogbook" value="${logbookName}"/>
 			<hr>
-			<table id="filtertable" style="width:100%;">		
+			<table id="filtertable" style="width:100%;table-layout:auto;">
 			<tr><td><b>System Affected:</b></td>
 				<td><select id="selectboxSA" name="sysAff" multiple="multiple">
 				<c:forEach items="${salist}" var="sa">
@@ -149,7 +149,7 @@
                 </c:forEach>
 				</select></td>
 				<td><b>Author:</b></td>
-				<td><input type="checkbox" title="Match Case" id="authorMC" name="authorMC" <%=session.getAttribute("authorMC")%> ><input type="text" id="author" name="author" value="${author}"/>
+				<td><input type="text" id="author" name="author" value="${author}"/><input type="checkbox" title="Match Case" id="authorMC" name="authorMC" <%=session.getAttribute("authorMC")%> /><label>Match case</label>
 				</td>
 				<td><b>Entry date:</b></td>
 				<td>
@@ -163,7 +163,7 @@
 				<td>
 				</td>
 				<td><b>Username:</b></td>
-				<td><input type="checkbox" title="Match Case" id="userMC" name="userMC" <%=session.getAttribute("userMC")%> ><input type="text" id="user" name="user" value="${user}"/></td>
+				<td><input type="text" id="user" name="user" value="${user}"/><input type="checkbox" title="Match Case" id="userMC" name="userMC" <%=session.getAttribute("userMC")%> /><label>Match case</label></td>
 				<td></td><td><b>OR</b> from last: 
 					       <input type="radio" id="lastXmonths1" name="lastXmonths" value="1" <%=session.getAttribute("lastXmonths1")%> onclick="checkradio(this);checkEnable(this);" checked="checked">1
 		       			   <input type="radio" id="lastXmonths3" name="lastXmonths" value="3" <%=session.getAttribute("lastXmonths3")%> onclick="checkradio(this);checkEnable(this);">3
@@ -194,11 +194,11 @@
 		       		<input type="radio" id="statusclosed" name="status" value="closed" <%=session.getAttribute("closed")%> onclick="checkradio(this);">closed		       						
 				</td>
 				<td><b>Subject:</b></td>
-				<td><input type="checkbox" title="Match Case" id="subjectMC" name="subjectMC" <%=session.getAttribute("subjectMC")%> ><input type="text" id="subject" name="subject" value="${subject}" style="width:95%;"/></td>
+				<td><input type="text" id="subject" name="subject" value="${subject}" style="width:65%;"/><input type="checkbox" title="Match Case" id="subjectMC" name="subjectMC" <%=session.getAttribute("subjectMC")%> /><label>Match case</label></td>
 				</tr>
 				<tr><td></td><td></td><td></td><td></td>
 				<td><b>Message text:</b></td>
-				<td><input type="checkbox" title="Match Case" id="textMC" name="textMC" <%=session.getAttribute("textMC")%> ><input type="text" id="filterbody" name="filterbody" value="${filterbody}" style="width:95%;"/></td>
+				<td><input type="text" id="filterbody" name="filterbody" value="${filterbody}" style="width:65%;"/><input type="checkbox" title="Match Case" id="textMC" name="textMC" <%=session.getAttribute("textMC")%> /><label>Match case</label></td>
 				</tr>	
 		    </table>
 	     </form>
