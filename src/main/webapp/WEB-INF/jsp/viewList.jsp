@@ -165,7 +165,7 @@
 				<td><b>Username:</b></td>
 				<td><input type="text" id="user" name="user" value="${user}"/><input type="checkbox" title="Match Case" id="userMC" name="userMC" <%=session.getAttribute("userMC")%> /><label>Match case</label></td>
 				<td></td><td><b>OR</b> from last: 
-					       <input type="radio" id="lastXmonths1" name="lastXmonths" value="1" <%=session.getAttribute("lastXmonths1")%> onclick="checkradio(this);checkEnable(this);" checked="checked">1
+					       <input type="radio" id="lastXmonths1" name="lastXmonths" value="1" <%=session.getAttribute("lastXmonths1")%> onclick="checkradio(this);checkEnable(this);">1
 		       			   <input type="radio" id="lastXmonths3" name="lastXmonths" value="3" <%=session.getAttribute("lastXmonths3")%> onclick="checkradio(this);checkEnable(this);">3
 		       			   <input type="radio" id="lastXmonths6" name="lastXmonths" value="6" <%=session.getAttribute("lastXmonths6")%> onclick="checkradio(this);checkEnable(this);">6
 		       			   <input type="radio" id="lastXmonths12" name="lastXmonths" value="12" <%=session.getAttribute("lastXmonths12")%> onclick="checkradio(this);checkEnable(this);">12 months.
@@ -1384,7 +1384,7 @@ function initNewEntry() {
 }
 
 function initSearch() {
-	if (document.search.from.value == ""
+	/*if (document.search.from.value == ""
 		&& (document.search.lastXmonths[0].checked == false)
 		&& (document.search.lastXmonths[1].checked == false)
 		&& (document.search.lastXmonths[2].checked == false)
@@ -1392,7 +1392,14 @@ function initSearch() {
 	$( "#doSearch" ).button( "option", "disabled", true );
     }
 	else $( "#doSearch" ).button( "option", "disabled", false);
-	
+	 */
+
+	var $radios = $('input:radio[name="lastXmonths"]');
+	if($radios.is(':checked') === false) {
+		$radios.filter('[value="1"]').prop('checked', true);
+	}
+	$( "#from, #to" ).datepicker( "disable" );
+
 	var values = "Select filter";
 	$("#selectboxMT").bind("multiselectclose", function(event, ui){
 		var values = $("#selectboxMT").val();
