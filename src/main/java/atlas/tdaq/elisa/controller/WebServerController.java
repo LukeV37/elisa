@@ -809,16 +809,15 @@ public class WebServerController {
         }
 
         String[] mtfields = request.getParameterValues("messType");
-        //if(mtfields==null) {request.getSession().setAttribute("selected","");}
-        //else {  request.getSession().setAttribute("selected",mtfields);}
-
+        if(mtfields==null) {request.getSession().setAttribute("MTselected","");}
+        else {  request.getSession().setAttribute("MTselected",mtfields);}
         if (mtfields != null) {
             messageDAO.addFilter("messType", mtfields);
         }
-        //System.out.println("MT selected="+request.getSession().getAttribute("selected"));
-
 
         String[] safields = request.getParameterValues("sysAff");
+        if(safields==null) {request.getSession().setAttribute("SAselected","");}
+        else {  request.getSession().setAttribute("SAselected",safields);}
         if (safields != null) {
             for (int i = 0; i < safields.length; i++) {
                 logger.info("filter SA: " + safields[i]);

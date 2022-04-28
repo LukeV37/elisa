@@ -145,8 +145,21 @@
 			<tr><td><b>System Affected:</b></td>
 				<td><select id="selectboxSA" name="sysAff" multiple="multiple">
 				<c:forEach items="${salist}" var="sa">
-                   <option value="${sa}">${sa}</option>			
-                </c:forEach>
+					<c:set var="condition2" value="true"/>
+					<c:set var="condition1" value="true"/>
+					<c:forEach items="${SAselected}" var="saselected">
+						<c:if test="${condition2 eq 'true'}">
+							<c:if test="${sa==saselected}">
+								<option value="${sa}" selected="selected">${sa}</option>
+								<c:set var="condition2" value="false"/>
+								<c:set var="condition1" value="false"/>
+							</c:if>
+						</c:if>
+					</c:forEach>
+					<c:if test="${condition1 eq 'true'}">
+						<option value="${sa}">${sa}</option>
+					</c:if>
+				</c:forEach>
 				</select></td>
 				<td><b>Author:</b></td>
 				<td><input type="text" id="author" name="author" value="${author}"/><input type="checkbox" title="Match Case" id="authorMC" name="authorMC" <%=session.getAttribute("authorMC")%> /><label>Match case</label>
@@ -172,10 +185,23 @@
 			    </td>
 				</tr>
 			<tr name="insert_after"><td><b>Message Type:</b></td>
-				<td><select id="selectboxMT" name="messType" multiple="multiple">			
+				<td><select id="selectboxMT" name="messType" multiple="multiple">
 					<c:forEach items="${mt_list}" var="mt">
-					   <option value="${mt}">${mt}</option>
-			        </c:forEach>				
+						<c:set var="condition2" value="true"/>
+						<c:set var="condition1" value="true"/>
+						<c:forEach items="${MTselected}" var="mtselected">
+							<c:if test="${condition2 eq 'true'}">
+								<c:if test="${mt==mtselected}">
+									<option value="${mt}" selected="selected">${mt}</option>
+									<c:set var="condition2" value="false"/>
+									<c:set var="condition1" value="false"/>
+								</c:if>
+							</c:if>
+						</c:forEach>
+						<c:if test="${condition1 eq 'true'}">
+							<option value="${mt}">${mt}</option>
+						</c:if>
+					</c:forEach>
 				</select></td>
 				<td><b>Status:</b></td>
 				<td>					
@@ -1384,16 +1410,6 @@ function initNewEntry() {
 }
 
 function initSearch() {
-	/*if (document.search.from.value == ""
-		&& (document.search.lastXmonths[0].checked == false)
-		&& (document.search.lastXmonths[1].checked == false)
-		&& (document.search.lastXmonths[2].checked == false)
-		&& (document.search.lastXmonths[3].checked == false)) {
-	$( "#doSearch" ).button( "option", "disabled", true );
-    }
-	else $( "#doSearch" ).button( "option", "disabled", false);
-	 */
-
 	var $radios = $('input:radio[name="lastXmonths"]');
 	if($radios.is(':checked') === false) {
 		$radios.filter('[value="1"]').prop('checked', true);
