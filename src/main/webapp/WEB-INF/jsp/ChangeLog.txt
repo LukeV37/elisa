@@ -1,5 +1,9 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
+ 02.05.2022 (2.8.0-6)
+ -Notification configuration tab: update egroups subscription buttons status after the action
+ -enable browser-spellchecker in the editor window
+ -Advanced search tab: add label for matching case search, fix disabling of tiem interval selectors if months radio buttons are enabled, save search selection for SA/MT
 
  LS2 development - v 2.*
  -merging WebInterface and RestAPI in one application (REST API URL change from /elisa.api/api/* to /elisa/api/*)
