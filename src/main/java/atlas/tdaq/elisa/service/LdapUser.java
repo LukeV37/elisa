@@ -10,6 +10,7 @@ import java.util.Hashtable;
 
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.ldap.core.DirContextAdapter;
 import org.springframework.ldap.core.DirContextOperations;
@@ -22,11 +23,21 @@ import org.springframework.security.ldap.userdetails.InetOrgPersonContextMapper;
 public class LdapUser extends InetOrgPersonContextMapper {
     private static final Logger log = LogManager.getLogger(LdapUser.class);
 
+	@Value("${elisa.ldapuser.url}")
+    private String elisa_ldapuser_url;
+	@Value("${elisa.ldapuser.query}")
+    private String elisa_ldapuser_query;
+	@Value("${elisa.ldapuser.url.P1}")
+	private String elisa_ldapuser_P1_url;
+	@Value("${elisa.ldapuser.query.P1}")
+	private String elisa_ldapuser_P1_query;
+
+
 	@Override
     public UserDetails mapUserFromContext(DirContextOperations ctx,String username, Collection<? extends GrantedAuthority> authorities)
 		throws UsernameNotFoundException {
 		
-		log.trace("mapUser From Context is called ");
+		//log.trace("mapUser From Context is called ");
 		String serverip = null;
 		try{
 		InetAddress addr = InetAddress.getLocalHost();
@@ -38,11 +49,11 @@ public class LdapUser extends InetOrgPersonContextMapper {
 	    String query;
 		if(serverip.startsWith("10.")){
 		//P1
-		query="uid=" + username;
+		query=elisa_ldapuser_P1_query+"=" + username;
 	    }
 	    else{
 		//GPN
-		query="cn=" + username;
+		query=elisa_ldapuser_query+"=" + username;
 	    }
 		String attribute="sn";
 		StringBuffer output = new StringBuffer();
@@ -51,12 +62,13 @@ public class LdapUser extends InetOrgPersonContextMapper {
 			String url;
 			if(serverip.startsWith("10.")){
 			//P1
-			url = "ldap://atlas-ldap.cern.ch/ou=people,ou=atlas,o=cern,c=ch";
+			url = elisa_ldapuser_P1_url;
 		    }
 		    else {
 			//GPN
-			url = "ldap://xldap.cern.ch/ou=users,ou=organic%20units,dc=cern,dc=ch";
+			url = elisa_ldapuser_url;
 		    }
+			log.trace("userLDAP context search: "+url+" and query: "+query);
 			Hashtable env = new Hashtable();
 			env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");
 			//env.put(Context.INITIAL_CONTEXT_FACTORY, "org.");
@@ -67,7 +79,6 @@ public class LdapUser extends InetOrgPersonContextMapper {
 
 			SearchControls ctrl = new SearchControls();
 			ctrl.setSearchScope(SearchControls.SUBTREE_SCOPE);
-			log.trace("my LDAP filter: "+query);
 			//NamingEnumeration results = newContext.search(searchBase, searchFilter, ctrl);
 			NamingEnumeration enumeration = newContext.search("", query, ctrl);
 			while (enumeration.hasMore()) {
@@ -90,7 +101,7 @@ public class LdapUser extends InetOrgPersonContextMapper {
     		}*/
 			} catch (Exception e) {
 				e.printStackTrace();
-				throw new UsernameNotFoundException("Invalid login credentials");
+				throw new UsernameNotFoundException(e.toString()+e.getMessage());
 			}
 			if(output.length()==0){
 				throw new UsernameNotFoundException("Invalid login credentials");

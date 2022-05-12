@@ -1,5 +1,8 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
+ 12.05.2022 (2.8.0-11)
+ -parametrise the LDAP search url and filter
+
  02.05.2022 (2.8.0-6)
  -Notification configuration tab: update egroups subscription buttons status after the action
  -enable browser-spellchecker in the editor window
