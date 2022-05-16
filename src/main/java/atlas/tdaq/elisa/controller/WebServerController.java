@@ -48,6 +48,8 @@ public class WebServerController {
     private String elisaVersion;
     @Value("${release}")
     private String elisaRelease;
+    @Value("${elisa.installation.remote:false}")
+    private String remoteInstallation;
 
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
@@ -1060,6 +1062,7 @@ public class WebServerController {
         myModel.put("logbookName", clientlogbook);
         myModel.put("elisaVersion",elisaVersion);
         myModel.put("elisaRelease",elisaRelease);
+        myModel.put("remoteInstallation",remoteInstallation);
         return new ModelAndView("viewList", myModel);
 
     }
