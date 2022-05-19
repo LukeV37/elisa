@@ -1,7 +1,8 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
- 16.05.2022 (2.8.0-12)
+ 19.05.2022 (2.8.0-12)
  -parametrise logbook installation and hide Notification Configuration tab for remote installation (non usage of egroups)
+ -disable Insert button until entry is submitted (prevents multiple submission)
 
  12.05.2022 (2.8.0-11)
  -parametrise the LDAP search url and filter

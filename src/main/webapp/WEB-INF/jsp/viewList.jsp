@@ -127,7 +127,7 @@
 			    <td colspan="6"><form:textarea rows="25" path="body" id="insertBody" name="insertBody"/> </td>
 			    </tr>
 			    <tr>
-			    <td><input type="submit" value="Insert" ><label id="error_upload" class="NE-error" /></td>
+			    <td><input type="submit" id="insertbutton" value="Insert" ><label id="error_upload" class="NE-error" /></td>
 				<td>
 				<input type="image" src="<c:url value="/images/attachment-128x128.png"></c:url>" value="attachment" onclick="return addFile(this.parentNode.parentNode.parentNode.parentNode)" height="35" width="35" align="middle" title="Attach a file">
 				</td>
@@ -1160,7 +1160,7 @@ jQuery.ajax({
     			}
     		}
         });
-
+		saving_record = 0;
 		var $form = $('#insertform');
 		$form.bind('submit', function(e) {
 			/*	
@@ -1248,7 +1248,33 @@ jQuery.ajax({
 				$('#error_subject').hide();
 			}					 								
 			
-			return res;
+			//return res;
+			if (res == true) {
+				//alert("submit form.");
+				if (saving_record === 0) { //If not submitted yet, submit form
+					saving_record = 1; //Set variable to show form is in submission
+					$('#insertbutton').button("option", "disabled", true);
+					$.ajax({
+						url: $('#insertform').attr('action'),
+						type: "post",
+						data: new FormData(this),
+						processData: false,
+						contentType: false,
+						success: function (data) {
+							window.location.reload( true );
+							saving_record = 0; //Reset variable to allow record update
+						},
+						error: function (xhr, statusText, err) {
+							console.log("Error:" + xhr.status);
+							console.log("Error response text =" + xhr.responseText);
+							console.log("err: " + err);
+							$('#error_upload').html(xhr.responseText);
+							$('#error_upload').show();
+							saving_record = 0; //Reset variable to allow record update in case of error
+						}
+					});
+				}
+			}
 		});
 	}); //end document.ready()
 	
