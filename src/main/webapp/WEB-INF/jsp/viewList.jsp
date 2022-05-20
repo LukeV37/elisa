@@ -75,9 +75,7 @@
 	<li><a href="#tabs-3">New Entry</a></li>
 	<li><a href="#tabs-4">Advanced Search</a></li>
 	<li><a id="threadIDTitle" href="#tabs-5" title="Click on a entry row in the 'ThreadedView' table to display the thread in this tab">Display Thread</a></li>
-	<c:if test="${remoteInstallation eq 'false'}">
-		<li><a href="#tabs-6">Notification Configuration</a></li>
-	</c:if>
+	<li><a href="#tabs-6">Notification Configuration</a></li>
 	</ul>			
 
 	<div id="tabs-1">
@@ -242,7 +240,6 @@
 	<p class="errorMessage">
 	<img src="<c:url value="/images/alert.png"></c:url>" style="display: inline;float:left;position:relative;padding: 0 0.5em 0 0;"/><fmt:message key="threadDisplayError"/></p>
 	</div>
-	   <c:if test="${remoteInstallation eq 'false'}">
 	<div id="tabs-6">
 		    <div style="font-size: larger;">
 		    <h3>Check email notification configuration</h3>		    
@@ -270,7 +267,6 @@
 			<table id="egroupstable"></table>
      </div> 
 	</div>
-		   </c:if>
   </div>
 	  <c:out value="${now}"/> Active users:${activeuser}
 	  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText>
@@ -611,27 +607,39 @@ jQuery.ajax({
 		//console.log(egroupslist);
 		$('#egroupstable tr').remove();
 		$('#egoupslistmessage').html("List of egroups used by ELisA for the email notification:");
-		egroupslist.toString().split(",").forEach(function (item) {
-			//keep only the part before the cern.ch domain
-			var egrname=item.trim().split("@");
-			//check subscription of the user email and add buttons
-			var ismemberOf = checkMemberOfEgroup(egrname[0]);
-			if(ismemberOf) {
-				if (ismemberOf === 'Subscribe') {
-					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"subscribeEGroup(this,'" + egrname[0] + "');\" /></td><td class='td3'></td></tr>";
-				} else if (ismemberOf === 'Unsubscribe') {
-					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"unsubscribeEGroup(this,'" + egrname[0] + "');\" /></td><td class='td3'></td></tr>";
-				} else if (ismemberOf.startsWith("NOT_MEMBER")) {
-					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"Subscribe\" onclick=\"subscribeEGroup(this,'" + egrname[0] + "');\" />" + ismemberOf + "</td><td class='td3'></td></tr>";
+		var remInst = "${remoteInstallation}";
+		//for installation in CERN domain, use egroups api for check user membership, subscribe and usubscribe
+		if(remInst === 'false') {
+			egroupslist.toString().split(",").forEach(function (item) {
+				//keep only the part before the cern.ch domain
+				var egrname=item.trim().split("@");
+				//check subscription of the user email and add buttons
+				var ismemberOf = checkMemberOfEgroup(egrname[0]);
+				if(ismemberOf) {
+					if (ismemberOf === 'Subscribe') {
+						var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"subscribeEGroup(this,'" + egrname[0] + "');\" /></td><td class='td3'></td></tr>";
+					} else if (ismemberOf === 'Unsubscribe') {
+						var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"" + ismemberOf + "\" onclick=\"unsubscribeEGroup(this,'" + egrname[0] + "');\" /></td><td class='td3'></td></tr>";
+					} else if (ismemberOf.startsWith("NOT_MEMBER")) {
+						var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'><input type=\"button\" value=\"Subscribe\" onclick=\"subscribeEGroup(this,'" + egrname[0] + "');\" />" + ismemberOf + "</td><td class='td3'></td></tr>";
+					} else {
+						var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'>" + ismemberOf + "</td><td class='td3'></td></tr>";
+					}
 				} else {
-					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'>" + ismemberOf + "</td><td class='td3'></td></tr>";
+					var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'></td><td class='td3'></td></tr>";
 				}
-			} else {
-				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td><td class='td2'></td><td class='td3'></td></tr>";
-			}
-			$('#egroupstable').append(str);
-		});
+				$('#egroupstable').append(str);
+			});
+		}
+		//for remote installation outside CERN domain, do not check user membership and hide the buttons for subscription
+		else {
+			egroupslist.toString().split(",").forEach(function (item) {
+				var str = "<tr><td class='td0'></td><td class='td1'>" + item.trim() + "</td></tr>";
+				$('#egroupstable').append(str);
+			});
+		}
     }
+
 	function subscribeEGroup(elem,egroup) {
 		var resp="";
 		var mails="";
