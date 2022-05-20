@@ -1275,6 +1275,7 @@ jQuery.ajax({
 					});
 				}
 			}
+			e.preventDefault();
 		});
 	}); //end document.ready()
 	
