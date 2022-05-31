@@ -1079,6 +1079,12 @@ public class WebServerController {
     public @ResponseBody
     List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type, @RequestParam(value = "fetch", required = false) String fetch, @RequestParam(value = "clientlogbook", required = false) String clientlogbook) throws ServletException, IOException, ParseException {
         logger.trace("getEntries on view: " + view_type + " " + (new Date()).toString());
+        logger.trace("get extra cols " + extra_columns.size());
+        if (extra_columns.size() != 0) {
+            for (String col : extra_columns) {
+                logger.trace("entries2json extra col: "+col);
+            }
+        }
         //String username = SecurityContextHolder.getContext().getAuthentication().getName();
         String username = (String) request.getAttribute("username");
 
@@ -1110,8 +1116,6 @@ public class WebServerController {
             //}
         }
         //}
-
-        logger.trace("get extra cols " + extra_columns.size());
 
         List<Object> entrObjList = new ArrayList<Object>();
 
