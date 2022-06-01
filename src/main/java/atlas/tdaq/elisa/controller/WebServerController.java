@@ -754,7 +754,7 @@ public class WebServerController {
         if (userfield != "") {
             logger.info("user: " + userfield);
             messageDAO.addFilter("user", userfield,userMC);
-            extra_columns.add("username");
+            //extra_columns.add("username");
         }
 
         String statusfield = request.getParameter("status");

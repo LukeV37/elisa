@@ -1519,7 +1519,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                         atr.setUsername(rs.getString("USERNAME"));    //USERNAME
                     } else {
                         //remove first spaces and - from column name
-                        atr.setExtraAttribute(rs.getString(col.replaceAll(" ", "_").replaceAll("-", "_")));
+                        //atr.setExtraAttribute(rs.getString(col.replaceAll(" ", "_").replaceAll("-", "_")));
                         //log.info("Extra col:"+rs.getString(col.replaceAll(" ", "_").replaceAll("-", "_")));
                     }
                 }
@@ -1803,12 +1803,10 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
      *
      * @param logbookid = 70 for ATLAS_ATLOG
      * @param id        = threadID
-     * @param attrib    = List of attributes that message type can have
-     *                  <p>
-     *                  this list of entries is displayed in a specific tab "Display Thread ID" or as a separate browser page.
      */
     public List<Entry> getThreadID(int logbookid, long id) {
         //log.info("get thread "+id);
+        log.trace("size of priv_extra cols " + priv_extra_cols.size());
         if(!priv_extra_cols.contains("username")) {
             priv_extra_cols.add("username");
         }
@@ -1873,7 +1871,10 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
 
     public Entry getEntry(int logbookid, long id) {
-        priv_extra_cols.add("username");
+        log.trace("size of priv_extra cols " + priv_extra_cols.size());
+        if(!priv_extra_cols.contains("username")) {
+            priv_extra_cols.add("username");
+        }
         String sql =
                 "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                         "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
