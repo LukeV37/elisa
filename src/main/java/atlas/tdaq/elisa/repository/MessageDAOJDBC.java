@@ -1666,6 +1666,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             throw erDAE;
         } catch (DataAccessException eDAE) {
             log.error(eDAE.getMessage());
+            log.error(eDAE.getStackTrace());
             throw eDAE;
         }
     }

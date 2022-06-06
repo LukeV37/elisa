@@ -1000,30 +1000,42 @@ public class WebServerController {
         //String  startTime= (new Date()).toString();
         //logger.info("Start render the view at: " + startTime);
 
-        try {
-            List<Entry> entrList = new ArrayList<Entry>();
-            if (search_on == true) {
-                //look in the hashTable for last entrList for a given user
-                if (this.userDefaultList.containsKey(username) == false) {
-                    logger.debug("search=on No entries list available yet for user '" + username + "', get data from DB.");
-                } else {
-                    logger.debug("Use existing entries list for user '" + username + "'.");
-                }
+        List<Entry> entrList = new ArrayList<Entry>();
+        if (search_on == true) {
+            //look in the hashTable for last entrList for a given user
+            if (this.userDefaultList.containsKey(username) == false) {
+                logger.debug("search=on No entries list available yet for user '" + username + "', get data from DB.");
             } else {
-                logger.trace("No entries list available yet for user '" + username + "', get data from DB.");
-                entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
-                this.userDefaultList.put(username, entrList);
+                logger.debug("Use existing entries list for user '" + username + "'.");
             }
-        } catch (EmptyResultDataAccessException erDAE) {
-            logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
-        } catch (DataAccessException eDAE) {
-            logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
-        } catch (NoSuchLogbookException e) {
-            logger.error("Exception in Controller: " + e.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        } else {
+            logger.trace("No entries list available yet for user '" + username + "', get data from DB.");
+
+            //retry if it fails first time
+            int MAX_RETRIES=2;
+            for (int i=0;i<=MAX_RETRIES;i++) {
+                try {
+                    entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
+                    break;
+                } catch (EmptyResultDataAccessException erDAE) {
+                    logger.error("Exception in Controller: " + erDAE.getMessage());
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, erDAE.getMessage(), erDAE);
+                } catch (DataAccessException eDAE) {
+                    logger.error("Exception in Controller: " + eDAE.getMessage());
+                    logger.error("Retry!");
+                    if(i==MAX_RETRIES) {
+                        throw new ResponseStatusException(HttpStatus.NOT_FOUND, eDAE.getMessage(), eDAE);
+                    }
+                } catch (NoSuchLogbookException e) {
+                    logger.error("Exception in Controller: " + e.getMessage());
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+                }
+            }
+
+
+            this.userDefaultList.put(username, entrList);
         }
+
 
         //myModel.put("entries",entrList);
 

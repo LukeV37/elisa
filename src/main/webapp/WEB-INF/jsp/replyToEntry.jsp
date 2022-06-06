@@ -148,7 +148,7 @@
                         processData: false,
                         contentType: false,
                         success: function (data) {
-                            CloseAndRefresh();
+                            setTimeout('CloseAndRefresh()',1000);
                             saving_record = 0; //Reset variable to allow record update
                         },
                         error: function (xhr, statusText, err) {

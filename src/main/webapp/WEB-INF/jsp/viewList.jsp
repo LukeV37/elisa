@@ -1269,7 +1269,8 @@ jQuery.ajax({
 						processData: false,
 						contentType: false,
 						success: function (data) {
-							window.location.reload( true );
+							setTimeout('window.location.reload( true )',1000);
+							//window.location.reload( true );
 							saving_record = 0; //Reset variable to allow record update
 						},
 						error: function (xhr, statusText, err) {
