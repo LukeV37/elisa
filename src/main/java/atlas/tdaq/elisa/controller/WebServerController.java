@@ -1012,7 +1012,7 @@ public class WebServerController {
             logger.trace("No entries list available yet for user '" + username + "', get data from DB.");
 
             //retry if it fails first time
-            int MAX_RETRIES=2;
+            int MAX_RETRIES=1;
             for (int i=0;i<=MAX_RETRIES;i++) {
                 try {
                     entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);

@@ -13,6 +13,7 @@ import atlas.tdaq.elisa.service.Utils;
 import org.apache.commons.io.IOUtils;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1485,6 +1486,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             throw erDAE;
         } catch (DataAccessException eDAE) {
             log.error(eDAE.getMessage());
+            log.error(ExceptionUtils.getStackTrace(eDAE));
             throw eDAE;
         }
     }
@@ -1666,7 +1668,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             throw erDAE;
         } catch (DataAccessException eDAE) {
             log.error(eDAE.getMessage());
-            log.error(eDAE.getStackTrace());
+            log.error(ExceptionUtils.getStackTrace(eDAE));
             throw eDAE;
         }
     }
