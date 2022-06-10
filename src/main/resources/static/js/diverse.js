@@ -527,6 +527,7 @@ function initEditor() {
         autosave_restore_when_empty: false,
         autosave_retention: "60m",
         convert_urls: false,
+        end_container_on_empty_block: true,
         setup: function (editor) {
             var toTimeHtml = function (date) {
                 return '<time datetime="' +date.toLocaleString('en-GB') + '">[' + date.toLocaleString('en-GB') + ']</time>';
