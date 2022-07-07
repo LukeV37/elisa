@@ -68,7 +68,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     @Autowired
     private Utils utils;
 
-    private static List<String> priv_extra_cols = new ArrayList<String>();
+    //private static List<String> priv_extra_cols = new ArrayList<String>();
     private static long priv_logbookID;
     private long idavailable;
     private static final int DEFAULT_NUMBER_MESSAGES = 100;
@@ -1156,8 +1156,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     private static String query0 =
             "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                     "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES," +
-                    "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, MESSAGE.BODY ";
-    //"ATTRIBUTES.USERNAME, ATTRIBUTES.SHIFTSUMMARY_DESK
+                    "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERNAME, MESSAGE.BODY ";
 
     private static String query1 =
             "FROM  " +
@@ -1179,7 +1178,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS, " +
                     "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , ', ') " +
                     "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED, " +
-                    "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE ";
+                    "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE, " +
+                    "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERNAME ";
 
     private static String query22 =
             "FROM 	" +
@@ -1380,8 +1380,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             firstFilter = false;
             //log.info(query4_tmp);
         } else if (filter_type.equals("user")) {
-            query0_tmp = query0_tmp.concat(", ATTRIBUTES.USERNAME ");
-            query21_tmp = query21_tmp.concat(", max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERNAME ");
             if(match_case.equals("on")) {
                 if (firstFilter == true) {//first occurence of final WHERE key
                     if (filter.compareTo("*") == 0) {
@@ -1465,15 +1463,15 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         }
         priv_logbookID = logbookid;
         //be sure the list is unique
-        priv_extra_cols = extra_cols.stream().distinct().collect(Collectors.toList());
+        //priv_extra_cols = extra_cols.stream().distinct().collect(Collectors.toList());
 
         //log.info("size of extra cols"+extra_cols.size());
-        log.trace("size of priv_extra cols " + priv_extra_cols.size());
+        /*log.trace("size of priv_extra cols " + priv_extra_cols.size());
         if (priv_extra_cols.size() != 0) {
             for (String col : priv_extra_cols) {
                 log.trace("extra col: "+col);
             }
-        }
+        }*/
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
             //this.getJdbcTemplate().setQueryTimeout(10); //in sec. 5 minutes; does not work
@@ -1506,15 +1504,17 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             atr.setReplyTo(rs.getLong(9));                //REPLY_TO
             atr.setHasAttachments(rs.getBoolean(10));    //HAS_ATTACHMENTS
             atr.setStatus(rs.getString(11));            //STATUS
+            atr.setUsername(rs.getString(12));          //USERNAME
             Atl2Metadata meta = new Atl2Metadata();
             try {
-                meta.setBodystr(rs.getClob(12));        //BODY
+                meta.setBodystr(rs.getClob(13));        //BODY
                 atr.setBody(meta.getBodystr());
             } catch (IOException e) {
                 e.printStackTrace();
             }
+
             //atr.setBody( lobHandler.getClobAsString(rs, 12));
-            if (priv_extra_cols.size() != 0) {
+            /*if (priv_extra_cols.size() != 0) {
                 for (String col : priv_extra_cols) {
                     //log.info("extra col "+col);
                     if (col.compareTo("username") == 0) {
@@ -1525,7 +1525,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                         //log.info("Extra col:"+rs.getString(col.replaceAll(" ", "_").replaceAll("-", "_")));
                     }
                 }
-            }
+            }*/
             return atr;
         }
     }
@@ -1534,13 +1534,13 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     public List<Entry> getAllList(int logbookid, int interval, int rowlimit) {
         //log.info("Getting all entries short format");
         priv_logbookID = logbookid;
-        priv_extra_cols.clear();
+        //priv_extra_cols.clear();
         String metadataSql = "";
         if (interval != 0 && rowlimit != 0) {
             metadataSql =
                     "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                             "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
-                            "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, MESSAGE.BODY " +
+                            "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERNAME, MESSAGE.BODY " +
                             "FROM  " +
                             "(SELECT  ATL2_METADATA.MESS_ID, " +
                             "ATL2_METADATA.DATE_TIME, " +
@@ -1560,7 +1560,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                             "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS, " +
                             "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , ', ') " +
                             "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED, " +
-                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE " +
+                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE, " +
+                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERNAME "+
                             "FROM 		" +
                             "(SELECT  ATL2_METADATA.MESS_ID, ATL2_METADATA.LOGBOOK " +
                             "FROM   ATL2_METADATA ATL2_METADATA " +
@@ -1581,7 +1582,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             metadataSql =
                     "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                             "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
-                            "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, MESSAGE.BODY " +
+                            "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERNAME, MESSAGE.BODY " +
                             "FROM  " +
                             "(SELECT  ATL2_METADATA.MESS_ID, " +
                             "ATL2_METADATA.DATE_TIME, " +
@@ -1601,7 +1602,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                             "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS, " +
                             "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , ', ') " +
                             "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED, " +
-                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE " +
+                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE, " +
+                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERNAME "+
                             "FROM 		" +
                             "(SELECT  ATL2_METADATA.MESS_ID, ATL2_METADATA.LOGBOOK " +
                             "FROM   ATL2_METADATA ATL2_METADATA " +
@@ -1621,7 +1623,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             metadataSql =
                     "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                             "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
-                            "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, MESSAGE.BODY " +
+                            "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERNAME, MESSAGE.BODY " +
                             "FROM  " +
                             "(SELECT  ATL2_METADATA.MESS_ID, " +
                             "ATL2_METADATA.DATE_TIME, " +
@@ -1640,7 +1642,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                             "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS, " +
                             "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , ', ') " +
                             "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED, " +
-                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE " +
+                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE, " +
+                            "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERNAME "+
                             "FROM 		" +
                             "(SELECT  ATL2_METADATA.MESS_ID, ATL2_METADATA.LOGBOOK " +
                             "FROM   ATL2_METADATA ATL2_METADATA " +
@@ -1809,14 +1812,14 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
      */
     public List<Entry> getThreadID(int logbookid, long id) {
         //log.info("get thread "+id);
-        log.trace("size of priv_extra cols " + priv_extra_cols.size());
+       /* log.trace("size of priv_extra cols " + priv_extra_cols.size());
         if(!priv_extra_cols.contains("username")) {
             priv_extra_cols.add("username");
-        }
+        }*/
         String sql =
                 "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                         "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
-                        "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, MESSAGE.BODY, ATTRIBUTES.USERNAME " +
+                        "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERNAME, MESSAGE.BODY " +
                         "FROM  " +
                         "(SELECT  ATL2_METADATA.MESS_ID, " +
                         "ATL2_METADATA.DATE_TIME, " +
@@ -1874,14 +1877,14 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
 
     public Entry getEntry(int logbookid, long id) {
-        log.trace("size of priv_extra cols " + priv_extra_cols.size());
+        /*log.trace("size of priv_extra cols " + priv_extra_cols.size());
         if(!priv_extra_cols.contains("username")) {
             priv_extra_cols.add("username");
-        }
+        }*/
         String sql =
                 "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                         "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
-                        "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, MESSAGE.BODY, ATTRIBUTES.USERNAME " +
+                        "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERNAME, MESSAGE.BODY " +
                         "FROM  " +
                         "(SELECT  ATL2_METADATA.MESS_ID, " +
                         "ATL2_METADATA.DATE_TIME, " +
