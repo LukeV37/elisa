@@ -1311,7 +1311,7 @@ function messEdit(messID) {
 
 $(function() {
 	var dates = $( "#from, #to" ).datepicker({
-	    dateFormat: "yy-mm-dd",	
+	    dateFormat: "yy-mm-dd",
 		onSelect: function( selectedDate ) {
 			var option = this.id == "from" ? "minDate" : "maxDate",
 				instance = $( this ).data( "datepicker" ),
@@ -1334,7 +1334,7 @@ $(function() {
 			    $("#lastXmonths3").attr("disabled","disabled"); 
 			    $("#lastXmonths6").attr("disabled","disabled"); 
 			    $("#lastXmonths12").attr("disabled","disabled");
-			    $( "#doSearch" ).button( "option", "disabled", false);				
+			    $( "#doSearch" ).button( "option", "disabled", false);
 			}
 			
 		}
@@ -1452,10 +1452,9 @@ function initNewEntry() {
 
 function initSearch() {
 	var $radios = $('input:radio[name="lastXmonths"]');
-	if($radios.is(':checked') === false) {
-		$radios.filter('[value="1"]').prop('checked', true);
+	if($radios.is(':checked') === false && $("#from").val() == "" ) {
+		$( "#doSearch" ).button( "option", "disabled", true);
 	}
-	$( "#from, #to" ).datepicker( "disable" );
 
 	var values = "Select filter";
 	$("#selectboxMT").bind("multiselectclose", function(event, ui){
@@ -1493,11 +1492,12 @@ function initNotificationConfig() {
 function checkEnable(radioObj){
 	if(radioObj.checked){
 		$( "#doSearch" ).button( "option", "disabled", false);
-		$( "#from, #to" ).datepicker( "disable" );
+		$("#from").val(''); $("#to").val('');
 	}
 	else {
-		$( "#doSearch" ).button( "option", "disabled", true);
-		$( "#from, #to" ).datepicker( "enable" );
+		if($("#from").val()=="" || $("#to").val()=="") {
+			$("#doSearch").button("option", "disabled", true);
+		}
 	}
 }
 </script>
