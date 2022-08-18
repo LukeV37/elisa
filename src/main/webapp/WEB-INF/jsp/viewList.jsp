@@ -1,6 +1,5 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@page import="java.util.*" %>
-<c:set var="cols" value="${addCols}" scope="session"/>
 <c:set var="logbookName" value="${logbookName}" scope="session"/>
 <c:set var="elisaVersion" value="${elisaVersion}" scope="session"/>
 <c:set var="elisaRelease" value="${elisaRelease}" scope="session"/>
@@ -139,7 +138,7 @@
 		    <h3>Search by entry attributes:</h3>
 		    <form name=search action="search.htm">
 		    <input type="submit" value="Do search" id="doSearch" title="Choose your filters, the time interval is mandatory" onclick="return checkSearchform()"/>
-		    <input type="button" value="Reset filters" onclick="resetFilters();<%session.setAttribute("cols",null);%>" title="Reset all filters"/>
+		    <input type="button" value="Reset filters" onclick="resetFilters();" title="Reset all filters"/>
 			<input type="hidden" id="hiddensearchlogbook" name="searchlogbook" value="${logbookName}"/>
 			<hr>
 			<table id="filtertable" style="width:100%;table-layout:auto;">

@@ -49,7 +49,6 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Autowired
     private Utils utils;
 
-    private static List<String> priv_extra_cols = new ArrayList<String>();
     private static long priv_logbookID;
     private long idavailable;
     private static final int DEFAULT_NUMBER_MESSAGES = 100;
@@ -325,7 +324,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             logbookID = DEFAULT_LOGBOOK_ID;
         String sql = "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
                 "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
-                "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.username, D_MESSAGES.BODY " +
+                "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY " +
                 "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
                 "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
                 "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
@@ -429,7 +428,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         }
         String sql = "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
-                "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.username, D_MESSAGES.BODY " +
+                "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY " +
                 "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
                 "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
                 "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id  " +
@@ -753,19 +752,11 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     //METHODS  USED BY THE WEB INTERFACE
 
-//		  "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	"+
-//		  "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, "+
-//		  "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY "+
-//          "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE "+
-//          "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id "+
-//          "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id "+
-//          "and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL "+interval+" month) group by D_MESSAGES.MESSAGE_ID LIMIT "+rowlimit;
-
     private String mainQuery = "";
     private static String query0 =
             "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
                     "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
-                    "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY ";
+                    "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY ";
     private static String query01 =
             "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE ";
     private static String query1 =
@@ -866,7 +857,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             }
         }
         else if (filter_type.equals("user")) {
-            query0_tmp = query0_tmp.concat(", D_MESSAGES.username ");
+            //query0_tmp = query0_tmp.concat(", D_MESSAGES.username ");
             if(match_case.equals("on")) {
                 query1_tmp = query1_tmp.concat("AND D_MESSAGES.username LIKE BINARY '%" + filter + "%' ");
             }
@@ -894,7 +885,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         }
     }
 
-    public List<Entry> getEntriesWithFilter(int logbookid, List<String> extra_cols) {
+    public List<Entry> getEntriesWithFilter(int logbookid) {
         mainQuery = buildQuery();
         log.info("mainQuery= " + mainQuery);
         if (mainQuery.contains("and D_MESSAGES.date_time") == false) {
@@ -902,9 +893,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             throw new EmptyResultDataAccessException("No time filter in this query. Specify correctly the time interval.", 1);
         }
         priv_logbookID = logbookid;
-        priv_extra_cols = extra_cols;
-        //log.info("size of extra cols"+extra_cols.size());
-        log.trace("size of priv_extra cols " + priv_extra_cols.size());
+
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
             //this.getJdbcTemplate().setQueryTimeout(10); //in sec. 5 minutes; does not work
@@ -936,23 +925,13 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             atr.setReplyTo(rs.getLong(9));                //REPLY_TO
             atr.setHasAttachments(rs.getBoolean(10));    //HAS_ATTACHMENTS
             atr.setStatus(rs.getString(11));            //STATUS
+            atr.setUsername(rs.getString(12));          //USERNAME
             Atl2Metadata meta = new Atl2Metadata();
             try {
-                meta.setBodystr(rs.getClob(12));        //BODY
+                meta.setBodystr(rs.getClob(13));        //BODY
                 atr.setBody(meta.getBodystr());
             } catch (IOException e) {
                 e.printStackTrace();
-            }
-            //atr.setBody( lobHandler.getClobAsString(rs, 12));
-            if (priv_extra_cols.size() != 0) {
-                for (String col : priv_extra_cols) {
-                    if (col.compareTo("username") == 0) {
-                        atr.setUsername(rs.getString("USERNAME"));    //USERNAME
-                    } else {
-                        //remove first spaces and - from column name
-                        atr.setExtraAttribute(rs.getString(col.replaceAll(" ", "_").replaceAll("-", "_")));
-                    }
-                }
             }
             return atr;
         }
@@ -967,7 +946,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             metadataSql =
             "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
             "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
-            "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY " +
+            "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY " +
             "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
             "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
             "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
@@ -977,7 +956,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             metadataSql =
           "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
             "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
-            "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY " +
+            "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY " +
             "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
             "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
             "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
@@ -996,14 +975,14 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             metadataSql =
                     "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
                             "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
-                            "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY " +
+                            "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY " +
                             "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
                             "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
                             "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
                             "group by D_MESSAGES.MESSAGE_ID order by D_MESSAGES.MESSAGE_ID desc LIMIT " + rowlimit;
         }
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-        priv_extra_cols.clear();
+
         try {
             long start = System.currentTimeMillis();
             List<Entry> atls = namedParameterJdbcTemplateMsg.query(metadataSql, namedParameters, new EntryMapper());
@@ -1096,12 +1075,12 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     public List<Entry> getThreadID(int logbookid, long id) {
         //atrib arg not used in mysql
         log.trace("Get messages with thread id=" + id);
-        priv_extra_cols.add("username");
+
         String sql =
                 "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
                         "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
                         "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, " +
-                        "D_MESSAGES.STATUS, D_MESSAGES.BODY ,D_MESSAGES.USERNAME " +
+                        "D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY " +
                         "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
                         "where D_MESSAGES.logbook_id=:LOGBOOKID AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
                         "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id " +
@@ -1135,12 +1114,11 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
     public Entry getEntry(int logbookid, long id) {
         log.trace("get entry");
-        priv_extra_cols.add("username");
+
         String sql =
                 "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
                         "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
-                        "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.BODY, " +
-                        "D_MESSAGES.USERNAME " +
+                        "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS,D_MESSAGES.USERNAME, D_MESSAGES.BODY " +
                         "FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
                         "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
                         "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +

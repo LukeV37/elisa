@@ -68,7 +68,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     @Autowired
     private Utils utils;
 
-    //private static List<String> priv_extra_cols = new ArrayList<String>();
     private static long priv_logbookID;
     private long idavailable;
     private static final int DEFAULT_NUMBER_MESSAGES = 100;
@@ -1382,7 +1381,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
     }
 
-    public List<Entry> getEntriesWithFilter(int logbookid, List<String> extra_cols) {
+    public List<Entry> getEntriesWithFilter(int logbookid) {
         mainQuery = buildQuery();
         log.info("mainQuery= " + mainQuery);
         if (mainQuery.contains("AND ATL2_METADATA.DATE_TIME") == false) {
@@ -1390,16 +1389,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             throw new EmptyResultDataAccessException("No time filter in this query. Specify correctly the time interval.", 1);
         }
         priv_logbookID = logbookid;
-        //be sure the list is unique
-        //priv_extra_cols = extra_cols.stream().distinct().collect(Collectors.toList());
 
-        //log.info("size of extra cols"+extra_cols.size());
-        /*log.trace("size of priv_extra cols " + priv_extra_cols.size());
-        if (priv_extra_cols.size() != 0) {
-            for (String col : priv_extra_cols) {
-                log.trace("extra col: "+col);
-            }
-        }*/
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
             //this.getJdbcTemplate().setQueryTimeout(10); //in sec. 5 minutes; does not work
@@ -1440,20 +1430,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             } catch (IOException e) {
                 e.printStackTrace();
             }
-
-            //atr.setBody( lobHandler.getClobAsString(rs, 12));
-            /*if (priv_extra_cols.size() != 0) {
-                for (String col : priv_extra_cols) {
-                    //log.info("extra col "+col);
-                    if (col.compareTo("username") == 0) {
-                        atr.setUsername(rs.getString("USERNAME"));    //USERNAME
-                    } else {
-                        //remove first spaces and - from column name
-                        //atr.setExtraAttribute(rs.getString(col.replaceAll(" ", "_").replaceAll("-", "_")));
-                        //log.info("Extra col:"+rs.getString(col.replaceAll(" ", "_").replaceAll("-", "_")));
-                    }
-                }
-            }*/
             return atr;
         }
     }
@@ -1462,7 +1438,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
     public List<Entry> getAllList(int logbookid, int interval, int rowlimit) {
         //log.info("Getting all entries short format");
         priv_logbookID = logbookid;
-        //priv_extra_cols.clear();
         String metadataSql = "";
         if (interval != 0 && rowlimit != 0) {
             metadataSql =
@@ -1588,7 +1563,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                             "WHERE rownum <= " + rowlimit;
         }
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-        //priv_extra_cols.clear();
         try {
             long start = System.currentTimeMillis();
             List<Entry> atls = namedParameterJdbcTemplateMsg.query(metadataSql, namedParameters, new EntryMapper());
@@ -1740,10 +1714,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
      */
     public List<Entry> getThreadID(int logbookid, long id) {
         //log.info("get thread "+id);
-       /* log.trace("size of priv_extra cols " + priv_extra_cols.size());
-        if(!priv_extra_cols.contains("username")) {
-            priv_extra_cols.add("username");
-        }*/
+
         String sql =
                 "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                         "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
@@ -1805,10 +1776,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
 
     public Entry getEntry(int logbookid, long id) {
-        /*log.trace("size of priv_extra cols " + priv_extra_cols.size());
-        if(!priv_extra_cols.contains("username")) {
-            priv_extra_cols.add("username");
-        }*/
+
         String sql =
                 "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                         "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +

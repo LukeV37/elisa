@@ -377,11 +377,14 @@ function refreshSA4Option (option_name, option_parent,element)
     var logbook="";
     if(document.getElementById("logbookname") == null) { //user is not on the new entry page, but on the reply form
         logbook = document.getElementById("replyTologbook").value;
+        console.log("logbook name:"+logbook);
     } else {
        logbook=document.getElementById("logbookname").innerHTML;
+       console.log("logbookname:"+logbook);
+       //remove " logbook" substring from the label innerHTML text
+       logbook=logbook.toString().slice(0,-8);
     }
-    //remove " logbook" substring from the label innerHTML text
-    logbook=logbook.toString().slice(0,-8);
+
     //tell the post to be syncronous with the rest
     $.ajaxSetup({async: false});
     $.get(contextPath+"/retrieveOptionPresetSA", { option_name: option_name, option_parent: option_parent, logbook: logbook }, function(data) {

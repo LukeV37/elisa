@@ -23,6 +23,9 @@ import javax.servlet.http.HttpServletResponse;
 import javax.validation.Valid;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.RequestContextUtils;
+import org.springframework.web.servlet.view.RedirectView;
 
 import java.io.IOException;
 import java.net.InetAddress;
@@ -54,7 +57,6 @@ public class WebServerController {
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
 
-    private List<String> extra_columns = new ArrayList<String>();
     private Integer target = 1;
     private final static String DEFAULT_LOGBOOK_NAME ="ATLAS";
 
@@ -669,14 +671,10 @@ public class WebServerController {
     }
 
     @RequestMapping("search.htm")
-    public ModelAndView search(HttpServletRequest request, HttpServletResponse response)
+    public RedirectView search(HttpServletRequest request, RedirectAttributes attributes)
             throws ServletException, IOException {
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
         String clientlogbook = clientLogbook(request.getParameter("searchlogbook"), request);
-
-        if (extra_columns.size() != 0) {
-            extra_columns.clear();
-        }
 
         String lastXmonths = request.getParameter("lastXmonths");
         if (lastXmonths == null) {
@@ -730,13 +728,13 @@ public class WebServerController {
         request.getSession().setAttribute("author", authorfield);
         String authorMC = request.getParameter("authorMC");
         if (authorMC == null) {
-            authorMC="";
+            authorMC = "";
             request.getSession().setAttribute("authorMC", "");
         } else {
             if (authorMC.equals("on")) request.getSession().setAttribute("authorMC", "checked");
             else request.getSession().setAttribute("authorMC", "");
         }
-        if(authorfield != "") {
+        if (authorfield != "") {
             messageDAO.addFilter("author", authorfield, authorMC);
         }
 
@@ -745,7 +743,7 @@ public class WebServerController {
         request.getSession().setAttribute("user", userfield);
         String userMC = request.getParameter("userMC");
         if (userMC == null) {
-            userMC="";
+            userMC = "";
             request.getSession().setAttribute("userMC", "");
         } else {
             if (userMC.equals("on")) request.getSession().setAttribute("userMC", "checked");
@@ -753,8 +751,7 @@ public class WebServerController {
         }
         if (userfield != "") {
             logger.info("user: " + userfield);
-            messageDAO.addFilter("user", userfield,userMC);
-            //extra_columns.add("username");
+            messageDAO.addFilter("user", userfield, userMC);
         }
 
         String statusfield = request.getParameter("status");
@@ -773,16 +770,15 @@ public class WebServerController {
         if (statusfield != null) {
             logger.info("status: " + statusfield);
             messageDAO.addFilter("status", statusfield);
-            //extra_columns.add("status");
         }
 
         //get Subject filter
         String subjectfield = request.getParameter("subject");
         if (subjectfield == null) subjectfield = "";
         request.getSession().setAttribute("subject", subjectfield);
-        String subjectMC=request.getParameter("subjectMC");
+        String subjectMC = request.getParameter("subjectMC");
         if (subjectMC == null) {
-            subjectMC="";
+            subjectMC = "";
             request.getSession().setAttribute("subjectMC", "");
         } else {
             if (subjectMC.equals("on")) request.getSession().setAttribute("subjectMC", "checked");
@@ -797,9 +793,9 @@ public class WebServerController {
         String bodyfield = request.getParameter("filterbody");
         if (bodyfield == null) bodyfield = "";
         request.getSession().setAttribute("filterbody", bodyfield);
-        String textMC=request.getParameter("textMC");
+        String textMC = request.getParameter("textMC");
         if (textMC == null) {
-            textMC="";
+            textMC = "";
             request.getSession().setAttribute("textMC", "");
         } else {
             if (textMC.equals("on")) request.getSession().setAttribute("textMC", "checked");
@@ -811,15 +807,21 @@ public class WebServerController {
         }
 
         String[] mtfields = request.getParameterValues("messType");
-        if(mtfields==null) {request.getSession().setAttribute("MTselected","");}
-        else {  request.getSession().setAttribute("MTselected",mtfields);}
+        if (mtfields == null) {
+            request.getSession().setAttribute("MTselected", "");
+        } else {
+            request.getSession().setAttribute("MTselected", mtfields);
+        }
         if (mtfields != null) {
             messageDAO.addFilter("messType", mtfields);
         }
 
         String[] safields = request.getParameterValues("sysAff");
-        if(safields==null) {request.getSession().setAttribute("SAselected","");}
-        else {  request.getSession().setAttribute("SAselected",safields);}
+        if (safields == null) {
+            request.getSession().setAttribute("SAselected", "");
+        } else {
+            request.getSession().setAttribute("SAselected", safields);
+        }
         if (safields != null) {
             for (int i = 0; i < safields.length; i++) {
                 logger.info("filter SA: " + safields[i]);
@@ -888,8 +890,10 @@ public class WebServerController {
             if (textbox_attr_l1 != null) {
                 for (int k = 0; k < textbox_attr_l1.length; k++) {
                     String textbox_value = request.getParameter(textbox_attr_l1[k]);
-                    if(textbox_value==null || textbox_value.equals("")) {textbox_value="*";}
-                    logger.info("this is a L1 input attr name: " + textbox_attr_l1[k]+" with value: " + textbox_value);
+                    if (textbox_value == null || textbox_value.equals("")) {
+                        textbox_value = "*";
+                    }
+                    logger.info("this is a L1 input attr name: " + textbox_attr_l1[k] + " with value: " + textbox_value);
                     myCollection.add(textbox_attr_l1[k] + "_TEXTBOX" + "=" + textbox_value);
                 }
             }
@@ -897,7 +901,9 @@ public class WebServerController {
             if (textbox_attr_l2 != null) {
                 for (int k = 0; k < textbox_attr_l2.length; k++) {
                     String textbox_value = request.getParameter(textbox_attr_l2[k]);
-                    if(textbox_value==null || textbox_value.equals("")) {textbox_value="*";}
+                    if (textbox_value == null || textbox_value.equals("")) {
+                        textbox_value = "*";
+                    }
                     logger.info("this is a L2 input attr name: " + textbox_attr_l2[k] + " with  value: " + textbox_value);
                     myCollection.add(textbox_attr_l2[k] + "_TEXTBOX" + "=" + textbox_value);
                 }
@@ -916,46 +922,41 @@ public class WebServerController {
                 } else {
                     messageDAO.addFilter("opt_attr", optnameval);
                 }
-                if (i.hasNext() == false) {
-                    //extra_columns.add(optsplit[0]);
-                }
             }
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, erDAE.getMessage(), erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, eDAE.getMessage(), eDAE);
         } catch (Exception e) {
             logger.error("Other: " + e.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
         }
 
 
         try {
-            List<Entry> entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
-            logger.info("extra cols added " + extra_columns.size());
-            request.getSession().setAttribute("cols", extra_columns);
+            List<Entry> entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
             this.userDefaultList.put(SecurityContextHolder.getContext().getAuthentication().getName(), entrList);
-
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, erDAE.getMessage(), erDAE);
         } catch (DataAccessException eDAE) {
             logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
-        }catch (NoSuchLogbookException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, eDAE.getMessage(), eDAE);
+        } catch (NoSuchLogbookException e) {
             logger.error("Exception in Controller: " + e.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
-        }catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
+        } catch (Exception e) {
             logger.error("Other: " + e.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
         }
 
-        if(clientlogbook!=null)
-            return new ModelAndView("redirect:display?logbook="+clientlogbook+"&search_on=" + true);
+        attributes.addFlashAttribute("advSearch", "ON");
+        if (clientlogbook != null)
+            return new RedirectView("display?logbook=" + clientlogbook);
         else
-            return new ModelAndView("redirect:display?search_on=" + true);
+            return new RedirectView("display");
     }
 
 
@@ -963,16 +964,11 @@ public class WebServerController {
      * Request to get the default main view
      *
      * @param logbookname: if null, default is set to ATLAS
-     * @param search_on:   default false, if is a redirect from Advanced Search tab search_on=true
      * @param request
-     * @param response
      * @return viewList.jsp view
      */
     @RequestMapping(value = "/display", method = RequestMethod.GET)
-    public ModelAndView defaultList(@RequestParam(value = "logbook", required = false) String logbookname, @RequestParam(value = "search_on", required = false) boolean search_on, HttpServletRequest request, HttpServletResponse response) {
-        //response.setHeader("Cache-Control", "max-age=0, no-cache, no-store");
-        //response.setHeader("Pragma", "no-cache");
-        //response.setHeader("Expires", "Thu, 01 Jan 1970 00:00:00 GMT");
+    public ModelAndView defaultList(@RequestParam(value = "logbook", required = false) String logbookname, HttpServletRequest request) {
         Map<String, Object> myModel = new HashMap<String, Object>();
 
         List<String> activeusers = sessionRegistry.getAllPrincipals().stream()
@@ -997,19 +993,22 @@ public class WebServerController {
 
         myModel.put("authorName", request.getAttribute("full-name"));
 
-        //String  startTime= (new Date()).toString();
-        //logger.info("Start render the view at: " + startTime);
-
         List<Entry> entrList = new ArrayList<Entry>();
-        if (search_on == true) {
-            //look in the hashTable for last entrList for a given user
-            if (this.userDefaultList.containsKey(username) == false) {
-                logger.debug("search=on No entries list available yet for user '" + username + "', get data from DB.");
-            } else {
-                logger.debug("Use existing entries list for user '" + username + "'.");
-            }
+
+        //validate the flash attribute from search request
+        String search_flag="";
+        Map<String, ?> inputFlashMap = RequestContextUtils.getInputFlashMap(request);
+        if (inputFlashMap != null) {
+            search_flag = (String) inputFlashMap.get("advSearch");
+        } else {
+
+        }
+        logger.debug("search_flag: " + search_flag);
+        if (search_flag.equals("ON")) {
+            logger.debug("search=on, entries are already retrieved from DB stored in userDefaultList");
         } else {
             logger.trace("No entries list available yet for user '" + username + "', get data from DB.");
+            logger.debug("not from search");
 
             //retry if it fails first time
             int MAX_RETRIES=1;
@@ -1031,11 +1030,8 @@ public class WebServerController {
                     throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
                 }
             }
-
-
             this.userDefaultList.put(username, entrList);
         }
-
 
         //myModel.put("entries",entrList);
 
@@ -1049,7 +1045,6 @@ public class WebServerController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
         }
         myModel.put("mt_list", mtlist);
-
 
         try {
             // If salist is already filled in when starting the app, it will not be called again.
@@ -1069,8 +1064,6 @@ public class WebServerController {
         String now = (new Date()).toString();
         //logger.info("Finish render the list view at: " + now);
         myModel.put("now", now);
-        if (request.getSession().getAttribute("cols") == null) extra_columns.clear();
-        myModel.put("addCols", extra_columns);
         myModel.put("logbookName", clientlogbook);
         myModel.put("elisaVersion",elisaVersion);
         myModel.put("elisaRelease",elisaRelease);
@@ -1091,13 +1084,7 @@ public class WebServerController {
     public @ResponseBody
     List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type, @RequestParam(value = "fetch", required = false) String fetch, @RequestParam(value = "clientlogbook", required = false) String clientlogbook) throws ServletException, IOException, ParseException {
         logger.trace("getEntries on view: " + view_type + " " + (new Date()).toString());
-        logger.trace("get extra cols " + extra_columns.size());
-        if (extra_columns.size() != 0) {
-            for (String col : extra_columns) {
-                logger.trace("entries2json extra col: "+col);
-            }
-        }
-        //String username = SecurityContextHolder.getContext().getAuthentication().getName();
+
         String username = (String) request.getAttribute("username");
 
         List<Entry> locallist = new ArrayList<Entry>();
@@ -1106,15 +1093,15 @@ public class WebServerController {
             if(fetch!=null) {
                 if(fetch.contains("month")) {
                     messageDAO.addFilter("lastXmonths", Integer.parseInt(fetch.split(" ")[0]));
-                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
+                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
                 }
                 else if (fetch.contains("day")) {
                     messageDAO.addFilter("lastXdays", Integer.parseInt(fetch.split(" ")[0]));
-                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
+                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
                 }
                 else if (fetch.contains("week")) {
                     messageDAO.addFilter("lastXweeks", Integer.parseInt(fetch.split(" ")[0]));
-                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook), extra_columns);
+                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
                 }
                 else if (fetch.contains("all") || fetch.contains("None")) {
                     entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
@@ -1122,12 +1109,7 @@ public class WebServerController {
                 this.userDefaultList.put(username, entrList);
             }
             locallist.addAll((List<Entry>) this.userDefaultList.get(username.toString()));
-            //System.out.println("locallist "+this.userDefaultList.get(username.toString()).size());
-            //for(int i=0;i<this.userDefaultList.get(username.toString()).size();i++){
-            //System.out.println("locallist "+this.userDefaultList.get(username.toString()).get(i).getDateTime());
-            //}
         }
-        //}
 
         List<Object> entrObjList = new ArrayList<Object>();
 
@@ -1135,63 +1117,13 @@ public class WebServerController {
         if (view_type.equals("flat")) {
             long start = System.currentTimeMillis();
             for (Iterator<Entry> it = locallist.iterator(); it.hasNext(); ) {
-                Entry one = (Entry) it.next();
+                Entry one = it.next();
 
                 one.setBody(utils.markdownUnescaping(one.getBody()));
                 String displayicons = "<img class=\"imgdetail\" src=\"\">";
                 if (one.getHasAttachments() == true) {
                     displayicons = "<img class=\"imgdetail\" src=\"\"><img class=\"iconattachment\" src=\"images/attachment.png\">";
                 }
-                if (extra_columns != null && extra_columns.size() == 2) {
-                    Object oneObj[] = {
-                            one.getThreadHead(),    //0
-                            one.getHasReplies(),    //1
-                            one.getReplyTo(),        //2
-                            displayicons,            //3
-                            one.getId(),            //4
-                            one.getDateTime(),        //5
-                            one.getStatus(),        //6
-                            one.getAuthor(),        //7
-                            one.getSubject(),        //8
-                            one.getMessageType(),    //9
-                            one.getSystemAffected(),    //10
-                            one.getBody(),                    //11
-                            one.getUsername(),        //12
-                            one.getExtraAttribute()};    //13
-                    entrObjList.add(oneObj);
-                } else if (extra_columns != null && extra_columns.size() == 1 && extra_columns.get(0).equals("username")) {
-                    Object oneObj[] = {
-                            one.getThreadHead(),    //0
-                            one.getHasReplies(),    //1
-                            one.getReplyTo(),        //2
-                            displayicons,            //3
-                            one.getId(),            //4
-                            one.getDateTime(),        //5
-                            one.getStatus(),        //6
-                            one.getAuthor(),        //7
-                            one.getSubject(),        //8
-                            one.getMessageType(),    //9
-                            one.getSystemAffected(), //10
-                            one.getBody(),                    //11
-                            one.getUsername()};         //12
-                    entrObjList.add(oneObj);
-                } else if (extra_columns != null && extra_columns.size() == 1 && extra_columns.get(0).equals("username") == false) {
-                    Object oneObj[] = {
-                            one.getThreadHead(),    //0
-                            one.getHasReplies(),    //1
-                            one.getReplyTo(),        //2
-                            displayicons,            //3
-                            one.getId(),            //4
-                            one.getDateTime(),        //5
-                            one.getStatus(),        //6
-                            one.getAuthor(),        //7
-                            one.getSubject(),        //8
-                            one.getMessageType(),        //9
-                            one.getSystemAffected(),    //10
-                            one.getBody(),                        //11
-                            one.getExtraAttribute()};    //12
-                    entrObjList.add(oneObj);
-                } else {
                     Object oneObj[] = {
                             one.getThreadHead(),        //0
                             one.getHasReplies(),        //1
@@ -1207,7 +1139,6 @@ public class WebServerController {
                             one.getBody()                //11
                     };
                     entrObjList.add(oneObj);
-                }
             }
             logger.trace("time to build json flat OBJ: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec");
         } else if (view_type.equals("thread")) {
@@ -1222,7 +1153,7 @@ public class WebServerController {
                 TreeMap<Date, Long> threadIds = new TreeMap<Date, Long>();
                 long prevThID;
                 for (Iterator<Entry> it = locallist.iterator(); it.hasNext(); ) {
-                    Entry one = (Entry) it.next();
+                    Entry one = it.next();
                     //keep previous threadID for comparison
                     prevThID = one.getThreadHead();
                     //System.out.println(prevThID);
@@ -1261,56 +1192,7 @@ public class WebServerController {
                         if (one.getHasAttachments() == true) {
                             displayicons += "<img class=\"iconattachment\" src=\"images/attachment.png\">";
                         }
-                        if (extra_columns != null && extra_columns.size() == 2) {
-                            Object oneObj[] = {
-                                    one.getThreadHead(),    //0
-                                    one.getHasReplies(),    //1
-                                    one.getReplyTo(),        //2
-                                    displayicons,            //3
-                                    one.getId(),            //4
-                                    one.getDateTime(),        //5
-                                    one.getStatus(),        //6
-                                    one.getAuthor(),        //7
-                                    one.getSubject(),        //8
-                                    one.getMessageType(),    //9
-                                    one.getSystemAffected(),    //10
-                                    one.getBody(),                    //11
-                                    one.getUsername(),        //12
-                                    one.getExtraAttribute()};    //13
-                            entrObjList.add(oneObj);
-                        } else if (extra_columns != null && extra_columns.size() == 1 && extra_columns.get(0).equals("username")) {
-                            Object oneObj[] = {
-                                    one.getThreadHead(),    //0
-                                    one.getHasReplies(),    //1
-                                    one.getReplyTo(),        //2
-                                    displayicons,            //3
-                                    one.getId(),            //4
-                                    one.getDateTime(),        //5
-                                    one.getStatus(),        //6
-                                    one.getAuthor(),        //7
-                                    one.getSubject(),        //8
-                                    one.getMessageType(),    //9
-                                    one.getSystemAffected(), //10
-                                    one.getBody(),                    //11
-                                    one.getUsername()};         //12
-                            entrObjList.add(oneObj);
-                        } else if (extra_columns != null && extra_columns.size() == 1 && extra_columns.get(0).equals("username") == false) {
-                            Object oneObj[] = {
-                                    one.getThreadHead(),    //0
-                                    one.getHasReplies(),    //1
-                                    one.getReplyTo(),        //2
-                                    displayicons,            //3
-                                    one.getId(),            //4
-                                    one.getDateTime(),        //5
-                                    one.getStatus(),        //6
-                                    one.getAuthor(),        //7
-                                    one.getSubject(),        //8
-                                    one.getMessageType(),        //9
-                                    one.getSystemAffected(),    //10
-                                    one.getBody(),                    //11
-                                    one.getExtraAttribute()};    //12
-                            entrObjList.add(oneObj);
-                        } else {
+
                             Object oneObj[] = {
                                     one.getThreadHead(),        //0
                                     one.getHasReplies(),        //1
@@ -1326,7 +1208,6 @@ public class WebServerController {
                                     one.getBody()                //11
                             };
                             entrObjList.add(oneObj);
-                        }
                     }
                 }
                 logger.info("how many threads " + threadIds.size());

@@ -22,7 +22,7 @@ public interface MessageDAO {
     public void setHasReplies(int logbookid, long id);
 
     //from MetadataDAO
-    public List<Entry> getEntriesWithFilter(int logbookid, List<String> extra_cols);
+    public List<Entry> getEntriesWithFilter(int logbookid);
     public List<Entry> getAllList(int logbookid,int interval, int rowlimit);
     public boolean saveEntry(int logbookid,long nextid,NewEntry ne);
     public boolean updateEntry(int logbookid,long id,Entry e);

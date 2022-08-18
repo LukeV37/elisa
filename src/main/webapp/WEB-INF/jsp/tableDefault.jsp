@@ -16,11 +16,6 @@
 		<th>Message Type</th>
 		<th>System Affected</th>
 		<th>Text</th>
-		<c:if test="${fn:length(cols)!=0}">
-			<c:forEach items="${cols}" var="curr">
-				<th><c:out value="${curr}"></c:out></th>
-			</c:forEach>
-		</c:if>
 		</tr>
 	  </thead> 
 	  <tbody>
