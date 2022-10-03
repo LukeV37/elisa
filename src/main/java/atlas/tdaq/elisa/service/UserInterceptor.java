@@ -180,6 +180,9 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             if(headerName.equals("user-agent")){
                 log.debug("|    |-- "+headerName+" : "+ request.getHeader(headerName));
             }
+            else if(headerName.equals("referer")){
+                log.debug("|    |-- "+headerName+" : "+ request.getHeader(headerName));
+            }
             else {
                 log.trace("|    |-- " + headerName + " : " + request.getHeader(headerName));
             }
