@@ -603,7 +603,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
 		log.info("Get preset opt SA for option_name:"+option_name+"; option_parent: "+option_parent);
 		final String sql = 
 			 "SELECT SA_NAME FROM   PRESET_OPTION2SA_VIEW "+
-			 "WHERE OPT_NAME=:OPTION_NAME AND OPTION_PARENT_NAME= :OPTION_PARENT "+
+			 "WHERE OPT_NAME=:OPTION_NAME /*AND OPTION_PARENT_NAME= :OPTION_PARENT*/ "+
 			 "ORDER BY SA_ID ";
 			 		
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource()
