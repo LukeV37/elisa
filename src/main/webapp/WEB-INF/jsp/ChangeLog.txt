@@ -1,5 +1,10 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
+ 20.10.2022 (2.8.2-3)
+ -improve user experience with the web interface: keep always table header visible, add collapse button in display for long entries, improve attachments display
+ -improve user message on Notification Configuration tab in case of error.
+ -bug fix on preset option SA (for example for LAr Template)
+
  20.05.2022 (2.8.0-14)
  -parametrise logbook installation and hide egroups subscription checks for remote installation (non usage of egroups)
  -disable Insert button until entry is submitted (prevents multiple submission)

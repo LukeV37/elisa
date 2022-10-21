@@ -349,7 +349,7 @@ jQuery.ajax({
 		$.ajaxSetup({async: true});
 
 		var bodyStr = entry.body;
-		var wHeight = $(window).height();
+		var wHeight = $(window).innerHeight();
 		var infoOut = "";
 		var opt = entry.options;
 		var attachmentList = entry.attachments;
@@ -374,18 +374,22 @@ jQuery.ajax({
 		}
 		var sOut = infoOut + '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;">';
 		sOut += '<tr style="background-color: unset;">';
-		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:3%;white-space:normal;">';
+		sOut += '<td class="tddetails" valign="top" style="position:relative;cursor:default;width:3%;white-space:normal;">';
 		if (opt != null) {
 			sOut += '<input type=\"button\" id=\"expandMessInfo\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Info\" onclick=\"change_info(' + d[4] + ')\"/>';
 		} else {
 			//sOut += '<input type=\"button\" id=\"expandMessInfo\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Info\" onclick=\"change_info(' + d[4] + ')\"/>' +
 		}
-		sOut += '<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Reply\" onclick=\"messReply(' + d[4] + ')\"/>' +
-				'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit(' + d[4] + ')\"/></td>';
-		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:' + wHeight * 0.8 + ';">' + '<b><u>Subject</u>: ' + d[8] + '</b>' + bodyStr + '</div></td>';
-		//sOut += '<td class="tddetails" valign="top" style="cursor:default;width:60%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:'+wHeight*0.8+';">'+'<b><u>Subject</u>: '+d[8]+'</b>'+ $('<span/>').html(d[11]).html() +'</div></td>';
+		sOut += '<input type=\"button\" id=\"expandMessReply\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;height:22px;\" value=\"Reply\" onclick=\"messReply(' + d[4] + ')\"/>' +
+				'<input type=\"button\" id=\"expandMessEdit\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; width:65px;\" value=\"Edit\" onclick=\"messEdit(' + d[4] + ')\"/>';
+				if(bodyStr!=null && bodyStr.length >= wHeight/2) {
+					sOut += '<img class="dt-button ui-button ui-state-default tableButton ui-widget ui-corner-all ui-button-text-only"' +
+							'title="Collapse the entry details" src="images/hidethread.png" role="button" style="position:absolute; left:10px; bottom:0; height:18px;" onclick="messCollapse(this.parentNode.parentNode)" >';
+				}
+		sOut +=	'</td>';
+		sOut += '<td class="tddetails" valign="top" style="cursor:default;width:65%;white-space:normal;"><div style="overflow:auto;min-height=auto;max-height:' + wHeight * 0.8 + ';">' + '<b><u>Subject</u>: ' + d[8] + '</b>' + bodyStr + '</div></td>';
 		if (attachmentList != null) {
-			sOut += '<td class="tddetails" valign="top" style="width:35%;white-space:normal;">';
+			sOut += '<td class="tddetails" valign="top" style="width:30%;white-space:normal;">';
 			for (var obj of attachmentList.attachment) {
 				//console.log(obj.id);
 				//console.log(obj.filename);
@@ -404,7 +408,7 @@ jQuery.ajax({
 				var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
 				if (fileExtension == "png" || fileExtension == "jpg" || fileExtension == "jpeg" || fileExtension == "img" || fileExtension == "bmp"
 						|| fileExtension == "gif" || fileExtension == "ico") {
-					sOut += "<a href=" + linkURL + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" title=\"" + filenameOnly + "\" width=\"100%\"></a>";
+					sOut += "<a href=" + linkURL + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" title=\"" + filenameOnly + "\" style=\"max-width:100%;\"></a>";
 				} else {
 					sOut += " <a href=" + linkURL + " title=\"Display in another window\" target=\"_blank\">" + filenameOnly + "</a> ";
 				}
@@ -648,10 +652,13 @@ jQuery.ajax({
 			resp=result;
  		}, 'text');
 		$.ajaxSetup({async: true});
-		$(elem).parent().next().text(resp+"! Done");
 		if(resp==='Success') {
+			$(elem).parent().next().text(resp+"! Done");
 			$(elem).val('Unsubscribe');
 			$(elem).attr('onclick', 'unsubscribeEGroup(this,\'' + egroup + '\')');
+		}
+		else if (resp.toLocaleLowerCase().includes('Insufficient privileges'.toLowerCase())) {
+			$(elem).parent().next().text(resp+"! Use CERN IT interface https://e-groups.cern.ch to subscribe.");
 		}
 	}
 
@@ -664,10 +671,13 @@ jQuery.ajax({
 			resp=result;
  		}, 'text');
 		$.ajaxSetup({async: true});
-		$(elem).parent().next().text(resp+"! Done");
 		if(resp==='Success') {
+			$(elem).parent().next().text(resp+"! Done");
 			$(elem).val('Subscribe');
-			$(elem).attr('onclick', 'subscribeEGroup(this,\'' + egroup + '\')');
+			$(elem).attr('onclick', 'subscribeEGroup(this,\'' + egroup + '\')');$(elem).parent().next().text(resp+"! Done");
+		}
+		else if (resp.toLocaleLowerCase().includes('Insufficient privileges'.toLowerCase())) {
+			$(elem).parent().next().text(resp+"! Use CERN IT interface https://e-groups.cern.ch to unsubscribe.");
 		}
 
 	}
@@ -753,7 +763,10 @@ jQuery.ajax({
 				$(this).addClass("thcolfilter");
 				var title = $(this).text();
 				if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
-				if(i==3) $(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey;">Reset</a>');
+				if(i==3) {
+					$(this).css('background-color','white');
+					$(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey;">Reset</a>');
+				}
 				else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
 				$('input', this).on('keyup change', function () {
 					if (oTable.column(i).search() !== this.value) {
@@ -861,7 +874,9 @@ jQuery.ajax({
 					titleAttr: 'Reload data table'
 				}
 			],
-			fixedHeader:true,
+			scrollY: $(window).height() - 200,
+			scrollX: false,
+			fixedHeader:false,
 			//the filters and info panels are not shrinking when rows<rows/page
 			scrollCollapse: false,
 			retrieve: true,
@@ -1010,6 +1025,10 @@ jQuery.ajax({
 		}
 
 		$(window).resize( function () {
+			if (parseInt($('#elisatable').css('height')) >= $(window).height() - 200) {
+                $('.dataTables_scrollBody').css('height', ($(window).height() - 200));
+                $('.dataTables_scrollBody').css('max-height', ($(window).height() - 200));
+            }
 			//get only the visible dataTable that got initialised
 			$.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
 		} );
@@ -1306,6 +1325,16 @@ function messEdit(messID) {
 		var win = window.open("edit/" + messID + "?logbook=" + "${logbookName}", "_blank");
 		win.focus();
 	} else alert("Please specify a valid message ID");
+}
+
+function messCollapse(emt) {
+	var tr = $(emt).parents('tr').prev();
+	var row = oTable.row( tr );
+	if ( row.child.isShown() ) {
+		// This row is already open - close it
+		tr.removeClass('shown');
+		row.child.hide();
+	}
 }
 
 $(function() {
