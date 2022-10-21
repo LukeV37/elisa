@@ -34,7 +34,6 @@ public class MiscConfig {
     @Bean
     public JavaMailSender getJavaMailSender() {
     JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
-    mailSender.setHost("localhost");
     return mailSender;
     }
     //add this to use JAXB converter to XML. Else the default Jackson is used and Jackson annotations should be used instead
