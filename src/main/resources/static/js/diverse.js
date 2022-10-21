@@ -262,7 +262,7 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             //insert
             else if (table=="netable"){
                 if(levelmt=="level1mt") o.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
-                else if(levelmt=="level2mt") o.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillPresetSubOption(this.value)");
+                else if(levelmt=="level2mt") o.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");refreshSA4Option(this.value,\""+mt+"\",\"insertSA\");fillPresetSubOption(this.value)");
             }
             //reply do not loadTemplate
             else {
@@ -461,13 +461,13 @@ function fillPresetSubject(option_name, option_parent) {
 }
 
 function fillPresetSubOption(option_name) {
-    //no need to deactivate the existing selection
-    /*var toreset = document.querySelectorAll('input[type="checkbox"]','input[type="radio"]');
+    //first need to unselect the existing selection
+    var toreset = document.querySelectorAll('input[type="checkbox"]','input[type="radio"]');
     for (var i = 0; i < toreset.length; i++) {
-        if(toreset[i].name == "level2mt" || toreset[i].name == "level1mt" ) {
+        if(toreset[i].name == "level2mt" /*|| toreset[i].name == "level1mt"*/ ) {
             toreset[i].checked = false;
         }
-    }*/
+    }
 
     var presetSubOption="";
     var arraypresetSubOption;
