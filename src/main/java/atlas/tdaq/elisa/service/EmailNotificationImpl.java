@@ -242,8 +242,8 @@ public class EmailNotificationImpl implements EmailNotification {
         String mail_link =em.getMailLink();
         log.debug("get config mail_link: "+mail_link);
         if(mail_link==null || mail_link=="") {
-            if (hostname.contains("vmk-atd-elisa-2")) {
-                mail_link = "https://pc-atd-elisa-2.cern.ch/elisa/";
+            if (hostname.contains("elisagpn")) {
+                mail_link = "http://elisagpn.cern.ch/elisa/";
             } else if (hostname.contains("vmk-atd-elisa-1")) {
                 mail_link = "https://pc-atd-elisa.cern.ch/elisa/";
             } else if (hostname.contains("pcatd")) {
