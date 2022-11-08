@@ -261,6 +261,18 @@
             self.location.href = loc;
         }
     }
+    function CancelAndConfirm() {
+        const response = confirm('Are you sure you want to cancel?');
+        if(response) {
+            if(opener) {
+                self.close();
+            }
+            else {
+                var loc = self.location.href.substring(0, self.location.href.indexOf("/replyTo/"));
+                self.location.href = loc;
+            }
+        }
+    }
 </script>
 
 <title>ELisA: Reply to entry</title>
@@ -357,7 +369,7 @@
         <tr>
             <td>
                 <input type="submit" value="Reply" id="replybutton" style="font-size: 11pt;"/>
-                <input type="button" value="Cancel" onclick="self.close();" style="font-size: 11pt;"/>
+                <input type="button" value="Cancel" onclick="CancelAndConfirm();" style="font-size: 11pt;"/>
             </td>
             <td>
                 <input type="image" src="<c:url value="/images/attachment-128x128.png" />" value="attachment"

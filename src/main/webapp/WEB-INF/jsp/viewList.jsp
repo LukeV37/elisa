@@ -830,7 +830,9 @@ jQuery.ajax({
 				//entryID
 				{ targets: [ 4 ], "width": "5%" },
 				//Date&Time
-				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
+				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", render: function ( data, type, row )
+					{let link="display/"+row[4]+window.location.search; return "<a href='' onClick=\"window.open('"+link+"');return false\">"+row[5]+"</a>"}
+				},
 				//status
 				{ targets: [ 6 ], "width": "5%" },
 				//Author

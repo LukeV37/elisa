@@ -1,5 +1,8 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
+ 8.11.2022 (2.8.2-6)
+ -add confirmation on cancel reply and close window (when open reply link from the application) or redirect to application main page (when open reply link from email)
+
  20.10.2022 (2.8.2-3)
  -improve user experience with the web interface: keep always table header visible, add collapse button in display for long entries, improve attachments display
  -improve user message on Notification Configuration tab in case of error.
