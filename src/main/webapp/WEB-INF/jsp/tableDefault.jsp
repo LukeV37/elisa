@@ -16,6 +16,7 @@
 		<th>Message Type</th>
 		<th>System Affected</th>
 		<th>Text</th>
+		<th>Username</th>
 		</tr>
 	  </thead> 
 	  <tbody>

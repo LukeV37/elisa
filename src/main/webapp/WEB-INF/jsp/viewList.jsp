@@ -970,16 +970,15 @@ jQuery.ajax({
 			},
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
-				//{ targets: [ 0,1,2,4,6], visible: false }, does not work
-				{ targets: [ 0,1,2], "className": "noVis"},
+				{ targets: [ 0,1,2], visible: false, "className": "noVis"},
 				//details +/-
 				{ targets: [ 3 ], "width": "2%", "className":"noVis tdIcon details-control" },
 				//entryID
-				{ targets: [ 4 ], "width": "5%" },
+				{ targets: [ 4 ], visible:false, "width": "5%" },
 				//Date&Time
 				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", searchBuilder: {defaultCondition: "between"},render: $.fn.dataTable.render.entryIdURL()},
 				//status
-				{ targets: [ 6 ], "width": "5%" },
+				{ targets: [ 6 ], visible:false, "width": "5%" },
 				//Author
 				{ targets: [ 7 ], "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Subject
@@ -993,7 +992,8 @@ jQuery.ajax({
 					render: $.fn.dataTable.render.multi([
 						$.fn.dataTable.render.textashtml(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
-					])}
+					])},
+				{ targets: [ 12 ], visible:false, "width": "5%" }
 			],
 			searchBuilder: {
 					columns: [4,5,6,7,8,9,10,11,12],
@@ -1554,9 +1554,6 @@ jQuery.ajax({
 				return JSON.parse(data);
 			}
 		});
-		$('#elisatable').DataTable().column( 0 ).visible( false );
-		$('#elisatable').DataTable().column( 1 ).visible( false );
-		$('#elisatable').DataTable().column( 2 ).visible( false );
 		oTable.on( 'xhr', function ( e, settings, json ) {
 			console.log( 'Ajax event occurred. settings data params: ', settings.ajax.data() );
 		} );
@@ -1635,7 +1632,8 @@ jQuery.ajax({
 				//System Affected
 				{ targets: [ 10 ], "width": "10%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) },
+				{ targets: [ 12 ], visible:false, "width": "5%" }
 			],
 			 buttons: [{
 				extend: 'colvis', className: 'tableButton',

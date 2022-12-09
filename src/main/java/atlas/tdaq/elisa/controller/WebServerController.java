@@ -1172,7 +1172,8 @@ public class WebServerController {
                             one.getSubject(),            //8
                             one.getMessageType(),        //9
                             one.getSystemAffected(),    //10
-                            one.getBody()                //11
+                            one.getBody(),               //11
+                            one.getUsername()           //12
                     };
                     entrObjList.add(oneObj);
             }
@@ -1241,7 +1242,8 @@ public class WebServerController {
                                     one.getSubject(),            //8
                                     one.getMessageType(),        //9
                                     one.getSystemAffected(),    //10
-                                    one.getBody()                //11
+                                    one.getBody(),              //11
+                                    one.getUsername()           //12
                             };
                             entrObjList.add(oneObj);
                     }
