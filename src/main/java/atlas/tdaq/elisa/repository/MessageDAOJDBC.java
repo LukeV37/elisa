@@ -1165,6 +1165,16 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             query1_tmp = query1.concat("AND ATL2_METADATA.DATE_TIME >= SYSDATE - " + 7*interval + " ");
             query22_tmp = query22.concat("AND ATL2_METADATA.DATE_TIME >= SYSDATE - " + 7*interval + " ");
         }
+        else if(filter_type.equals("Default")) {
+            query1_tmp = query1.concat("AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") ");
+            query22_tmp = query22.concat("AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + interval + ") ");
+            if (firstFilter == true) {//first occurence of final WHERE key
+                query4_tmp = query4_tmp.concat("WHERE rownum <= 500");
+            } else {
+                query4_tmp = query4_tmp.concat("AND rownum <= 500");
+            }
+            firstFilter = false;
+        }
     }
 
     public void addFilter(String filter_type, String[] valarray) {
@@ -1281,8 +1291,8 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             log.info("Add time limits filter " + from + " " + to);
             // the query is done between DATE1 00:00:00 and DATE2 00:00:00, therefore the last day is actually not included
             // to include the DATE2 as well we add 1 day.
-            query1_tmp = query1_tmp.concat("AND ATL2_METADATA.DATE_TIME BETWEEN TO_DATE('" + from + "','yyyy-mm-dd HH:mi:ss') AND TO_DATE('" + to + "','yyyy-mm-dd HH:mi:ss')+1 ");
-            query22_tmp = query22_tmp.concat("AND ATL2_METADATA.DATE_TIME BETWEEN TO_DATE('" + from + "','yyyy-mm-dd HH:mi:ss') AND TO_DATE('" + to + "','yyyy-mm-dd HH:mi:ss')+1 ");
+            query1_tmp = query1_tmp.concat("AND ATL2_METADATA.DATE_TIME BETWEEN TO_DATE('" + from + "','yyyy-mm-dd HH24:mi:ss') AND TO_DATE('" + to + "','yyyy-mm-dd HH24:mi:ss')+1 ");
+            query22_tmp = query22_tmp.concat("AND ATL2_METADATA.DATE_TIME BETWEEN TO_DATE('" + from + "','yyyy-mm-dd HH24:mi:ss') AND TO_DATE('" + to + "','yyyy-mm-dd HH24:mi:ss')+1 ");
         }
     }
 
@@ -1388,6 +1398,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             log.error("No time filter in the query. Stop it.");
             throw new EmptyResultDataAccessException("No time filter in this query. Specify correctly the time interval.", 1);
         }
+
         priv_logbookID = logbookid;
 
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);

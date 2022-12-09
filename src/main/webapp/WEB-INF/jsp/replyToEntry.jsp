@@ -6,6 +6,8 @@
                                                                                          scope="session"/>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
 <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
+<link href="webjarsdropzone/min/dropzone.min.css" rel="stylesheet" type="text/css" />
+
 <link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"></c:url>">
 <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
 <script type="text/javascript" src="${pageContext.request.contextPath}/js/jquery-migrate-1.0.0.js"></script>
@@ -14,6 +16,8 @@
 <script type="text/javascript" charset="utf-8"> var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
 <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/tinymce/tinymce.min.js"></script>
+	  <script type="text/javascript" src="webjars/dropzone/min/dropzone.min.js"></script>
+
 <script>
     //call initialization of the TinyMCE editor
     initEditor();
@@ -32,25 +36,6 @@
             noneSelectedText: 'Select system affected',
             selectedList: 4,
             minWidth: 850
-        });
-        var globalUploadFileSize = 0;
-        var sizemap = new Object();
-        $(document).delegate('[type=file]', 'change', function (e) {
-            //console.log("id of the object:"+this.id+" and parent "+$(this).closest("tr").attr('id'));
-            var trid = $(this).closest("tr").attr('id');
-            sizemap[trid] = this.files[0].size;
-            globalUploadFileSize = globalUploadFileSize + this.files[0].size;
-            //console.log("upload file size: "+Math.round(parseInt(this.files[0].size)/1024)+" KB. globalUploadFileSize: "+Math.round(parseInt(globalUploadFileSize)/1024)+" KB");
-            //warning to user when total files size is more than 5MB in the form binding
-        });
-
-        $(document).delegate('input[type=button][value=Remove]', 'click', function () {
-            var trremove = $(this).closest("tr").attr('id');
-            for (var key in sizemap) {
-                if (key == trremove) {
-                    globalUploadFileSize = globalUploadFileSize - sizemap[key];
-                }
-            }
         });
 
 		//toggle all checkbox added for all multiple options
@@ -170,7 +155,7 @@
     function fillExistingAttribValue(mt) {
         //pass the filled attribute name_val list from jsp to js
         var num = "${replyToEntry.options.list}";
-        console.log(num);
+        //console.log(num);
         //minimal content is [], else it looks like this:
         // [name: ShiftSummary_Desk, value: Shift Leader]
         // [name: Trigger_Area, value: Trigger Group, options: ]
@@ -192,7 +177,7 @@
                             } else if (optvalue.indexOf(",") != -1) {
                                 optvalue = optvalue.replace(",", "").trim();
                             }
-                            console.log("name: **" + optname + "** and  value: **" + optvalue + "**");
+                            //console.log("name: **" + optname + "** and  value: **" + optvalue + "**");
 
 
                             var selL1 = $('#replytable td[name=last-td2] select[name=level1mt]');
@@ -273,6 +258,48 @@
             }
         }
     }
+</script>
+<script type="text/javascript" charset="utf-8">
+    Dropzone.options.myDZr= {
+        url: '${pageContext.request.contextPath}/reply',
+        autoProcessQueue: false,
+        uploadMultiple: true,
+        parallelUploads: 5,
+        maxFilesize: 5,
+        addRemoveLinks: true,
+        init: function() {
+            dzClosure = this; // Makes sure that 'this' is understood inside the functions below.
+            // for Dropzone to process the queue (instead of default form behavior):
+            document.getElementById("replybutton").addEventListener("click", function(e) {
+                if (dzClosure.getQueuedFiles().length === 0) {
+                    dzClosure.uploadFiles([]);
+                }
+                else {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dzClosure.processQueue();
+                }
+            });
+            //send all the form data along with the files:
+            this.on("sendingmultiple", function(data, xhr, formData) {
+                var data = $('#replyform').serializeArray();
+                $.each(data, function(key, el) {
+                    if(el.name!="replyToBody") {
+                        formData.append(el.name, el.value);
+                    }
+                });
+                formData.append("replyToBody",$('#replytable iframe').contents().find('body').html());
+            });
+            this.on("successmultiple", function(files, response) {
+                self.onbeforeunload = function () {
+                    console.log("on beforeunload");
+                    return null;  // return null to avoid pop up
+                }
+                setTimeout('CloseAndRefresh()',50);
+            });
+        }
+    }
+
 </script>
 
 <title>ELisA: Reply to entry</title>
@@ -372,10 +399,12 @@
                 <input type="button" value="Cancel" onclick="CancelAndConfirm();" style="font-size: 11pt;"/>
             </td>
             <td>
-                <input type="image" src="<c:url value="/images/attachment-128x128.png" />" value="attachment"
-                       onclick="return addFile(this.parentNode.parentNode.parentNode.parentNode)" height="35" width="35"
-                       align="middle" title="Attach a file">
-                <label id="error_upload_reply" class="NE-error"/>
+                <div id="myDZr" class="dropzone">
+                    <div class="dz-message">
+                        <span><input type="image" src="<c:url value="/images/attachment-128x128.png"></c:url>"style="width:23px;"/></span>
+                        <span>To attach files, drag and drop here OR Click</span>
+                    </div>
+                </div>
                 <input type="button" value="Home" onclick="location.href='<c:url value='/display'/>'"
                        title="Go to ELisA main page" style="font-size: 11pt;display:inline;float:right"/>
             </td>

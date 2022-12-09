@@ -9,7 +9,7 @@
 		<th></th>	    	
 		<th></th>
 		<th>Entry ID</th>
-		<th>Date&Time</th>
+		<th>Date_Time</th>
 		<th>Status</th>
 		<th>Author</th>
 		<th>Subject</th>
