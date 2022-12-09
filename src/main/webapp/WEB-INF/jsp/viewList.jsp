@@ -550,7 +550,7 @@ jQuery.ajax({
 	}
 
 	function expandAll() {
-	    $('#elisatable tbody tr[role="row"] td:not(.tdDate)').each( function() {
+	    $('#elisatable tbody tr td:not(.tdDate)').each( function() {
 	        var tr = $(this).parents('tr');
 	        if(!tr.hasClass("shown")) {
 	        	$( this ).click();
@@ -559,7 +559,7 @@ jQuery.ajax({
 	}
     
     function collapseAll(){
-    	$('#elisatable tbody tr[role="row"] td:not(.tdDate)').each( function() {
+    	$('#elisatable tbody tr td:not(.tdDate)').each( function() {
 	        var tr = $(this).parents('tr');
 	        if(tr.hasClass("shown")) {
 	        	$( this ).click();
