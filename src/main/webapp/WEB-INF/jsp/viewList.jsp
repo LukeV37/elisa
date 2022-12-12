@@ -861,24 +861,24 @@ jQuery.ajax({
 		//add row under the header with columns filter
 		$('#elisatable thead tr').clone(true).appendTo( '#elisatable thead' );
 		$('#elisatable thead tr:eq(1) th').each( function (i) {
-				$(this).addClass("thcolfilter");
-				var title = $(this).text();
-				if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
-				if(i==3) {
-					$(this).css('background-color','white');
-					$(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey;">Reset</a>');
+			$(this).addClass("thcolfilter");
+			var title = $(this).text();
+			if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
+			if(i==3) {
+				$(this).css('background-color','white');
+				$(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey;">Reset</a>');
+			}
+			else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
+			$('input', this).on('keyup change', function () {
+				if (oTable.column(i).search() !== this.value) {
+					oTable
+							.column(i)
+							//enable regex
+							.search(this.value, true, false)
+							.draw();
 				}
-				else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
-				$('input', this).on('keyup change', function () {
-					if (oTable.column(i).search() !== this.value) {
-						oTable
-								.column(i)
-								//enable regex
-								.search(this.value, true, false)
-								.draw();
-					}
-				});
-    	});
+			});
+		});
 		//add row under the header with columns filter
 		$('#elisatableThread thead tr').clone(true).appendTo( '#elisatableThread thead' );
 		$('#elisatableThread thead tr:eq(1) th').each( function (i) {
@@ -1554,7 +1554,15 @@ jQuery.ajax({
 			stateLoadCallback: function (settings) {
 				var data = localStorage.getItem('DataTables_F_'+window.location.pathname);
 				return JSON.parse(data);
-			}
+			},
+			stateLoadParams: function(settings, data) {
+				for (i = 0; i < data.columns["length"]; i++) {
+					var col_search_val = data.columns[i].search.search;
+					if (col_search_val != "") {
+						$("input", $("thead tr:eq(1) th")[i]).val(col_search_val);
+					}
+				}
+			},
 		});
 		oTable.on( 'xhr', function ( e, settings, json ) {
 			console.log( 'Ajax event occurred. settings data params: ', settings.ajax.data() );
@@ -1676,7 +1684,15 @@ jQuery.ajax({
 			stateLoadCallback: function (settings) {
 				var data = localStorage.getItem('DataTables_TH_'+window.location.pathname);
 				return JSON.parse(data);
-			}
+			},
+			 stateLoadParams: function(settings, data) {
+				 for (i = 0; i < data.columns["length"]; i++) {
+					 var col_search_val = data.columns[i].search.search;
+					 if (col_search_val != "") {
+						 $("input", $("thead tr:eq(1) th")[i]).val(col_search_val);
+					 }
+				 }
+			 },
 		});
 
 		//remove from save state the hidden columns filters that were maybe set before
