@@ -1107,7 +1107,9 @@ jQuery.ajax({
 														that.dom.inputCont.append(op);
 
 													});
-													loadDT();
+													if ($('#SBfetchto').val()!="" && $('#SBfetchto').val()!=null) {
+														loadDT();
+													}
 													fn(that, this);
 												});
 										let added = [];
@@ -1580,11 +1582,21 @@ jQuery.ajax({
 			ajax: {
 				url: "entries2json.htm?view_type=thread",
 				data: function(d) {
-					d.clientlogbook="${logbookName}";
+				/*	d.clientlogbook="${logbookName}";
 					d.fetch=$("#SBfetch").val(),
 					d.messagetype=$("#SBmessagetype").val();
 					d.fetchfrom=$("#SBfetchfrom").val();
 					d.fetchto=$("#SBfetchto").val();
+				*/
+				return $.extend({},d,{
+					clientlogbook:"${logbookName}",
+					fetch:$("#SBfetch").val(),
+					messagetype:$("#SBmessagetype").val(),
+					fetchfrom:$("#SBfetchfrom").val(),
+					fetchto:$("#SBfetchto").val(),
+					optval0:$("#SBoptval0").val(),
+					optval1:$("#SBoptval1").val()
+				});
 				},
 				dataSrc: ''
 			},
