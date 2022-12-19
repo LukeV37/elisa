@@ -1,5 +1,8 @@
 ELisA (Electronic Logbook for Information Storage for Atlas) change log
 -----------------------------------------------------------------------
+ 19.12.2022 (2.9.2.-8)
+ -adapt MySQL to the latest developments
+
  12.12.2022 (2.9.2-7)
  -new search widget on the main table view (called SearchBuilder). It allows for more flexible searches using OR/AND. First select data by time interval, further searches will be done on the data already in the table. AdvancedSearch tab will be removed in the next version.
  -add drag-and-drop area for file attachments
