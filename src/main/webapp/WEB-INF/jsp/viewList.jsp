@@ -1,5 +1,5 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@page import="java.util.*" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <c:set var="logbookName" value="${logbookName}" scope="session"/>
 <c:set var="elisaVersion" value="${elisaVersion}" scope="session"/>
 <c:set var="elisaRelease" value="${elisaRelease}" scope="session"/>
@@ -12,26 +12,33 @@
    </title>
    <meta name="viewport" content="width=device-width, initial-scale=1.0" http-equiv="X-UA-Compatible" content="IE=9">
 
-
-<link rel="stylesheet" type="text/css" href="webjars/datatables/css/dataTables.dataTables.min.css"/>
+<link rel="stylesheet" type="text/css" href="webjars/datatables/css/jquery.dataTables.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables/css/dataTables.jqueryui.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.dataTables.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-buttons/css/buttons.jqueryui.min.css"/>
 <link rel="stylesheet" type="text/css" href="webjars/datatables-fixedheader/fixedHeader.dataTables.min.css"/>
-<link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
+	  <link rel="stylesheet" type="text/css" href="css/searchBuilder.dataTables.min.css"/>
+	  <link rel="stylesheet" type="text/css" href="css/dataTables.dateTime.min.css"/>
+<link rel="shortcut icon" type="image/ico" href="images/favicon.ico">
 	  <!--<link rel="stylesheet" type="text/css" href="webjars/jquery-ui-themes/overcast/jquery-ui.min.css"/>-->
-<link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
+	  <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
+	  <link href="webjars/dropzone/min/dropzone.min.css" rel="stylesheet" type="text/css" />
+
 <link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"></c:url>">
 <link rel="stylesheet" type="text/css" href="<c:url value="/css/styleThread.css"></c:url>">
 
 <script type="text/javascript" src="webjars/jquery/jquery.min.js"></script>
 <script src="js/jquery-migrate-1.0.0.js"></script>
+	  <script type="text/javascript" src="js/moment.min.js"></script>
 <script type="text/javascript" src="webjars/datatables/js/jquery.dataTables.min.js"></script>
 <script type="text/javascript" src="webjars/datatables/js/dataTables.jqueryui.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/dataTables.buttons.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/buttons.jqueryui.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-buttons/js/buttons.colVis.min.js"></script>
 <script type="text/javascript" src="webjars/datatables-fixedheader/dataTables.fixedHeader.min.js"></script>
+	  <script type="text/javascript" src="js/dataTables.searchBuilder.min.js"></script>
+	  <script type="text/javascript" src="js/dataTables.dateTime.min.js"></script>
+	  <script type="text/javascript" src="js/datetime-moment.js"></script>
 <script type="text/javascript" src="js/ellipsis.js"></script> <!-- plugin to cut long text in table and display it via tooltip -->
 <script type="text/javascript" charset="utf-8">	var contextPath = "<%= request.getContextPath() %>";</script>
 <script type="text/javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
@@ -42,10 +49,18 @@
 <script src="js/app.js"></script>-->
 <script type="text/javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/jquery.multiselect.js"></c:url>"></script>
+	  <script type="text/javascript" src="webjars/dropzone/min/dropzone.min.js"></script>
 </head>
 <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
 <img id="CClogo" src="<c:url value="/images/CClogo.png" />" />
 <div>
+	<input type="hidden" id="SBfetchfrom"/>
+	<input type="hidden" id="SBfetchto"/>
+	<input type="hidden" id="SBmessagetype"/>
+	<input type="hidden" id="SBfetch" value="Default"/>
+	<input type="hidden" id="SBoptval0"/>
+	<input type="hidden" id="SBoptval1"/>
+
 	<h2 style="display: inline-block;"><fmt:message key="userlogged"/><u><c:out value="${userLogged}"/></u>
 		<c:if test="${authType eq 'SSO'}">
 			(SSO) --> <a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
@@ -125,8 +140,13 @@
 			    </tr>
 			    <tr>
 			    <td><input type="submit" id="insertbutton" value="Insert" ><label id="error_upload" class="NE-error" /></td>
-				<td>
-				<input type="image" src="<c:url value="/images/attachment-128x128.png"></c:url>" value="attachment" onclick="return addFile(this.parentNode.parentNode.parentNode.parentNode)" height="35" width="35" align="middle" title="Attach a file">
+				<td colspan="6">
+					<div id="myDZ" class="dropzone">
+						<div class="dz-message">
+							<span><input type="image" src="<c:url value="/images/attachment-128x128.png"></c:url>"style="width:23px;"/></span>
+							<span>To attach files, drag and drop here OR Click</span>
+						</div>
+					</div>
 				</td>
 			    </tr>			
 				</table>
@@ -292,7 +312,46 @@ jQuery.ajax({
 </script>
 </c:if>
 <script type="text/javascript" charset="utf-8">
+	Dropzone.options.myDZ= {
+        url: 'insert',
+        autoProcessQueue: false,
+        uploadMultiple: true,
+        parallelUploads: 5,
+        maxFilesize: 5,
+        addRemoveLinks: true,
+        init: function() {
+            dzClosure = this; // Makes sure that 'this' is understood inside the functions below.
 
+            // for Dropzone to process the queue (instead of default form behavior):
+            document.getElementById("insertbutton").addEventListener("click", function(e) {
+				window.onbeforeunload = function () {
+      				return null;  // return null to avoid pop up
+    			}
+				if (dzClosure.getQueuedFiles().length === 0) {
+					dzClosure.uploadFiles([]);
+        		}
+        		else {
+					e.preventDefault();
+					e.stopPropagation();
+					dzClosure.processQueue();
+        		}
+            });
+            //send all the form data along with the files:
+            this.on("sendingmultiple", function(data, xhr, formData) {
+				var data = $('#insertform').serializeArray();
+    			$.each(data, function(key, el) {
+        			formData.append(el.name, el.value);
+				});
+            });
+			this.on("successmultiple", function(files, response) {
+				var redir = "display?logbook="+"${logbookName}";
+            	window.location.replace(redir);
+        	});
+        }
+    }
+
+</script>
+<script type="text/javascript" charset="utf-8">
 	function getLogIDs() {
 		var logbooks="";
 		$.ajaxSetup({async: false});
@@ -337,6 +396,7 @@ jQuery.ajax({
     var tableWidth;	
     var oT;
 	var RCFiltered;
+	var params={};
 
 	/* Formatting function for row details */
 	function formatDetails(d) {
@@ -490,7 +550,7 @@ jQuery.ajax({
 	}
 
 	function expandAll() {
-	    $('#elisatable tbody tr[role="row"] td:not(.tdDate)').each( function() {
+	    $('#elisatable tbody tr td:not(.tdDate)').each( function() {
 	        var tr = $(this).parents('tr');
 	        if(!tr.hasClass("shown")) {
 	        	$( this ).click();
@@ -499,7 +559,7 @@ jQuery.ajax({
 	}
     
     function collapseAll(){
-    	$('#elisatable tbody tr[role="row"] td:not(.tdDate)').each( function() {
+    	$('#elisatable tbody tr td:not(.tdDate)').each( function() {
 	        var tr = $(this).parents('tr');
 	        if(tr.hasClass("shown")) {
 	        	$( this ).click();
@@ -515,13 +575,13 @@ jQuery.ajax({
             $('#hideRCBtn span').text("Hide RunControl")
         } else {
             RCFiltered = true;
-            $('#elisatable').dataTable().fnFilter(
+            $('#elisatable').DataTable().fnFilter(
                 "^((?!RunControl Message).)*$",
                 9, // index 9 -reference the Message Type column, regardless of hidden columns
                 true,
                 false
             );
-            $('#elisatableThread').dataTable().fnFilter(
+            $('#elisatableThread').DataTable().fnFilter(
                 "^((?!RunControl Message).)*$",
                 9, // index 9 -reference the Message Type column, regardless of hidden columns
                 true,
@@ -713,13 +773,52 @@ jQuery.ajax({
     }};
 	$.fn.dataTable.ext.buttons.reload = {
     	action: function ( e, dt, node, config ) {
-			oTable.ajax.url("entries2json.htm?view_type=flat&fetch=all&clientlogbook="+"${logbookName}").load();
-			setTimeout(function(){ oTableThread.ajax.url("entries2json.htm?view_type=thread&fetch=all&clientlogbook="+"${logbookName}").load(); },1000 );
 			$("#daterange").prop("selectedIndex", 0);
-			window.history.pushState(null,null,"display?logbook="+"${logbookName}");
+			$("#SBfetch").val('');
+			$("#SBfetchfrom").val('');
+			$("#SBfetchto").val('');
+			$("#SBmessagetype").val('');
+			$('#elisatable').DataTable().searchBuilder.rebuild();
+			$("#SBoptval0").val('');$("#SBoptval1").val('');
+			loadDT();
     }};
 
+	function loadDT() {
+		//Build the object to pass the request parameters to ajax call
+		var params={};
+		params['clientlogbook'] = "${logbookName}";
+		params['messagetype'] = null;
+		params['fetch'] = null;
+		var presetdate = $("#daterange option:selected").val();  //entries from last *
+		if(presetdate) {
+			params['fetch'] = presetdate;
+			$("#SBfetch").val(presetdate);
+			params['fetchfrom'] = null;
+			params['fetchto'] = null;
+			params['messagetype'] = null;
+		}
+		if($("#SBfetchfrom").val().length !==0 && $("#SBfetchto").val().length !==0) {
+			params['fetchfrom'] = $("#SBfetchfrom").val();
+			params['fetchto'] = $("#SBfetchto").val();
+			params['fetch'] = $("#SBfetch").val('');
+			$("#daterange").prop("selectedIndex", 0);
+		}
+		if($("#SBmessagetype").val().length !==0) {
+			params['messagetype'] = $("#SBmessagetype").val();
+		}
+		$(".customMTOption option:selected").each(function(idx) {
+			if($(this).val().length !==0 && $(this).val()!="Value") {
+				params['optval'+idx] = $(this).val();
+				$("#SBoptval"+idx).val($(this).val());
+			}
+		});
+		//console.log(params);
+		oTable.ajax.reload();oTable.clear().draw();
+		setTimeout(function(){ oTableThread.ajax.reload(); },500 );
+	}
 	$(document).ready(function() {
+		//to format the date and time in the search builder condition
+		$.fn.dataTable.moment('YYYY-MM-DD HH:mm');
 		//this is to apply ellipsis rendered and joining columns renderer
 		$.fn.dataTable.render.multi = function(renderArray) {
 			return function(d, type, row, meta) {
@@ -729,7 +828,6 @@ jQuery.ajax({
 				return d;
 			}
 		}
-
 		$.fn.dataTable.render.threads = function ( ) {
     		return function ( data, type, row ) {
     			if(row[1]!=0)
@@ -737,11 +835,14 @@ jQuery.ajax({
 				else
 					return row[8];
     	}}
-
 		$.fn.dataTable.render.textashtml = function ( ) {
     		return function ( data, type, row ) {
     			return $("<div/>").html(data).text();
     	}}
+		$.fn.dataTable.render.entryIdURL = function () {
+			return  function ( data, type, row ) {
+				let link="display/"+row[4]+window.location.search; return "<a href='' onClick=\"window.open('"+link+"');return false\">"+row[5]+"</a>";
+			}}
 
 		var $tabs = $("#tabs").tabs( {
 			fillSpace: true,
@@ -760,24 +861,24 @@ jQuery.ajax({
 		//add row under the header with columns filter
 		$('#elisatable thead tr').clone(true).appendTo( '#elisatable thead' );
 		$('#elisatable thead tr:eq(1) th').each( function (i) {
-				$(this).addClass("thcolfilter");
-				var title = $(this).text();
-				if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
-				if(i==3) {
-					$(this).css('background-color','white');
-					$(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey;">Reset</a>');
+			$(this).addClass("thcolfilter");
+			var title = $(this).text();
+			if(i<3) $(this).html('<input type="text" class="inputcolfilter" />');
+			if(i==3) {
+				$(this).css('background-color','white');
+				$(this).html('<input type="text" class="inputcolfilter" style="display:none" /><a id="resetFilters" title="Reset all filters" style="color: grey;">Reset</a>');
+			}
+			else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
+			$('input', this).on('keyup change', function () {
+				if (oTable.column(i).search() !== this.value) {
+					oTable
+							.column(i)
+							//enable regex
+							.search(this.value, true, false)
+							.draw();
 				}
-				else $(this).html('<input type="text" class="inputcolfilter" placeholder="Search ' + title + '" />');
-				$('input', this).on('keyup change', function () {
-					if (oTable.column(i).search() !== this.value) {
-						oTable
-								.column(i)
-								//enable regex
-								.search(this.value, true, false)
-								.draw();
-					}
-				});
-    	});
+			});
+		});
 		//add row under the header with columns filter
 		$('#elisatableThread thead tr').clone(true).appendTo( '#elisatableThread thead' );
 		$('#elisatableThread thead tr:eq(1) th').each( function (i) {
@@ -799,10 +900,46 @@ jQuery.ajax({
 		$('#resetFilters').click(function(){ oTable.search( '' ).columns().search( '' ).draw(); $('thead input').val(''); return false; });
 		$('#resetFiltersTh').click(function(){ oTableThread.search( '' ).columns().search( '' ).draw(); $('thead input').val(''); return false; });
 
+		var saalllist="${salist}";
+		saalllist=saalllist.toString().slice(1,saalllist.length-1); //remove []
+		var lineSA = saalllist.toString().split(',');  // Split into lines
+
 		oTable = $('#elisatable').DataTable({
-			dom : '<"H"B<"toolbarFetchEntries">fpli>rt<"F">',
+			dom : '<"H"B<"toolbarFetchEntries">fpli>rt<"F">Q',
 			ajax: {
 				url: 'entries2json.htm?view_type=flat',
+				/*data: function(d) {
+					/*d.clientlogbook="${logbookName}";
+					d.fetch=params.fetch;
+					d.fetchfrom=params.fetchfrom;
+					d.fetchto=params.fetchto;
+					d.messagetype=params.messagetype;
+					d.optval0=params.optval0;
+					d.optval1=params.optval1;*/
+					/*d.clientlogbook="${logbookName}";
+					d.fetch=$("#SBfetch").val(),
+							d.messagetype=$("#SBmessagetype").val();
+					d.fetchfrom=$("#SBfetchfrom").val();
+					d.fetchto=$("#SBfetchto").val();*/
+					/*fetch:params.fetch,
+					messagetype:params.messagetype,
+					fetchfrom:params.fetchfrom,
+					fetchto:params.fetchto
+					optval0:params.optval0,
+					optval1:params.optval1*/
+				//},
+				//data:function(d) { GetParams() },
+				data: function(d) {
+					return $.extend({},d,{
+					clientlogbook:"${logbookName}",
+					fetch:$("#SBfetch").val(),
+					messagetype:$("#SBmessagetype").val(),
+					fetchfrom:$("#SBfetchfrom").val(),
+					fetchto:$("#SBfetchto").val(),
+					optval0:$("#SBoptval0").val(),
+					optval1:$("#SBoptval1").val()
+					});
+				},
 				dataSrc: ''
 			},
 			processing: true,
@@ -816,41 +953,562 @@ jQuery.ajax({
 			autoWidth : false,
 			language : {
 				search : "Search all cols:",
+				searchBuilder: {
+					data: 'Column',
+					title: {
+								0: 'Advanced search (choose first Date_Time)',
+								_: 'Advanced search (%d)'
+							},
+					add: 'Add filter'
+					},
 				paginate: {
 					first:    '&lt;&lt;',   //<<
 					previous: '&lt;',       //<
 					next:     '&gt;',       //>
-					last:     '&gt;&gt;' }}, //>>
+					last:     '&gt;&gt;'    //>>
+				}
+			},
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
-				{ targets: [ 0,1,2,4,6 ], visible: false },
-				{ targets: [ 0,1,2], "className": "noVis"},
+				{ targets: [ 0,1,2], visible: false, "className": "noVis"},
 				//details +/-
 				{ targets: [ 3 ], "width": "2%", "className":"noVis tdIcon details-control" },
 				//entryID
-				{ targets: [ 4 ], "width": "5%" },
+				{ targets: [ 4 ], visible:false, "width": "5%" },
 				//Date&Time
-				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", render: function ( data, type, row )
-					{let link="display/"+row[4]+window.location.search; return "<a href='' onClick=\"window.open('"+link+"');return false\">"+row[5]+"</a>"}
-				},
+				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", searchBuilder: {defaultCondition: "between"},render: $.fn.dataTable.render.entryIdURL()},
 				//status
-				{ targets: [ 6 ], "width": "5%" },
+				{ targets: [ 6 ], visible:false, "width": "5%" },
 				//Author
 				{ targets: [ 7 ], "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Subject
-				{ targets: [ 8 ], "width": "15%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
+				{ targets: [ 8 ], type: 'stringTxtSbj', "width": "15%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
 				//Message Type
-				{ targets: [ 9 ], "width": "10%", "className":"nowrap"},
+				{ targets: [ 9 ], type: 'stringMT', "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "="}},
 				//System Affected
-				{ targets: [ 10 ], "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 10 ], type: 'stringSA', "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className": "nowrap",
+				{ targets: [ 11 ], type: 'stringTxtSbj', "width": "20%", "className": "nowrap",
 					render: $.fn.dataTable.render.multi([
 						$.fn.dataTable.render.textashtml(),
-						//$.fn.dataTable.render.text(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
-					])}
+					])},
+				{ targets: [ 12 ], visible:false, "width": "5%" }
 			],
+			searchBuilder: {
+					columns: [4,5,6,7,8,9,10,11,12],
+					greyscale: true,
+					conditions:{
+						moment:{
+							//remove some conditions for date_time
+							'!between': null,	// "Not Between"
+							'!=': null,			// "Not"
+							'null': null,		// "Empty"
+							'!null': null,		// "Not Empty"
+							'<': null,			// "before"
+							'>': null,			// "after"
+							'=': null,			// equals
+							'between':{
+								init: function (that, fn, preDefined = null) {
+									let searchDelay = that.s.dt.settings()[0].searchDelay;
+									var els = [
+										$('<input/>')
+												.addClass(that.classes.value)
+												.addClass(that.classes.input)
+												.dtDateTime({
+													prependTo: 'input',
+													format: that.s.dateFormat ? that.s.dateFormat : undefined
+												})
+												.on('change', function () {
+													$('#SBfetchfrom').val($(this).val());
+													fn(that, this);
+												}),
+										$('<span>')
+												.addClass(that.classes.joiner)
+												.html("and"),
+										$('<input/>')
+												.addClass(that.classes.value)
+												.addClass(that.classes.input)
+												.dtDateTime({
+													prependTo: 'input',
+													format: that.s.dateFormat ? that.s.dateFormat : undefined
+												})
+												.on('change', function () {
+													$('#SBfetchto').val($(this).val());
+													loadDT();
+													fn(that, this);
+												}),
+									];
+									// If there are and preDefined values then add them
+									if (preDefined !== null && preDefined.length > 0) {
+										els[0].val(preDefined[0]);
+										els[2].val(preDefined[1]);
+									}
+									// This is add responsive functionality to the logic button without redrawing everything else
+									that.s.dt.one('draw.dtsb', () => {
+										that.s.topGroup.trigger('dtsb-redrawLogic');
+									});
+									return els;
+								},
+								//do not compare, just display the entries
+								search: function (value, comparison) {
+									return value;
+								}
+							}
+						},
+						//custom type for MT to be able to overwrite the equal condition only for that column
+						stringMT: {
+							'=': {
+								conditionName: 'Equals',
+								init: function (that, fn, preDefined = null,array = false) {
+										let column = that.dom.data.children('option:selected').val();
+										let indexArray = that.s.dt.rows().indexes().toArray();
+										let settings = that.s.dt.settings()[0];
+										that.dom.valueTitle.prop('selected', true);
+										// Declare select element to be used with all of the default classes and listeners.
+										let el =
+											$('<select/>')
+												.addClass(that.classes.value)
+												.addClass(that.classes.dropDown)
+												.addClass(that.classes.italic)
+												.addClass(that.classes.greyscale)
+												.addClass(that.classes.select)
+												.append(that.dom.valueTitle)
+												.on('change.dtsb', function() {
+													$('#SBmessagetype').val($(this).val());
+													//clean existing selects and hidden input
+													let optionsMT = document.querySelectorAll('.customMTOption');
+													optionsMT.forEach(box => { box.remove(); });
+													let attribs	= getL1AttrByMT($('#SBmessagetype').val());
+													attribs.forEach( function (item) {
+														let arrayoptVal = getL1ValuesByMT(item,$('#SBmessagetype').val())
+															let op = $('<select/>')
+																.addClass("customMTOption")
+																.addClass(that.classes.value)
+																.addClass(that.classes.dropDown)
+																.addClass(that.classes.italic)
+																.addClass(that.classes.greyscale)
+																.addClass(that.classes.select)
+																.on('change.dtsb', function () {
+																	loadDT();
+																	fn(that, this);
+																});
+														var x = document.createElement('option');
+														var y = document.createTextNode('Value');
+														x.append(y);
+														op.append(x);
+														for (var i = 0; i < arrayoptVal.length; i++) {
+															var ab = TrimString(arrayoptVal[i]); //remove spaces
+															var o = document.createElement('option');
+															var m = document.createTextNode(ab);
+															o.appendChild(m);
+															op.append(o);
+														}
+														that.dom.inputCont.append(op);
+
+													});
+													if ($('#SBfetchto').val()!="" && $('#SBfetchto').val()!=null) {
+														loadDT();
+													}
+													fn(that, this);
+												});
+										let added = [];
+										let options = [];
+										// Add all of the options from the table to the select element.
+										// Only add one option for each possible value
+										for (let index of indexArray) {
+											let filter = settings.oApi._fnGetCellData(
+													settings, index, column, typeof that.c.orthogonal === 'string' ?
+															that.c.orthogonal :
+															that.c.orthogonal.search
+											);
+											let value = {
+												filter: typeof filter === 'string' ?
+														filter.replace(/[\r\n\u2028]/g, ' ') : // Need to replace certain characters to match search values
+														filter,
+												index,
+												text: settings.oApi._fnGetCellData(
+														settings,
+														index,
+														column,
+														typeof that.c.orthogonal === 'string' ?
+																that.c.orthogonal :
+																that.c.orthogonal.display
+												)
+											};
+											// Function to add an option to the select element
+											let addOption = (filt, text) => {
+												if (that.s.type.includes('html') && filt !== null && typeof filt === 'string') {
+													filt.replace(/(<([^>]+)>)/ig, '');
+												}
+												// Add text and value, stripping out any html if that is the column type
+												let opt = $('<option>', {
+													type: Array.isArray(filt) ? 'Array' : 'String',
+													value: filt
+												})
+														.data('sbv', filt)
+														.addClass(that.classes.option)
+														.addClass(that.classes.notItalic)
+														// Have to add the text this way so that special html characters are not escaped - &amp; etc.
+														.html(
+																typeof text === 'string' ?
+																		text.replace(/(<([^>]+)>)/ig, '') :
+																		text
+														);
+												let val = opt.val();
+												// Check that this value has not already been added
+												if (added.indexOf(val) === -1) {
+													added.push(val);
+													options.push(opt);
+													if (preDefined !== null && Array.isArray(preDefined[0])) {
+														preDefined[0] = preDefined[0].sort().join(',');
+													}
+													// If this value was previously selected as indicated by preDefined, then select it again
+													if (preDefined !== null && opt.val() === preDefined[0]) {
+														opt.prop('selected', true);
+														el.removeClass(that.classes.italic);
+														that.dom.valueTitle.removeProp('selected');
+													}
+												}
+											};
+											addOption(value.filter, Array.isArray(value.text) ? value.text.join(', ') : value.text);
+										}
+										options.sort((a, b) => {
+												if (a.val() < b.val()) {
+													return -1;
+												}
+												else if (a.val() > b.val()) {
+													return 1;
+												}
+												else {
+													return 0;
+												}
+										});
+										for (let opt of options) {
+											el.append(opt);
+										}
+										return el;
+								},
+								inputValue: $.fn.dataTable.Criteria.inputValueSelect,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidSelect,
+								search: function ( value, comparison) {
+									return value === comparison[0];
+								}
+							},
+							//add regex search condition
+							'regex': {
+								conditionName: 'Matches Regex',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function (value, regex) {
+									var reg = new RegExp(regex, 'g');
+									return reg.test(value);
+								}
+							}
+						},
+						//custom type for SA, as the string specific criteria are not good
+						stringSA: {
+							'=': {
+								conditionName: 'Equals',
+								init: function(that, fn, preDefined = null) {
+									let added = [];
+									let el = $('<select multiple="multiple"/>');
+									// Set necessary listener to trigger search
+									el.on('change', function() { fn(that, el); });
+									for (var i = 0; i < lineSA.length; i++) {
+										var sa = TrimString(lineSA[i]); //remove spaces
+										// Extract the relevant data
+										let value = {
+											filter: sa,
+											text: sa
+										};
+										// If we have not already added this value
+										if (added.indexOf(value.filter) === -1) {
+											// Create the option to add to the select 2 element
+											let opt = $('<option>', { text : value.text, value : value.filter })
+													.addClass(that.classes.option)
+													.addClass(that.classes.italic);
+											$(el).append(opt);
+											// Take note of the filter value so we do not add it again
+											added.push(value.filter);
+											if (preDefined !== null && Array.isArray(preDefined[0])) {
+												preDefined[0] = preDefined[0].sort().join(',');
+											}
+											// Check if it is preDefined and if so select it
+											if (preDefined !== null) {
+												var lineArrayALL = preDefined.toString().split(',');  // Split into lines
+												for (var i = 0; i < lineArrayALL.length; i++) {
+													var sa = TrimString(lineArrayALL[i]); //remove spaces
+													if (opt.val() === sa) {
+														opt.attr('selected', true);
+													}
+												}
+											}
+										}
+									}
+									// Trigger select on the select element when it is inserted into the dom
+									$(el).on('dtsb-inserted', function(){
+										$(el).multiselect({
+											noneSelectedText : 'Value',
+											selectedList : 3,
+											position: {
+												my: 'left bottom',
+												at: 'left top'
+											},
+											minWidth: 1000
+										});
+									})
+									return el;
+								},
+								inputValue: function (el) {
+									let values = [];
+									for (let element of el) {
+										values.push($(element).val());
+									}
+									return values;
+								},
+								isInputValid: function (el, that) {
+									// If no options have been selected, or one has but it has no value then do not include the criteria
+									if ( $(el[0]).has('option:selected').length < 1 ||
+											(
+													$(el[0]).has('option:selected').length === 1 &&
+													$($(el[0]).children('option:selected')[0]).text().length === 0
+											)
+									) {
+										return false;
+									}
+									return true;
+								},
+								search: function ( value, comparison) {
+									//add space after each comma when multiple SA are selected, else the string comparison is not working
+									const spaced = comparison.toString().replaceAll(',', ', ');
+									return value === spaced.toString();
+								}
+							},
+							'contains': {
+								conditionName: 'Contains',
+								init: function(that, fn, preDefined = null) {
+										let added = [];
+										let el = $('<select multiple="multiple"/>');
+										// Set necessary listener to trigger search
+										el.on('change', function() { fn(that, el); });
+										for (var i = 0; i < lineSA.length; i++) {
+											var sa = TrimString(lineSA[i]); //remove spaces
+											// Extract the relevant data
+											let value = {
+												filter: sa,
+												text: sa
+											};
+											// If we have not already added this value
+											if (added.indexOf(value.filter) === -1) {
+												// Create the option to add to the select 2 element
+												let opt = $('<option>', { text : value.text, value : value.filter })
+														.addClass(that.classes.option)
+														.addClass(that.classes.italic);
+												$(el).append(opt);
+												// Take note of the filter value so we do not add it again
+												added.push(value.filter);
+												if (preDefined !== null && Array.isArray(preDefined[0])) {
+													preDefined[0] = preDefined[0].sort().join(',');
+												}
+												// Check if it is preDefined and if so select it
+												if (preDefined !== null) {
+													var lineArrayALL = preDefined.toString().split(',');  // Split into lines
+													for (var i = 0; i < lineArrayALL.length; i++) {
+														var sa = TrimString(lineArrayALL[i]); //remove spaces
+														if (opt.val() === sa) {
+															opt.attr('selected', true);
+														}
+													}
+												}
+											}
+										}
+										// Trigger select on the select element when it is inserted into the dom
+										$(el).on('dtsb-inserted', function(){
+											$(el).multiselect({
+												noneSelectedText : 'Value',
+												selectedList : 3,
+												position: {
+													my: 'left bottom',
+													at: 'left top'
+												},
+												minWidth: 1000
+											});
+										})
+										return el;
+									},
+								inputValue: function (el) {
+									let values = [];
+									for (let element of el) {
+										values.push($(element).val());
+									}
+									return values;
+								},
+								isInputValid: function (el, that) {
+									// If no options have been selected, or one has but it has no value then do not include the criteria
+									if ( $(el[0]).has('option:selected').length < 1 ||
+											(
+													$(el[0]).has('option:selected').length === 1 &&
+													$($(el[0]).children('option:selected')[0]).text().length === 0
+											)
+									) {
+										return false;
+									}
+									return true;
+								},
+								search: function ( value, comparison) {
+									var returnsearch=false;
+									var lineArrayALL = comparison.toString().split(',');  // Split into lines
+									for (var i = 0; i < lineArrayALL.length; i++) {
+										var sa = TrimString(lineArrayALL[i]); //remove spaces
+										if(value.includes(sa)) {
+											returnsearch = true;
+										}
+									}
+									return returnsearch;
+									//return value.includes(comparison[0][i]);
+								}
+							}
+			},
+						stringTxtSbj:{
+							//change Equals and Not as they fill in select dropdown with all values from table
+							//this can be problematic for performance and not really useful
+							'=': {
+								conditionName: 'Equals',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function ( value, comparison) {
+									return value === comparison[0];
+								}
+							},
+							'!=': {
+								conditionName: 'Not',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.inputValueInput,
+								search: function ( value, comparison) {
+									return value !== comparison[0];
+								},
+							},
+							'starts': {
+								conditionName: 'Starts With',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function ( value, comparison) {
+									return value.toLowerCase().indexOf(comparison[0].toLowerCase()) === 0;
+								},
+							},
+							'!starts': {
+								conditionName: 'Does Not Start With',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function ( value, comparison) {
+									return value.toLowerCase().indexOf(comparison[0].toLowerCase()) !== 0;
+								},
+							},
+							'contains': {
+								conditionName: 'Contains',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function ( value, comparison) {
+									return value.toLowerCase().includes(comparison[0].toLowerCase());
+								},
+							},
+							// eslint-disable-next-line sort-keys
+							'!contains': {
+								conditionName: 'Does Not Contain',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function ( value, comparison) {
+									return !value.toLowerCase().includes(comparison[0].toLowerCase());
+								},
+							},
+							'ends': {
+								conditionName: 'Ends With',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function ( value, comparison) {
+									return value.toLowerCase().endsWith(comparison[0].toLowerCase());
+								},
+							},
+							// eslint-disable-next-line sort-keys
+							'!ends': {
+								conditionName: 'Does Not End With',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function ( value, comparison) {
+									return !value.toLowerCase().endsWith(comparison[0].toLowerCase());
+								},
+							},
+							'null': {
+								conditionName: 'Empty',
+								init: $.fn.dataTable.Criteria.initNoValue,
+								inputValue() {
+									return;
+								},
+								isInputValid() {
+									return true;
+								},
+								search: function ( value ) {
+									return value === null || value === undefined || value.length === 0;
+								},
+							},
+							'!null': {
+								conditionName: 'Not Empty',
+								init: $.fn.dataTable.Criteria.initNoValue,
+								inputValue() {
+									return;
+								},
+								isInputValid() {
+									return true;
+								},
+								search: function ( value ) {
+									return !(value === null || value === undefined || value.length === 0);
+								},
+							},
+							//add regex search condition for columns type string
+							'regex': {
+								conditionName: 'Matches Regex',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function (value, regex) {
+									var reg = new RegExp(regex, 'g');
+									return reg.test(value);
+								}
+							},
+						},
+						string:{
+							//add regex search condition for columns type string
+							'regex': {
+								conditionName: 'Matches Regex',
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+								search: function (value, regex) {
+									var reg = new RegExp(regex, 'g');
+									return reg.test(value);
+								}
+							},
+						},
+						//for EntryID column equals condition show input field instead of select with all ids
+						num: {
+							'=':{
+								init: $.fn.dataTable.Criteria.initInput,
+								inputValue: $.fn.dataTable.Criteria.inputValueInput,
+								isInputValid: $.fn.dataTable.Criteria.isInputValidInput
+							}
+						}
+					}
+				},
 			buttons: [
 				{
 				extend: 'colvis', className: 'tableButton',
@@ -873,10 +1531,11 @@ jQuery.ajax({
 					extend: 'reload', className: 'tableButton',
 					tag: 'img',
 					attr: {src: 'images/refresh.png', height: '22px;'},
-					titleAttr: 'Reload data table'
+							titleAttr: 'Reload default data table and remove all filters'
+
 				}
 			],
-			scrollY: $(window).height() - 200,
+			scrollY: $(window).height() - 220,
 			scrollX: false,
 			fixedHeader:false,
 			//the filters and info panels are not shrinking when rows<rows/page
@@ -895,13 +1554,58 @@ jQuery.ajax({
 			stateLoadCallback: function (settings) {
 				var data = localStorage.getItem('DataTables_F_'+window.location.pathname);
 				return JSON.parse(data);
-			}
+			},
+			stateLoadParams: function(settings, data) {
+				for (i = 0; i < data.columns["length"]; i++) {
+					var col_search_val = data.columns[i].search.search;
+					if (col_search_val != "") {
+						$("input", $("thead tr:eq(1) th")[i]).val(col_search_val);
+					}
+				}
+			},
 		});
-
+		oTable.on( 'xhr', function ( e, settings, json ) {
+			console.log( 'Ajax event occurred. settings data params: ', settings.ajax.data() );
+		} );
+		$(document).on('click','#buttonFetch',function () {
+			$("#SBfetchfrom").val('');
+			$("#SBfetchto").val('');
+			$("#SBmessagetype").val('');
+			$("#SBfetch").val($("#daterange option:selected").val());
+			$("#SBoptval0").val('');$("#SBoptval1").val('');
+			loadDT();
+		});
+		$(document).on('mouseup','button.dtsb-clearAll',function(){
+			//console.log("clear All SB");
+			$("#SBfetch").val('');
+			$("#SBfetchfrom").val('');
+			$("#SBfetchto").val('');
+			$("#SBmessagetype").val('');
+			$("#SBoptval0").val('');$("#SBoptval1").val('');
+			$('#elisatable').DataTable().searchBuilder.rebuild();
+			loadDT();
+		});
 		 oTableThread = $('#elisatableThread').DataTable({
 			dom : '<"H"Bfpli>rt<"F">',
 			ajax: {
-				url: 'entries2json.htm?view_type=thread',
+				url: "entries2json.htm?view_type=thread",
+				data: function(d) {
+				/*	d.clientlogbook="${logbookName}";
+					d.fetch=$("#SBfetch").val(),
+					d.messagetype=$("#SBmessagetype").val();
+					d.fetchfrom=$("#SBfetchfrom").val();
+					d.fetchto=$("#SBfetchto").val();
+				*/
+				return $.extend({},d,{
+					clientlogbook:"${logbookName}",
+					fetch:$("#SBfetch").val(),
+					messagetype:$("#SBmessagetype").val(),
+					fetchfrom:$("#SBfetchfrom").val(),
+					fetchto:$("#SBfetchto").val(),
+					optval0:$("#SBoptval0").val(),
+					optval1:$("#SBoptval1").val()
+				});
+				},
 				dataSrc: ''
 			},
 			processing: true,
@@ -948,7 +1652,8 @@ jQuery.ajax({
 				//System Affected
 				{ targets: [ 10 ], "width": "10%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) }
+				{ targets: [ 11 ], "width": "20%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) },
+				{ targets: [ 12 ], visible:false, "width": "5%" }
 			],
 			 buttons: [{
 				extend: 'colvis', className: 'tableButton',
@@ -979,7 +1684,15 @@ jQuery.ajax({
 			stateLoadCallback: function (settings) {
 				var data = localStorage.getItem('DataTables_TH_'+window.location.pathname);
 				return JSON.parse(data);
-			}
+			},
+			 stateLoadParams: function(settings, data) {
+				 for (i = 0; i < data.columns["length"]; i++) {
+					 var col_search_val = data.columns[i].search.search;
+					 if (col_search_val != "") {
+						 $("input", $("thead tr:eq(1) th")[i]).val(col_search_val);
+					 }
+				 }
+			 },
 		});
 
 		//remove from save state the hidden columns filters that were maybe set before
@@ -1027,9 +1740,9 @@ jQuery.ajax({
 		}
 
 		$(window).resize( function () {
-			if (parseInt($('#elisatable').css('height')) >= $(window).height() - 200) {
-                $('.dataTables_scrollBody').css('height', ($(window).height() - 200));
-                $('.dataTables_scrollBody').css('max-height', ($(window).height() - 200));
+			if (parseInt($('#elisatable').css('height')) >= $(window).height() - 220) {
+                $('.dataTables_scrollBody').css('height', ($(window).height() - 220));
+                $('.dataTables_scrollBody').css('max-height', ($(window).height() - 220));
             }
 			//get only the visible dataTable that got initialised
 			$.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
@@ -1086,7 +1799,7 @@ jQuery.ajax({
 		$("div.toolbarFetchEntries").html("\
 			<label>Entries from last: </label>\
 			<select id=\"daterange\" name=\"daterange\">\
-			<option>None</option>\
+			<option>Default</option>\
 			<option>1 day</option>\
 			<option>1 week</option>\
 			<option>2 weeks</option>\
@@ -1094,10 +1807,7 @@ jQuery.ajax({
 			<option>3 months</option>\
 			<option>6 months</option>\
 			<option>12 months</option></select>\
-			<input type='button' class='tableButton' height='28px;' value='Fetch' title='Fetch entries. Default data table is from the last 6 months or last 500 entries' \
-		        onclick='oTable.ajax.url(\"entries2json.htm?view_type=flat&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\").load();\
-		        setTimeout(function() { oTableThread.ajax.url(\"entries2json.htm?view_type=thread&fetch=\"+$(\"#daterange option:selected\").text()+\"&clientlogbook="+"${logbookName}"+"\").load(); },1000);\
-				window.history.pushState(null,null,\"display?logbook="+"${logbookName}"+"\"); '/>");
+			<input type='button' class='tableButton' id='buttonFetch' height='28px;' value='Fetch' title='Fetch entries. Default data table is from the last 6 months or last 500 entries' />");
 
 		/* Add event listener for opening and closing details
 		 * Note that the indicator for showing which row is open is not controlled by DataTables,
@@ -1125,31 +1835,26 @@ jQuery.ajax({
 		//do not turn all images in buttons
 		//$("input:image").button();
 		$(".tableButton").button();
-        
         $("#selectboxMT").multiselect({
         	selectedList : 4,
 			noneSelectedText : 'Select filter'
 		});
-
         $("#selectboxMT-NC").multiselect({
         	multiple: false,
             header: "Choose one",
             selectedList: 1,
 			noneSelectedText : 'Choose one'
 		});
-
         $("#selectboxSA").multiselect({
 			noneSelectedText : 'Select filter',
 			selectedList : 4,
 			minWidth: 1000
 		});
-
 		$("#selectboxSA-NC").multiselect({
 			noneSelectedText : 'Choose one or more',
 			selectedList : 4,
 			minWidth: 1000
 		});
-
 		$("#insertSA").multiselect({ 
 			noneSelectedText : 'Select system affected',			
 			selectedList : 4,
@@ -1294,9 +1999,9 @@ jQuery.ajax({
 							saving_record = 0; //Reset variable to allow record update
 						},
 						error: function (xhr, statusText, err) {
-							console.log("Error:" + xhr.status);
-							console.log("Error response text =" + xhr.responseText);
-							console.log("err: " + err);
+							//console.log("Error:" + xhr.status);
+							//console.log("Error response text =" + xhr.responseText);
+							//console.log("err: " + err);
 							$('#error_upload').html(xhr.responseText);
 							$('#error_upload').show();
 							saving_record = 0; //Reset variable to allow record update in case of error
@@ -1328,7 +2033,6 @@ function messEdit(messID) {
 		win.focus();
 	} else alert("Please specify a valid message ID");
 }
-
 function messCollapse(emt) {
 	var tr = $(emt).parents('tr').prev();
 	var row = oTable.row( tr );
@@ -1338,7 +2042,6 @@ function messCollapse(emt) {
 		row.child.hide();
 	}
 }
-
 $(function() {
 	var dates = $( "#from, #to" ).datepicker({
 	    dateFormat: "yy-mm-dd",
@@ -1371,9 +2074,7 @@ $(function() {
 	});
  });
 
-function refreshSA4MT (mt)
-{
-
+function refreshSA4MT (mt) {
 	/* query db to get SA for a certain MT */
 	var saSEL="";
 	var saALL="";

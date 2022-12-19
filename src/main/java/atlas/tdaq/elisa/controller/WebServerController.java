@@ -56,6 +56,7 @@ public class WebServerController {
 
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
+    private Hashtable<String, List<Entry>> userSearchList = new Hashtable<String, List<Entry>>();
 
     private Integer target = 1;
     private final static String DEFAULT_LOGBOOK_NAME ="ATLAS";
@@ -937,7 +938,7 @@ public class WebServerController {
 
         try {
             List<Entry> entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
-            this.userDefaultList.put(SecurityContextHolder.getContext().getAuthentication().getName(), entrList);
+            this.userSearchList.put(SecurityContextHolder.getContext().getAuthentication().getName(), entrList);
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, erDAE.getMessage(), erDAE);
@@ -1082,14 +1083,31 @@ public class WebServerController {
      */
     @RequestMapping(value = "entries2json.htm", method = RequestMethod.GET)
     public @ResponseBody
-    List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type, @RequestParam(value = "fetch", required = false) String fetch, @RequestParam(value = "clientlogbook", required = false) String clientlogbook) throws ServletException, IOException, ParseException {
+    List<Object> entries2json(HttpServletRequest request, @RequestParam("view_type") String view_type, @RequestParam(value = "clientlogbook", required = false) String clientlogbook) throws ServletException, IOException, ParseException {
         logger.trace("getEntries on view: " + view_type + " " + (new Date()).toString());
 
         String username = (String) request.getAttribute("username");
-
+        String fetch = request.getParameter("fetch");
+        String fetchfrom = request.getParameter("fetchfrom");
+        String fetchto = request.getParameter("fetchto");
+        String messagetype = request.getParameter("messagetype");
+        List<String> optValue = new ArrayList<String>();
+        List<String> parameterNamesList = Collections.list(request.getParameterNames());
+        for (String s : parameterNamesList) {
+            //logger.debug(s);
+            if (s.startsWith("optval")) {
+                logger.debug(request.getParameter(s));
+                //String opt=s+"="+request.getParameter(s);
+                optValue.add(request.getParameter(s));
+            }
+        }
         List<Entry> locallist = new ArrayList<Entry>();
         List<Entry> entrList = new ArrayList<Entry>();
-        if (this.userDefaultList.containsKey(username)) {
+        if(this.userSearchList.containsKey(username)){
+            locallist.addAll((List<Entry>) this.userSearchList.get(username.toString()));
+        }
+        else if (this.userDefaultList.containsKey(username)) {
+            logger.info("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
             if(fetch!=null) {
                 if(fetch.contains("month")) {
                     messageDAO.addFilter("lastXmonths", Integer.parseInt(fetch.split(" ")[0]));
@@ -1103,7 +1121,25 @@ public class WebServerController {
                     messageDAO.addFilter("lastXweeks", Integer.parseInt(fetch.split(" ")[0]));
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
                 }
-                else if (fetch.contains("all") || fetch.contains("None")) {
+                else if (fetchfrom!=null && fetchfrom != "") {
+                    logger.info("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
+                    messageDAO.addFilter(fetchfrom, fetchto);
+                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
+                }
+                else if (fetch.equals("Default") && messagetype!=null && messagetype!="" && optValue!=null && optValue.size()!=0) {
+                    messageDAO.addFilter("Default",6);
+                    String[] mt = new String[]{messagetype};
+                    messageDAO.addFilter("messType",mt);
+                        for (String item : optValue) {
+                            if(item !="") {
+                                String optName = configDAO.getOptionAttrName(messagetype, item, null);
+                                logger.debug(optName);
+                                messageDAO.addFilter("opt_attr", optName+"="+item);
+                            }}
+                    entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
+                }
+                else {//if (fetch.contains("Default") /*&& (fetchfrom==null || fetchfrom == "")*/) {
+                    logger.info("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
                     entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
                 }
                 this.userDefaultList.put(username, entrList);
@@ -1136,7 +1172,8 @@ public class WebServerController {
                             one.getSubject(),            //8
                             one.getMessageType(),        //9
                             one.getSystemAffected(),    //10
-                            one.getBody()                //11
+                            one.getBody(),               //11
+                            one.getUsername()           //12
                     };
                     entrObjList.add(oneObj);
             }
@@ -1205,7 +1242,8 @@ public class WebServerController {
                                     one.getSubject(),            //8
                                     one.getMessageType(),        //9
                                     one.getSystemAffected(),    //10
-                                    one.getBody()                //11
+                                    one.getBody(),              //11
+                                    one.getUsername()           //12
                             };
                             entrObjList.add(oneObj);
                     }
@@ -1224,6 +1262,8 @@ public class WebServerController {
         } else
             logger.error("Not known view type specified");
         logger.trace("end getEntries view: " + view_type + " " + (new Date()).toString());
+        //clean the map only after display if the threaded view
+        if(view_type.equals("thread")) this.userSearchList.remove(username);
         return entrObjList;
     }
 

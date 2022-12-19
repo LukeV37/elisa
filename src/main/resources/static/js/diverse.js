@@ -110,7 +110,25 @@ function resetFilters() {
 
 //level is not used as the fucntion is used always to get the L1 options.
 //new config: these L1 options per MT are in MT2OPTIONS table
-
+function getL1AttrByMT(mt) {
+    var arrayattrib_name = [];
+    $.ajaxSetup({async: false});
+    $.get(contextPath + "/retrieveL1AttributesByMT", {mt_type: mt}, function (data) {
+        arrayattrib_name = data;
+    }, 'json');
+    $.ajaxSetup({async: true});
+    //console.log(arrayattrib_name);
+    return arrayattrib_name;
+}
+function getL1ValuesByMT(attrib_name,mt) {
+    var arrayoptVal = [];
+    $.ajaxSetup({async: false});
+    $.get(contextPath+"/retrieveAdditionalAttributesValuesByAttrib", { attrib_name:attrib_name ,mt_name:mt}, function(data) {
+        arrayoptVal=data;
+    }, 'json');
+    $.ajaxSetup({async: true});
+    return arrayoptVal;
+}
 function fillL1Option(mt, table,elemSA) {
     var hide_empty_list=true;
     var attrib_name="";
@@ -514,7 +532,7 @@ function geOptionDefaultValue(option_name) {
 function initEditor() {
     tinymce.init({
         selector: 'textarea',
-        height: 500,
+        height: 400,
         width: "100%",
         menubar: false,
         plugins: [

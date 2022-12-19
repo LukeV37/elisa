@@ -9,13 +9,14 @@
 		<th></th>	    	
 		<th></th>
 		<th>Entry ID</th>
-		<th>Date&Time</th>
+		<th>Date_Time</th>
 		<th>Status</th>
 		<th>Author</th>
 		<th>Subject</th>
 		<th>Message Type</th>
 		<th>System Affected</th>
 		<th>Text</th>
+		<th>Username</th>
 		</tr>
 	  </thead> 
 	  <tbody>
