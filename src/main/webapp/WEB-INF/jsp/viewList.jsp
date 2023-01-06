@@ -289,7 +289,7 @@
   </div>
 	  <c:out value="${now}"/> Active users:${activeuser}
 	  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText>
-	  <a id="changeLogLink" href="<c:url value="showChangeLog"/>" title="View ChangeLog file">Change log <b>ELisA ${elisaVersion}-${elisaRelease}</b></a>
+	  <a id="changeLogLink" href="https://twiki.cern.ch/twiki/bin/view/Sandbox/ELisAChangeLog" title="View release notes">ELisA <b>${elisaVersion}-${elisaRelease}</b></a>
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
 <c:if test="${fn:contains(pageContext.request.contextPath,'pc-atlas-www')==false}">
