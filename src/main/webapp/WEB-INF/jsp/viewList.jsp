@@ -143,7 +143,7 @@
 				<td colspan="6">
 					<div id="myDZ" class="dropzone">
 						<div class="dz-message">
-							<span><input type="image" src="<c:url value="/images/attachment-128x128.png"></c:url>"style="width:23px;"/></span>
+							<span><img src="<c:url value="/images/attachment-128x128.png" />" style="width:23px;"/></span>
 							<span>To attach files, drag and drop here OR Click</span>
 						</div>
 					</div>

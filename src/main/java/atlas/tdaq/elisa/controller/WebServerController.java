@@ -1094,11 +1094,11 @@ public class WebServerController {
         List<String> optValue = new ArrayList<String>();
         List<String> parameterNamesList = Collections.list(request.getParameterNames());
         for (String s : parameterNamesList) {
-            //logger.debug(s);
             if (s.startsWith("optval")) {
+                if(request.getParameter(s)!="") {
                 logger.debug(request.getParameter(s));
-                //String opt=s+"="+request.getParameter(s);
                 optValue.add(request.getParameter(s));
+                }
             }
         }
         List<Entry> locallist = new ArrayList<Entry>();
@@ -1107,7 +1107,7 @@ public class WebServerController {
             locallist.addAll((List<Entry>) this.userSearchList.get(username.toString()));
         }
         else if (this.userDefaultList.containsKey(username)) {
-            logger.info("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
+            logger.trace("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
             if(fetch!=null) {
                 if(fetch.contains("month")) {
                     messageDAO.addFilter("lastXmonths", Integer.parseInt(fetch.split(" ")[0]));
@@ -1122,7 +1122,7 @@ public class WebServerController {
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
                 }
                 else if (fetchfrom!=null && fetchfrom != "") {
-                    logger.info("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
+                    logger.trace("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
                     messageDAO.addFilter(fetchfrom, fetchto);
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
                 }
@@ -1133,13 +1133,13 @@ public class WebServerController {
                         for (String item : optValue) {
                             if(item !="") {
                                 String optName = configDAO.getOptionAttrName(messagetype, item, null);
-                                logger.debug(optName);
+                                logger.trace(optName);
                                 messageDAO.addFilter("opt_attr", optName+"="+item);
                             }}
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
                 }
                 else {//if (fetch.contains("Default") /*&& (fetchfrom==null || fetchfrom == "")*/) {
-                    logger.info("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
+                    logger.trace("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
                     entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
                 }
                 this.userDefaultList.put(username, entrList);
