@@ -814,7 +814,7 @@ jQuery.ajax({
 		});
 		//console.log(params);
 		oTable.ajax.reload();oTable.clear().draw();
-		setTimeout(function(){ oTableThread.ajax.reload(); },500 );
+		setTimeout(function(){ oTableThread.ajax.reload(); },100 );
 	}
 	$(document).ready(function() {
 		//to format the date and time in the search builder condition
@@ -956,8 +956,8 @@ jQuery.ajax({
 				searchBuilder: {
 					data: 'Column',
 					title: {
-								0: 'Advanced search (choose first Date_Time)',
-								_: 'Advanced search (%d)'
+								0: 'Search Builder',
+								_: 'Search builder: choose first Date_Time [%d]'
 							},
 					add: 'Add filter'
 					},
@@ -1652,7 +1652,11 @@ jQuery.ajax({
 				//System Affected
 				{ targets: [ 10 ], "width": "10%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], "width": "20%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(60, true, true) },
+				{ targets: [ 11 ], "width": "20%", "className":"nowrap",
+					render: $.fn.dataTable.render.multi([
+						$.fn.dataTable.render.textashtml(),
+						$.fn.dataTable.render.ellipsis(60,true,true)
+					])},
 				{ targets: [ 12 ], visible:false, "width": "5%" }
 			],
 			 buttons: [{
