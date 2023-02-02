@@ -77,7 +77,7 @@
 	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
 
 	<img id="logoimg" src="<c:url value="/images/logoELISA.gif" />" />
-	<input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://atlasdaq.cern.ch/onlinehelp/elisa/','_blank')" title="Online documentation">
+	<input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://twiki.cern.ch/twiki/bin/view/Sandbox/OnlineHelp','_blank')" title="Online documentation">
 	<label id=contactlabel onclick="location.href='mailto:alina.radu@cern.ch'" title="Search for Help? Click here!">Contact us</label>
 </div>
 
@@ -260,7 +260,7 @@
 	<img src="<c:url value="/images/alert.png"></c:url>" style="display: inline;float:left;position:relative;padding: 0 0.5em 0 0;"/><fmt:message key="threadDisplayError"/></p>
 	</div>
 	<div id="tabs-6">
-		    <div style="font-size: larger;">
+		    <div>
 		    <h3>Check email notification configuration</h3>		    
 			Choose a message type, options and one or more systems affected and check the configuration of the email notification. You can subscribe or unsubscribe to different egroups in the list below.
 			<hr>
