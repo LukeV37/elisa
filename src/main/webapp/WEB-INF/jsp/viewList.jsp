@@ -953,7 +953,9 @@ jQuery.ajax({
 			autoWidth : false,
 			language : {
 				search : "Search all cols:",
+				lengthMenu: "Show _MENU_",
 				searchBuilder: {
+					button: 'Filter',
 					data: 'Column',
 					title: {
 								0: 'Search Builder',
@@ -995,123 +997,152 @@ jQuery.ajax({
 					])},
 				{ targets: [ 12 ], visible:false, "width": "5%" }
 			],
-			searchBuilder: {
-					columns: [4,5,6,7,8,9,10,11,12],
-					greyscale: true,
-					conditions:{
-						moment:{
-							//remove some conditions for date_time
-							'!between': null,	// "Not Between"
-							'!=': null,			// "Not"
-							'null': null,		// "Empty"
-							'!null': null,		// "Not Empty"
-							'<': null,			// "before"
-							'>': null,			// "after"
-							'=': null,			// equals
-							'between':{
-								init: function (that, fn, preDefined = null) {
-									let searchDelay = that.s.dt.settings()[0].searchDelay;
-									var els = [
-										$('<input/>')
-												.addClass(that.classes.value)
-												.addClass(that.classes.input)
-												.dtDateTime({
-													prependTo: 'input',
-													format: that.s.dateFormat ? that.s.dateFormat : undefined
-												})
-												.on('change', function () {
-													$('#SBfetchfrom').val($(this).val());
-													fn(that, this);
-												}),
-										$('<span>')
-												.addClass(that.classes.joiner)
-												.html("and"),
-										$('<input/>')
-												.addClass(that.classes.value)
-												.addClass(that.classes.input)
-												.dtDateTime({
-													prependTo: 'input',
-													format: that.s.dateFormat ? that.s.dateFormat : undefined
-												})
-												.on('change', function () {
-													$('#SBfetchto').val($(this).val());
-													loadDT();
-													fn(that, this);
-												}),
-									];
-									// If there are and preDefined values then add them
-									if (preDefined !== null && preDefined.length > 0) {
-										els[0].val(preDefined[0]);
-										els[2].val(preDefined[1]);
+			buttons: [
+				{
+					extend: 'colvis', className: 'tableButton',
+					columns: ':not(.noVis)',
+					tag: 'img', attr: {src: 'images/tableconfig.png'},titleAttr:'Show/Hide columns'
+				},
+				{
+					extend: 'expandAll', className: 'tableButton',
+					tag: 'img',
+					attr: {src: 'images/viewthread.png', height: '22px;'},
+					titleAttr: 'Expand all rows on page'
+				},
+				{
+					extend: 'collapseAll', className: 'tableButton',
+					tag: 'img',
+					attr: {src: 'images/hidethread.png', height: '22px;'},
+					titleAttr: 'Collapse all rows on page'
+				},
+				{
+					extend: 'reload', className: 'tableButton',
+					tag: 'img',
+					attr: {src: 'images/refresh.png', height: '22px;'},
+					titleAttr: 'Reload default data table and remove all filters'
+				},
+				{
+					extend: 'searchBuilder', className: 'tableButton',
+					tag: 'img',
+					attr: {src: 'images/find.png', height: '22px;'},
+					titleAttr: 'Search Builder',
+					config: {
+						columns: [4,5,6,7,8,9,10,11,12],
+						greyscale: true,
+						conditions:{
+							moment:{
+								//remove some conditions for date_time
+								'!between': null,	// "Not Between"
+								'!=': null,			// "Not"
+								'null': null,		// "Empty"
+								'!null': null,		// "Not Empty"
+								'<': null,			// "before"
+								'>': null,			// "after"
+								'=': null,			// equals
+								'between':{
+									init: function (that, fn, preDefined = null) {
+										let searchDelay = that.s.dt.settings()[0].searchDelay;
+										var els = [
+											$('<input/>')
+													.addClass(that.classes.value)
+													.addClass(that.classes.input)
+													.dtDateTime({
+														prependTo: 'input',
+														format: that.s.dateFormat ? that.s.dateFormat : undefined
+													})
+													.on('change', function () {
+														$('#SBfetchfrom').val($(this).val());
+														fn(that, this);
+													}),
+											$('<span>')
+													.addClass(that.classes.joiner)
+													.html("and"),
+											$('<input/>')
+													.addClass(that.classes.value)
+													.addClass(that.classes.input)
+													.dtDateTime({
+														prependTo: 'input',
+														format: that.s.dateFormat ? that.s.dateFormat : undefined
+													})
+													.on('change', function () {
+														$('#SBfetchto').val($(this).val());
+														loadDT();
+														fn(that, this);
+													}),
+										];
+										// If there are and preDefined values then add them
+										if (preDefined !== null && preDefined.length > 0) {
+											els[0].val(preDefined[0]);
+											els[2].val(preDefined[1]);
+										}
+										// This is add responsive functionality to the logic button without redrawing everything else
+										that.s.dt.one('draw.dtsb', () => {
+											that.s.topGroup.trigger('dtsb-redrawLogic');
+										});
+										return els;
+									},
+									//do not compare, just display the entries
+									search: function (value, comparison) {
+										return value;
 									}
-									// This is add responsive functionality to the logic button without redrawing everything else
-									that.s.dt.one('draw.dtsb', () => {
-										that.s.topGroup.trigger('dtsb-redrawLogic');
-									});
-									return els;
-								},
-								//do not compare, just display the entries
-								search: function (value, comparison) {
-									return value;
 								}
-							}
-						},
-						//custom type for MT to be able to overwrite the equal condition only for that column
-						stringMT: {
-							'=': {
-								conditionName: 'Equals',
-								init: function (that, fn, preDefined = null,array = false) {
+							},
+							//custom type for MT to be able to overwrite the equal condition only for that column
+							stringMT: {
+								'=': {
+									conditionName: 'Equals',
+									init: function (that, fn, preDefined = null,array = false) {
 										let column = that.dom.data.children('option:selected').val();
 										let indexArray = that.s.dt.rows().indexes().toArray();
 										let settings = that.s.dt.settings()[0];
 										that.dom.valueTitle.prop('selected', true);
 										// Declare select element to be used with all of the default classes and listeners.
 										let el =
-											$('<select/>')
-												.addClass(that.classes.value)
-												.addClass(that.classes.dropDown)
-												.addClass(that.classes.italic)
-												.addClass(that.classes.greyscale)
-												.addClass(that.classes.select)
-												.append(that.dom.valueTitle)
-												.on('change.dtsb', function() {
-													$('#SBmessagetype').val($(this).val());
-													//clean existing selects and hidden input
-													let optionsMT = document.querySelectorAll('.customMTOption');
-													optionsMT.forEach(box => { box.remove(); });
-													let attribs	= getL1AttrByMT($('#SBmessagetype').val());
-													attribs.forEach( function (item) {
-														let arrayoptVal = getL1ValuesByMT(item,$('#SBmessagetype').val())
-															let op = $('<select/>')
-																.addClass("customMTOption")
-																.addClass(that.classes.value)
-																.addClass(that.classes.dropDown)
-																.addClass(that.classes.italic)
-																.addClass(that.classes.greyscale)
-																.addClass(that.classes.select)
-																.on('change.dtsb', function () {
-																	loadDT();
-																	fn(that, this);
-																});
-														var x = document.createElement('option');
-														var y = document.createTextNode('Value');
-														x.append(y);
-														op.append(x);
-														for (var i = 0; i < arrayoptVal.length; i++) {
-															var ab = TrimString(arrayoptVal[i]); //remove spaces
-															var o = document.createElement('option');
-															var m = document.createTextNode(ab);
-															o.appendChild(m);
-															op.append(o);
-														}
-														that.dom.inputCont.append(op);
+												$('<select/>')
+														.addClass(that.classes.value)
+														.addClass(that.classes.dropDown)
+														.addClass(that.classes.italic)
+														.addClass(that.classes.greyscale)
+														.addClass(that.classes.select)
+														.append(that.dom.valueTitle)
+														.on('change.dtsb', function() {
+															$('#SBmessagetype').val($(this).val());
+															//clean existing selects and hidden input
+															let optionsMT = document.querySelectorAll('.customMTOption');
+															optionsMT.forEach(box => { box.remove(); });
+															let attribs	= getL1AttrByMT($('#SBmessagetype').val());
+															attribs.forEach( function (item) {
+																let arrayoptVal = getL1ValuesByMT(item,$('#SBmessagetype').val())
+																let op = $('<select/>')
+																		.addClass("customMTOption")
+																		.addClass(that.classes.value)
+																		.addClass(that.classes.dropDown)
+																		.addClass(that.classes.italic)
+																		.addClass(that.classes.greyscale)
+																		.addClass(that.classes.select)
+																		.on('change.dtsb', function () {
+																			loadDT();
+																			fn(that, this);
+																		});
+																var x = document.createElement('option');
+																var y = document.createTextNode('Value');
+																x.append(y);
+																op.append(x);
+																for (var i = 0; i < arrayoptVal.length; i++) {
+																	var ab = TrimString(arrayoptVal[i]); //remove spaces
+																	var o = document.createElement('option');
+																	var m = document.createTextNode(ab);
+																	o.appendChild(m);
+																	op.append(o);
+																}
+																that.dom.inputCont.append(op);
 
-													});
-													if ($('#SBfetchto').val()!="" && $('#SBfetchto').val()!=null) {
-														loadDT();
-													}
-													fn(that, this);
-												});
+															});
+															if ($('#SBfetchto').val()!="" && $('#SBfetchto').val()!=null) {
+																loadDT();
+															}
+															fn(that, this);
+														});
 										let added = [];
 										let options = [];
 										// Add all of the options from the table to the select element.
@@ -1174,121 +1205,44 @@ jQuery.ajax({
 											addOption(value.filter, Array.isArray(value.text) ? value.text.join(', ') : value.text);
 										}
 										options.sort((a, b) => {
-												if (a.val() < b.val()) {
-													return -1;
-												}
-												else if (a.val() > b.val()) {
-													return 1;
-												}
-												else {
-													return 0;
-												}
+											if (a.val() < b.val()) {
+												return -1;
+											}
+											else if (a.val() > b.val()) {
+												return 1;
+											}
+											else {
+												return 0;
+											}
 										});
 										for (let opt of options) {
 											el.append(opt);
 										}
 										return el;
+									},
+									inputValue: $.fn.dataTable.Criteria.inputValueSelect,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidSelect,
+									search: function ( value, comparison) {
+										return value === comparison[0];
+									}
 								},
-								inputValue: $.fn.dataTable.Criteria.inputValueSelect,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidSelect,
-								search: function ( value, comparison) {
-									return value === comparison[0];
+								//add regex search condition
+								'regex': {
+									conditionName: 'Matches Regex',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function (value, regex) {
+										var reg = new RegExp(regex, 'g');
+										return reg.test(value);
+									}
 								}
 							},
-							//add regex search condition
-							'regex': {
-								conditionName: 'Matches Regex',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function (value, regex) {
-									var reg = new RegExp(regex, 'g');
-									return reg.test(value);
-								}
-							}
-						},
-						//custom type for SA, as the string specific criteria are not good
-						stringSA: {
-							'=': {
-								conditionName: 'Equals',
-								init: function(that, fn, preDefined = null) {
-									let added = [];
-									let el = $('<select multiple="multiple"/>');
-									// Set necessary listener to trigger search
-									el.on('change', function() { fn(that, el); });
-									for (var i = 0; i < lineSA.length; i++) {
-										var sa = TrimString(lineSA[i]); //remove spaces
-										// Extract the relevant data
-										let value = {
-											filter: sa,
-											text: sa
-										};
-										// If we have not already added this value
-										if (added.indexOf(value.filter) === -1) {
-											// Create the option to add to the select 2 element
-											let opt = $('<option>', { text : value.text, value : value.filter })
-													.addClass(that.classes.option)
-													.addClass(that.classes.italic);
-											$(el).append(opt);
-											// Take note of the filter value so we do not add it again
-											added.push(value.filter);
-											if (preDefined !== null && Array.isArray(preDefined[0])) {
-												preDefined[0] = preDefined[0].sort().join(',');
-											}
-											// Check if it is preDefined and if so select it
-											if (preDefined !== null) {
-												var lineArrayALL = preDefined.toString().split(',');  // Split into lines
-												for (var i = 0; i < lineArrayALL.length; i++) {
-													var sa = TrimString(lineArrayALL[i]); //remove spaces
-													if (opt.val() === sa) {
-														opt.attr('selected', true);
-													}
-												}
-											}
-										}
-									}
-									// Trigger select on the select element when it is inserted into the dom
-									$(el).on('dtsb-inserted', function(){
-										$(el).multiselect({
-											noneSelectedText : 'Value',
-											selectedList : 3,
-											position: {
-												my: 'left bottom',
-												at: 'left top'
-											},
-											minWidth: 1000
-										});
-									})
-									return el;
-								},
-								inputValue: function (el) {
-									let values = [];
-									for (let element of el) {
-										values.push($(element).val());
-									}
-									return values;
-								},
-								isInputValid: function (el, that) {
-									// If no options have been selected, or one has but it has no value then do not include the criteria
-									if ( $(el[0]).has('option:selected').length < 1 ||
-											(
-													$(el[0]).has('option:selected').length === 1 &&
-													$($(el[0]).children('option:selected')[0]).text().length === 0
-											)
-									) {
-										return false;
-									}
-									return true;
-								},
-								search: function ( value, comparison) {
-									//add space after each comma when multiple SA are selected, else the string comparison is not working
-									const spaced = comparison.toString().replaceAll(',', ', ');
-									return value === spaced.toString();
-								}
-							},
-							'contains': {
-								conditionName: 'Contains',
-								init: function(that, fn, preDefined = null) {
+							//custom type for SA, as the string specific criteria are not good
+							stringSA: {
+								'=': {
+									conditionName: 'Equals',
+									init: function(that, fn, preDefined = null) {
 										let added = [];
 										let el = $('<select multiple="multiple"/>');
 										// Set necessary listener to trigger search
@@ -1338,204 +1292,257 @@ jQuery.ajax({
 										})
 										return el;
 									},
-								inputValue: function (el) {
-									let values = [];
-									for (let element of el) {
-										values.push($(element).val());
-									}
-									return values;
-								},
-								isInputValid: function (el, that) {
-									// If no options have been selected, or one has but it has no value then do not include the criteria
-									if ( $(el[0]).has('option:selected').length < 1 ||
-											(
-													$(el[0]).has('option:selected').length === 1 &&
-													$($(el[0]).children('option:selected')[0]).text().length === 0
-											)
-									) {
-										return false;
-									}
-									return true;
-								},
-								search: function ( value, comparison) {
-									var returnsearch=false;
-									var lineArrayALL = comparison.toString().split(',');  // Split into lines
-									for (var i = 0; i < lineArrayALL.length; i++) {
-										var sa = TrimString(lineArrayALL[i]); //remove spaces
-										if(value.includes(sa)) {
-											returnsearch = true;
+									inputValue: function (el) {
+										let values = [];
+										for (let element of el) {
+											values.push($(element).val());
 										}
+										return values;
+									},
+									isInputValid: function (el, that) {
+										// If no options have been selected, or one has but it has no value then do not include the criteria
+										if ( $(el[0]).has('option:selected').length < 1 ||
+												(
+														$(el[0]).has('option:selected').length === 1 &&
+														$($(el[0]).children('option:selected')[0]).text().length === 0
+												)
+										) {
+											return false;
+										}
+										return true;
+									},
+									search: function ( value, comparison) {
+										//add space after each comma when multiple SA are selected, else the string comparison is not working
+										const spaced = comparison.toString().replaceAll(',', ', ');
+										return value === spaced.toString();
 									}
-									return returnsearch;
-									//return value.includes(comparison[0][i]);
-								}
-							}
-			},
-						stringTxtSbj:{
-							//change Equals and Not as they fill in select dropdown with all values from table
-							//this can be problematic for performance and not really useful
-							'=': {
-								conditionName: 'Equals',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function ( value, comparison) {
-									return value === comparison[0];
-								}
-							},
-							'!=': {
-								conditionName: 'Not',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.inputValueInput,
-								search: function ( value, comparison) {
-									return value !== comparison[0];
 								},
-							},
-							'starts': {
-								conditionName: 'Starts With',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function ( value, comparison) {
-									return value.toLowerCase().indexOf(comparison[0].toLowerCase()) === 0;
-								},
-							},
-							'!starts': {
-								conditionName: 'Does Not Start With',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function ( value, comparison) {
-									return value.toLowerCase().indexOf(comparison[0].toLowerCase()) !== 0;
-								},
-							},
-							'contains': {
-								conditionName: 'Contains',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function ( value, comparison) {
-									return value.toLowerCase().includes(comparison[0].toLowerCase());
-								},
-							},
-							// eslint-disable-next-line sort-keys
-							'!contains': {
-								conditionName: 'Does Not Contain',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function ( value, comparison) {
-									return !value.toLowerCase().includes(comparison[0].toLowerCase());
-								},
-							},
-							'ends': {
-								conditionName: 'Ends With',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function ( value, comparison) {
-									return value.toLowerCase().endsWith(comparison[0].toLowerCase());
-								},
-							},
-							// eslint-disable-next-line sort-keys
-							'!ends': {
-								conditionName: 'Does Not End With',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function ( value, comparison) {
-									return !value.toLowerCase().endsWith(comparison[0].toLowerCase());
-								},
-							},
-							'null': {
-								conditionName: 'Empty',
-								init: $.fn.dataTable.Criteria.initNoValue,
-								inputValue() {
-									return;
-								},
-								isInputValid() {
-									return true;
-								},
-								search: function ( value ) {
-									return value === null || value === undefined || value.length === 0;
-								},
-							},
-							'!null': {
-								conditionName: 'Not Empty',
-								init: $.fn.dataTable.Criteria.initNoValue,
-								inputValue() {
-									return;
-								},
-								isInputValid() {
-									return true;
-								},
-								search: function ( value ) {
-									return !(value === null || value === undefined || value.length === 0);
-								},
-							},
-							//add regex search condition for columns type string
-							'regex': {
-								conditionName: 'Matches Regex',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function (value, regex) {
-									var reg = new RegExp(regex, 'g');
-									return reg.test(value);
+								'contains': {
+									conditionName: 'Contains',
+									init: function(that, fn, preDefined = null) {
+										let added = [];
+										let el = $('<select multiple="multiple"/>');
+										// Set necessary listener to trigger search
+										el.on('change', function() { fn(that, el); });
+										for (var i = 0; i < lineSA.length; i++) {
+											var sa = TrimString(lineSA[i]); //remove spaces
+											// Extract the relevant data
+											let value = {
+												filter: sa,
+												text: sa
+											};
+											// If we have not already added this value
+											if (added.indexOf(value.filter) === -1) {
+												// Create the option to add to the select 2 element
+												let opt = $('<option>', { text : value.text, value : value.filter })
+														.addClass(that.classes.option)
+														.addClass(that.classes.italic);
+												$(el).append(opt);
+												// Take note of the filter value so we do not add it again
+												added.push(value.filter);
+												if (preDefined !== null && Array.isArray(preDefined[0])) {
+													preDefined[0] = preDefined[0].sort().join(',');
+												}
+												// Check if it is preDefined and if so select it
+												if (preDefined !== null) {
+													var lineArrayALL = preDefined.toString().split(',');  // Split into lines
+													for (var i = 0; i < lineArrayALL.length; i++) {
+														var sa = TrimString(lineArrayALL[i]); //remove spaces
+														if (opt.val() === sa) {
+															opt.attr('selected', true);
+														}
+													}
+												}
+											}
+										}
+										// Trigger select on the select element when it is inserted into the dom
+										$(el).on('dtsb-inserted', function(){
+											$(el).multiselect({
+												noneSelectedText : 'Value',
+												selectedList : 3,
+												position: {
+													my: 'left bottom',
+													at: 'left top'
+												},
+												minWidth: 1000
+											});
+										})
+										return el;
+									},
+									inputValue: function (el) {
+										let values = [];
+										for (let element of el) {
+											values.push($(element).val());
+										}
+										return values;
+									},
+									isInputValid: function (el, that) {
+										// If no options have been selected, or one has but it has no value then do not include the criteria
+										if ( $(el[0]).has('option:selected').length < 1 ||
+												(
+														$(el[0]).has('option:selected').length === 1 &&
+														$($(el[0]).children('option:selected')[0]).text().length === 0
+												)
+										) {
+											return false;
+										}
+										return true;
+									},
+									search: function ( value, comparison) {
+										var returnsearch=false;
+										var lineArrayALL = comparison.toString().split(',');  // Split into lines
+										for (var i = 0; i < lineArrayALL.length; i++) {
+											var sa = TrimString(lineArrayALL[i]); //remove spaces
+											if(value.includes(sa)) {
+												returnsearch = true;
+											}
+										}
+										return returnsearch;
+										//return value.includes(comparison[0][i]);
+									}
 								}
 							},
-						},
-						string:{
-							//add regex search condition for columns type string
-							'regex': {
-								conditionName: 'Matches Regex',
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
-								search: function (value, regex) {
-									var reg = new RegExp(regex, 'g');
-									return reg.test(value);
-								}
+							stringTxtSbj:{
+								//change Equals and Not as they fill in select dropdown with all values from table
+								//this can be problematic for performance and not really useful
+								'=': {
+									conditionName: 'Equals',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function ( value, comparison) {
+										return value === comparison[0];
+									}
+								},
+								'!=': {
+									conditionName: 'Not',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.inputValueInput,
+									search: function ( value, comparison) {
+										return value !== comparison[0];
+									},
+								},
+								'starts': {
+									conditionName: 'Starts With',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function ( value, comparison) {
+										return value.toLowerCase().indexOf(comparison[0].toLowerCase()) === 0;
+									},
+								},
+								'!starts': {
+									conditionName: 'Does Not Start With',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function ( value, comparison) {
+										return value.toLowerCase().indexOf(comparison[0].toLowerCase()) !== 0;
+									},
+								},
+								'contains': {
+									conditionName: 'Contains',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function ( value, comparison) {
+										return value.toLowerCase().includes(comparison[0].toLowerCase());
+									},
+								},
+								// eslint-disable-next-line sort-keys
+								'!contains': {
+									conditionName: 'Does Not Contain',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function ( value, comparison) {
+										return !value.toLowerCase().includes(comparison[0].toLowerCase());
+									},
+								},
+								'ends': {
+									conditionName: 'Ends With',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function ( value, comparison) {
+										return value.toLowerCase().endsWith(comparison[0].toLowerCase());
+									},
+								},
+								// eslint-disable-next-line sort-keys
+								'!ends': {
+									conditionName: 'Does Not End With',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function ( value, comparison) {
+										return !value.toLowerCase().endsWith(comparison[0].toLowerCase());
+									},
+								},
+								'null': {
+									conditionName: 'Empty',
+									init: $.fn.dataTable.Criteria.initNoValue,
+									inputValue() {
+										return;
+									},
+									isInputValid() {
+										return true;
+									},
+									search: function ( value ) {
+										return value === null || value === undefined || value.length === 0;
+									},
+								},
+								'!null': {
+									conditionName: 'Not Empty',
+									init: $.fn.dataTable.Criteria.initNoValue,
+									inputValue() {
+										return;
+									},
+									isInputValid() {
+										return true;
+									},
+									search: function ( value ) {
+										return !(value === null || value === undefined || value.length === 0);
+									},
+								},
+								//add regex search condition for columns type string
+								'regex': {
+									conditionName: 'Matches Regex',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function (value, regex) {
+										var reg = new RegExp(regex, 'g');
+										return reg.test(value);
+									}
+								},
 							},
-						},
-						//for EntryID column equals condition show input field instead of select with all ids
-						num: {
-							'=':{
-								init: $.fn.dataTable.Criteria.initInput,
-								inputValue: $.fn.dataTable.Criteria.inputValueInput,
-								isInputValid: $.fn.dataTable.Criteria.isInputValidInput
+							string:{
+								//add regex search condition for columns type string
+								'regex': {
+									conditionName: 'Matches Regex',
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput,
+									search: function (value, regex) {
+										var reg = new RegExp(regex, 'g');
+										return reg.test(value);
+									}
+								},
+							},
+							//for EntryID column equals condition show input field instead of select with all ids
+							num: {
+								'=':{
+									init: $.fn.dataTable.Criteria.initInput,
+									inputValue: $.fn.dataTable.Criteria.inputValueInput,
+									isInputValid: $.fn.dataTable.Criteria.isInputValidInput
+								}
 							}
 						}
 					}
-				},
-			buttons: [
-				{
-				extend: 'colvis', className: 'tableButton',
-				columns: ':not(.noVis)',
-				tag: 'img', attr: {src: 'images/tableconfig.png'},titleAttr:'Show/Hide columns'
-				},
-				{
-					extend: 'expandAll', className: 'tableButton',
-					tag: 'img',
-					attr: {src: 'images/viewthread.png', height: '22px;'},
-					titleAttr: 'Expand all rows on page'
-				},
-				{
-					extend: 'collapseAll', className: 'tableButton',
-					tag: 'img',
-					attr: {src: 'images/hidethread.png', height: '22px;'},
-					titleAttr: 'Collapse all rows on page'
-				},
-				{
-					extend: 'reload', className: 'tableButton',
-					tag: 'img',
-					attr: {src: 'images/refresh.png', height: '22px;'},
-							titleAttr: 'Reload default data table and remove all filters'
-
 				}
 			],
-			scrollY: $(window).height() - 220,
+			scrollY: $(window).height() - 200,
 			scrollX: false,
 			fixedHeader:false,
 			//the filters and info panels are not shrinking when rows<rows/page
@@ -1619,6 +1626,7 @@ jQuery.ajax({
 			autoWidth : false,
 			language : {
 				search : "Search all cols:",
+				lengthMenu: "Show _MENU_",
 				paginate: {
 					first:    '&lt;&lt;',   //<<
 					previous: '&lt;',       //<
@@ -1744,9 +1752,9 @@ jQuery.ajax({
 		}
 
 		$(window).resize( function () {
-			if (parseInt($('#elisatable').css('height')) >= $(window).height() - 220) {
-                $('.dataTables_scrollBody').css('height', ($(window).height() - 220));
-                $('.dataTables_scrollBody').css('max-height', ($(window).height() - 220));
+			if (parseInt($('#elisatable').css('height')) >= $(window).height() - 200) {
+                $('.dataTables_scrollBody').css('height', ($(window).height() - 200));
+                $('.dataTables_scrollBody').css('max-height', ($(window).height() - 200));
             }
 			//get only the visible dataTable that got initialised
 			$.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
