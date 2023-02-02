@@ -88,8 +88,8 @@ function resetFilters() {
     document.search.author.value="";
     document.search.subject.value="";
     document.search.filterbody.value="";
-    selObj = document.getElementById('user');
-    selObj.value="";
+    document.getElementById("entryID").value="";
+    document.getElementById("user").value="";
     var $radioss = $('input:radio[name="status"]');
     if($radioss.is(':checked') === true) {
         $radioss.prop('checked', false);
