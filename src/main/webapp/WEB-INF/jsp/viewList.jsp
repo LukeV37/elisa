@@ -394,7 +394,6 @@ jQuery.ajax({
 					}
 				});
 				formData.append("body",$('#netable iframe').contents().find('body').html());
-				//console.log("Sending form data");
             });
 			this.on("successmultiple", function(files, response) {
 				var redir = "display?logbook="+"${logbookName}";
