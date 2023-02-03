@@ -291,10 +291,6 @@
                 formData.append("replyToBody",$('#replytable iframe').contents().find('body').html());
             });
             this.on("successmultiple", function(files, response) {
-                self.onbeforeunload = function () {
-                    console.log("on beforeunload");
-                    return null;  // return null to avoid pop up
-                }
                 setTimeout('CloseAndRefresh()',50);
             });
         }

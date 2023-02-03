@@ -324,16 +324,69 @@ jQuery.ajax({
 
             // for Dropzone to process the queue (instead of default form behavior):
             document.getElementById("insertbutton").addEventListener("click", function(e) {
-				window.onbeforeunload = function () {
+				/*window.onbeforeunload = function () {
       				return null;  // return null to avoid pop up
-    			}
+    			}*/
+				addEventListener("beforeunload", () => {
+                          // Do things before the page is closed.
+                         return null;
+                });
 				if (dzClosure.getQueuedFiles().length === 0) {
 					dzClosure.uploadFiles([]);
         		}
         		else {
 					e.preventDefault();
 					e.stopPropagation();
-					dzClosure.processQueue();
+					var res=true;
+					//do form validation before submitting
+					if ($('#domainmt').val() == "No selection") {
+						$('#error_mt').html("  Select one.");
+						$('#error_mt').show();
+						return res=false;
+					} else {
+						$('#error_mt').hide();
+					}
+					if ( $('#insertSA').val() == null || $('#insertSA').val()=="") {
+						$('#error_sa').html("  Select at least one.");
+						$('#error_sa').show();
+						return res=false;
+					} else {
+						$('#error_sa').hide();
+					}
+					//add check on limit text length to 50K
+					if (getTextBodySize('insertBody').chars > 50000) {
+						//alert(getTextBodySize('insertBody').chars );
+						$('#error_text').html("  Your text is too long, the limit is 50KB.");
+						$('#error_text').show();
+						return res=false;
+					} else {
+						$('#error_text').hide();
+					}
+					//add check on text <img> html; avoid drag and drop an image into the text field.
+					if($('#netable iframe').contents().find('body').html().indexOf("<img ") != -1) {
+						$('#error_text').html("  Do not insert attachment using drag&drop. Use the area below the Message text.");
+						$('#error_text').show();
+						return res=false;
+					} else {
+						$('#error_text').hide();
+					}
+					if ($('#nmAuthor').val() == "" ||  $('#nmAuthor').val() == "(null)") {
+						$('#error_author').html("  Can not be null.");
+						$('#error_author').show();
+						return res=false;
+					} else{
+						$('#error_author').hide();
+					}
+					if ($('#nmSubject').val() == "" || $.trim( $('#nmSubject').val() ) == '') {
+						$('#error_subject').html("  Can not be null or blank.");
+						$('#error_subject').show();
+						return res=false;
+					} else {
+						$('#error_subject').hide();
+					}
+					if(res == true) {
+						dzClosure.processQueue();
+					}
         		}
             });
             //send all the form data along with the files:
@@ -342,10 +395,12 @@ jQuery.ajax({
     			$.each(data, function(key, el) {
         			formData.append(el.name, el.value);
 				});
+				formData.append("body",$('#netable iframe').contents().find('body').html());
+				//console.log("Sending form data");
             });
 			this.on("successmultiple", function(files, response) {
 				var redir = "display?logbook="+"${logbookName}";
-            	window.location.replace(redir);
+            	window.location.assign(redir);
         	});
         }
     }
@@ -1886,25 +1941,6 @@ jQuery.ajax({
 		    messEdit(messID);
 		});
 
-		var globalUploadFileSize=0;
-    	var sizemap= new Object();
-	    $(document).delegate('[type=file]','change',function(e){
-	    	//console.log("id of the object:"+this.id+" and parent "+$(this).closest("tr").attr('id'));
-	    	var trid=$(this).closest("tr").attr('id');
-	    	sizemap[trid] = this.files[0].size;
-    		globalUploadFileSize=globalUploadFileSize+this.files[0].size;
-    		//console.log("upload file size: "+Math.round(parseInt(this.files[0].size)/1024)+" KB. globalUploadFileSize: "+Math.round(parseInt(globalUploadFileSize)/1024)+" KB");
-    		//warning to user when total files size is more than 5MB in the form binding
-        });
-	    
-	    $(document).delegate('input[type=button][value=Remove]','click',function(){
-    		var trremove=$(this).closest("tr").attr('id');
-    		for (var key in sizemap){
-    			if(key==trremove) {
-    				globalUploadFileSize=globalUploadFileSize-sizemap[key];
-    			}
-    		}
-        });
 		saving_record = 0;
 		var $form = $('#insertform');
 		$form.bind('submit', function(e) {
@@ -1914,18 +1950,9 @@ jQuery.ajax({
 			 * the rest of the object attributes validation is done via Annotations and Validator class.
 			 */
 			var res=true;
-			//add check on maximum upload file size 5MB
-	    	if(globalUploadFileSize > 5000000){
-				$('#error_upload').html(" Maximum upload size (5MB) is exceeded: "+Math.round(parseInt(globalUploadFileSize)/1024)+" KB. Please remove some of the attachments (insert them with another entry).");
-				$('#error_upload').show();						
-	    		return res=false;
-	    	} else {
-				$('#error_upload').hide();
-			}
-
 			//add check on limit text length to 50K
 			if (getTextBodySize('insertBody').chars > 50000) {
-				//alert(getTextBodySize('insertBody').chars );
+				alert(getTextBodySize('insertBody').chars );
 				$('#error_text').html("  Your text is too long, the limit is 50KB.");
 				$('#error_text').show();						
 	            return res=false;
@@ -1958,7 +1985,6 @@ jQuery.ajax({
 			    } else {
 			        $(this).parent().prev().find('.NE-error').hide();
 				}
-			    
 			});
 
 			if ( $('#insertSA').val() == null || $('#insertSA').val()=="") {
@@ -2011,9 +2037,9 @@ jQuery.ajax({
 							saving_record = 0; //Reset variable to allow record update
 						},
 						error: function (xhr, statusText, err) {
-							//console.log("Error:" + xhr.status);
-							//console.log("Error response text =" + xhr.responseText);
-							//console.log("err: " + err);
+							console.log("Error:" + xhr.status);
+							console.log("Error response text =" + xhr.responseText);
+							console.log("err: " + err);
 							$('#error_upload').html(xhr.responseText);
 							$('#error_upload').show();
 							saving_record = 0; //Reset variable to allow record update in case of error
