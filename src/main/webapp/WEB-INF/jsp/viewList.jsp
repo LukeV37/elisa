@@ -324,13 +324,9 @@ jQuery.ajax({
 
             // for Dropzone to process the queue (instead of default form behavior):
             document.getElementById("insertbutton").addEventListener("click", function(e) {
-				/*window.onbeforeunload = function () {
+				window.onbeforeunload = function () {
       				return null;  // return null to avoid pop up
-    			}*/
-				addEventListener("beforeunload", () => {
-                          // Do things before the page is closed.
-                         return null;
-                });
+    			}
 				if (dzClosure.getQueuedFiles().length === 0) {
 					dzClosure.uploadFiles([]);
         		}
