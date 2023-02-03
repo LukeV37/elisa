@@ -389,7 +389,9 @@ jQuery.ajax({
             this.on("sendingmultiple", function(data, xhr, formData) {
 				var data = $('#insertform').serializeArray();
     			$.each(data, function(key, el) {
-        			formData.append(el.name, el.value);
+        			if(el.name!="body") {
+						formData.append(el.name, el.value);
+					}
 				});
 				formData.append("body",$('#netable iframe').contents().find('body').html());
 				//console.log("Sending form data");
