@@ -1343,17 +1343,16 @@ public class WebServerController {
 
         if (opt1List != null) {
             for (String opt1 : opt1List) {
-                if (opt1 != null) {
+                if (opt1 != null && !opt1.equals("Choose one")) {
                     logger.debug("opt1 string: " + opt1);
                     Option l1o = new Option();
-                    if (!opt1.equals("Choose one")) {
-                        String tmp = this.configDAO.getOptionAttrName(mt, opt1, null);
-                        if (tmp != null && tmp != "") {
-                            myCollection.add(tmp + "=" + opt1);
-                            logger.debug("mycollection " + tmp + "=" + opt1);
-                            l1o.setName(tmp);
+                        String tmp0 = this.configDAO.getOptionAttrName(mt, opt1, null);
+                        if (tmp0 != null && tmp0 != "") {
+                            myCollection.add(tmp0 + "=" + opt1);
+                            logger.debug("mycollection " + tmp0 + "=" + opt1);
+                            l1o.setName(tmp0);
                             l1o.setValue(opt1);
-                        } else if (tmp == "") {
+                        } else if (tmp0 == "") {
                             String textbox_value = request.getParameter(opt1);
                             if (textbox_value != null) {
                                 myCollection.add(opt1 + "=" + textbox_value);
@@ -1362,7 +1361,6 @@ public class WebServerController {
                                 l1o.setValue(textbox_value);
                             }
                         }
-                    }
                     //check for level2
                     List<Option> inneroptions = new LinkedList<>();
                     for (String opt2 : opt2List) {

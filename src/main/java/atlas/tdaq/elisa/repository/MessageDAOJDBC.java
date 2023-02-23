@@ -1575,6 +1575,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         }
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
+            log.trace("mainQuery = " + metadataSql);
             long start = System.currentTimeMillis();
             List<Entry> atls = namedParameterJdbcTemplateMsg.query(metadataSql, namedParameters, new EntryMapper());
             log.info("getAllList-query DB: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec; Rows: " + atls.size());

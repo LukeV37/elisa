@@ -1624,7 +1624,7 @@ jQuery.ajax({
 			},
 		});
 		oTable.on( 'xhr', function ( e, settings, json ) {
-			console.log( 'Ajax event occurred. settings data params: ', settings.ajax.data() );
+			//console.log( 'Ajax event occurred. settings data params: ', settings.ajax.data() );
 		} );
 		$(document).on('click','#buttonFetch',function () {
 			$("#SBfetchfrom").val('');
