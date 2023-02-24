@@ -55,7 +55,6 @@ public class WebServerController {
     private String remoteInstallation;
 
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
-    private Hashtable<String, List<Entry>> userDefaultList = new Hashtable<String, List<Entry>>();
     private Hashtable<String, List<Entry>> userSearchList = new Hashtable<String, List<Entry>>();
 
     private Integer target = 1;
@@ -994,8 +993,6 @@ public class WebServerController {
 
         myModel.put("authorName", request.getAttribute("full-name"));
 
-        List<Entry> entrList = new ArrayList<Entry>();
-
         //validate the flash attribute from search request
         String search_flag="";
         Map<String, ?> inputFlashMap = RequestContextUtils.getInputFlashMap(request);
@@ -1004,37 +1001,12 @@ public class WebServerController {
         } else {
 
         }
-        logger.debug("search_flag: " + search_flag);
+        logger.trace("search_flag: " + search_flag);
         if (search_flag.equals("ON")) {
-            logger.debug("search=on, entries are already retrieved from DB stored in userDefaultList");
+            logger.debug("search=on, entries are already retrieved from DB stored in userSearchList");
         } else {
-            logger.trace("No entries list available yet for user '" + username + "', get data from DB.");
-            logger.debug("not from search");
-
-            //retry if it fails first time
-            int MAX_RETRIES=1;
-            for (int i=0;i<=MAX_RETRIES;i++) {
-                try {
-                    entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
-                    break;
-                } catch (EmptyResultDataAccessException erDAE) {
-                    logger.error("Exception in Controller: " + erDAE.getMessage());
-                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, erDAE.getMessage(), erDAE);
-                } catch (DataAccessException eDAE) {
-                    logger.error("Exception in Controller: " + eDAE.getMessage());
-                    logger.error("Retry!");
-                    if(i==MAX_RETRIES) {
-                        throw new ResponseStatusException(HttpStatus.NOT_FOUND, eDAE.getMessage(), eDAE);
-                    }
-                } catch (NoSuchLogbookException e) {
-                    logger.error("Exception in Controller: " + e.getMessage());
-                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage(), e);
-                }
-            }
-            this.userDefaultList.put(username, entrList);
+            logger.trace("not from search");
         }
-
-        //myModel.put("entries",entrList);
 
         try {
             mtlist = this.configDAO.getMT4LgName(clientlogbook);
@@ -1104,27 +1076,32 @@ public class WebServerController {
         List<Entry> locallist = new ArrayList<Entry>();
         List<Entry> entrList = new ArrayList<Entry>();
         if(this.userSearchList.containsKey(username)){
-            locallist.addAll((List<Entry>) this.userSearchList.get(username.toString()));
+            locallist.addAll(this.userSearchList.get(username.toString()));
         }
-        else if (this.userDefaultList.containsKey(username)) {
+        else {
             logger.trace("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
+            try {
             if(fetch!=null) {
                 if(fetch.contains("month")) {
                     messageDAO.addFilter("lastXmonths", Integer.parseInt(fetch.split(" ")[0]));
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
+                    locallist.addAll(entrList);
                 }
                 else if (fetch.contains("day")) {
                     messageDAO.addFilter("lastXdays", Integer.parseInt(fetch.split(" ")[0]));
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
+                    locallist.addAll(entrList);
                 }
                 else if (fetch.contains("week")) {
                     messageDAO.addFilter("lastXweeks", Integer.parseInt(fetch.split(" ")[0]));
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
+                    locallist.addAll(entrList);
                 }
                 else if (fetchfrom!=null && fetchfrom != "") {
                     logger.trace("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
                     messageDAO.addFilter(fetchfrom, fetchto);
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
+                    locallist.addAll(entrList);
                 }
                 else if (fetch.equals("Default") && messagetype!=null && messagetype!="" && optValue!=null && optValue.size()!=0) {
                     messageDAO.addFilter("Default",6);
@@ -1137,14 +1114,21 @@ public class WebServerController {
                                 messageDAO.addFilter("opt_attr", optName+"="+item);
                             }}
                     entrList = messageDAO.getEntriesWithFilter(this.configDAO.getLogbookID(clientlogbook));
+                    locallist.addAll(entrList);
                 }
                 else {//if (fetch.contains("Default") /*&& (fetchfrom==null || fetchfrom == "")*/) {
-                    logger.trace("fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
+                    logger.debug("Default: fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
                     entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
+                    locallist.addAll(entrList);
                 }
-                this.userDefaultList.put(username, entrList);
             }
-            locallist.addAll((List<Entry>) this.userDefaultList.get(username.toString()));
+            } catch (EmptyResultDataAccessException erDAE) {
+                logger.error("Exception in Controller: " + erDAE.getMessage());
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, erDAE.getMessage(), erDAE);
+            } catch (DataAccessException eDAE) {
+                logger.error("Exception in Controller: " + eDAE.getMessage());
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, eDAE.getMessage(), eDAE);
+            }
         }
 
         List<Object> entrObjList = new ArrayList<Object>();

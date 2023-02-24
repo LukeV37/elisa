@@ -49,6 +49,7 @@
 
         var $form = $('#replyform');
         $form.bind('submit', function (e) {
+            //alert("in bind");
             /*
              * Initial validity checks on client side for: SA, status, author, subject
              * as is faster for the user feedback than waiting after the submit for the object validation
@@ -56,15 +57,6 @@
              */
 
             var res = true;
-
-            //add check on maximum upload file size 5MB
-            if (globalUploadFileSize > 5000000) {
-                $('#error_upload_reply').html(" Maximum upload size (5MB) is exceeded: " + Math.round(parseInt(globalUploadFileSize) / 1024) + " KB. Please remove some of the attachments (insert them with another entry). ");
-                $('#error_upload_reply').show();
-                return res = false;
-            } else {
-                $('#error_upload_reply').hide();
-            }
 
             //add check on limit text length to 50K
             if (getTextBodySize('replyToBody').chars > 50000) {
@@ -121,7 +113,6 @@
             }
 
             if (res == true) {
-                //alert("submit form.");
                 if (saving_record === 0) { //If not submitted yet, submit form
                     saving_record = 1; //Set variable to show form is in submission
                     $('#replybutton').val("Wait..");
@@ -271,13 +262,68 @@
             dzClosure = this; // Makes sure that 'this' is understood inside the functions below.
             // for Dropzone to process the queue (instead of default form behavior):
             document.getElementById("replybutton").addEventListener("click", function(e) {
+                window.onbeforeunload = function () {
+                    return null;  // return null to avoid pop up
+                }
                 if (dzClosure.getQueuedFiles().length === 0) {
                     dzClosure.uploadFiles([]);
                 }
                 else {
                     e.preventDefault();
                     e.stopPropagation();
-                    dzClosure.processQueue();
+                    //alert("in click");
+                    var res = true;
+
+                    //add check on limit text length to 50K
+                    if (getTextBodySize('replyToBody').chars > 50000) {
+                        //alert(getTextBodySize('replyToBody').chars );
+                        $('#error_text_reply').html("  Your text is too long, the limit is 50KB.");
+                        $('#error_text_reply').show();
+                        return res = false;
+                    } else {
+                        $('#error_text_reply').hide();
+                    }
+                    //add check on text <img> html; avoid drag and drop an image into the text field.
+                    if ($('#replytable iframe').contents().find('body').html().indexOf("<img ") != -1) {
+                        $('#error_text_reply').html("  Do not insert attachment using drag&drop. Use the icon below the Message text.");
+                        $('#error_text_reply').show();
+                        return res = false;
+                    } else {
+                        $('#error_text_reply').hide();
+                    }
+                    $("input, select").filter("[name=level1mt]").each(function () {
+                        if ($(this).val() == "Choose one") {
+                            $(this).parent().prev().find('.NE-error').html("  Select one");
+                            $(this).parent().prev().find('.NE-error').show();
+                            return res = false;
+                        } else {
+                            $(this).parent().prev().find('.NE-error').hide();
+                        }
+                    });
+                    if ($('#replyToSA').val() == null || $('#replyToSA').val() == "") {
+                        $('#error_sa_reply').html("  Select at least one.");
+                        $('#error_sa_reply').show();
+                        return res = false;
+                    } else {
+                        $('#error_sa_reply').hide();
+                    }
+                    if ($('#replyToAuthor').val() == "" || $('#replyToAuthor').val() == "(null)") {
+                        $('#error_author_reply').html("  Can not be null.");
+                        $('#error_author_reply').show();
+                        return res = false;
+                    } else {
+                        $('#error_author_reply').hide();
+                    }
+                    if ($('#replyToSubject').val() == "" || $.trim($('#replyToSubject').val()) == '') {
+                        $('#error_subject_reply').html("  Can not be null or blank.");
+                        $('#error_subject_reply').show();
+                        return res = false;
+                    } else {
+                        $('#error_subject_reply').hide();
+                    }
+                    if(res == true) {
+						dzClosure.processQueue();
+					}
                 }
             });
             //send all the form data along with the files:

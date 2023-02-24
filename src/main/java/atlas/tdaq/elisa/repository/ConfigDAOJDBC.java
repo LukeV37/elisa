@@ -953,7 +953,7 @@ public class ConfigDAOJDBC implements ConfigDAO{
 			List logids = jdbcTemplateConfig.query(sql,new OneObjRowMapper());
 	    	//log.debug(logids);
 	    	List<String> clean_list=removeBrackets(logids);
-	    	log.debug(clean_list);
+	    	log.trace(clean_list);
 	    	return clean_list;
 	    }catch(EmptyResultDataAccessException erDAE){
 	    	log.error(erDAE.getMessage());

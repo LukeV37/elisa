@@ -1393,7 +1393,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
     public List<Entry> getEntriesWithFilter(int logbookid) {
         mainQuery = buildQuery();
-        log.info("mainQuery= " + mainQuery);
+        log.debug("mainQuery= " + mainQuery);
         if (mainQuery.contains("AND ATL2_METADATA.DATE_TIME") == false) {
             log.error("No time filter in the query. Stop it.");
             throw new EmptyResultDataAccessException("No time filter in this query. Specify correctly the time interval.", 1);
