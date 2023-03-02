@@ -44,14 +44,14 @@
 <script type="text/javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="webjars/tinymce/tinymce.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/json2.js"></c:url>"></script>
-<!--<script src="webjars/sockjs-client/sockjs.min.js"></script>
+<script src="webjars/sockjs-client/sockjs.min.js"></script>
 <script src="webjars/stomp-websocket/stomp.min.js"></script>
-<script src="js/app.js"></script>-->
+<script src="js/app.js"></script>
 <script type="text/javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/jquery.multiselect.js"></c:url>"></script>
 	  <script type="text/javascript" src="webjars/dropzone/min/dropzone.min.js"></script>
 </head>
-<body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();/*wsconnect();*/">
+<body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();wsconnect();">
 <img id="CClogo" src="<c:url value="/images/CClogo.png" />" />
 <div>
 	<input type="hidden" id="SBfetchfrom"/>
@@ -72,7 +72,7 @@
 			(${authType}) --> <a href="<c:url value="/logout"/>">Logout</a>
 		</c:if>
 
-		<!--<span id="conversation" class="table table-striped"><span id="greetings"></span></span>-->
+		<span id="conversation" class="table table-striped"><span id="greetings"></span></span>
 	</h2>
 	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
 
@@ -832,6 +832,7 @@ jQuery.ajax({
 			$("#SBmessagetype").val('');
 			$('#elisatable').DataTable().searchBuilder.rebuild();
 			$("#SBoptval0").val('');$("#SBoptval1").val('');
+			$("#greetings").html("");
 			loadDT();
     }};
 

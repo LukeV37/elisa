@@ -268,6 +268,8 @@ public class WebServerController {
         }catch (NoSuchLogbookException e) {
             logger.error("Exception in Controller: " + e.getMessage());
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }catch (Exception e) {
+            logger.error(e.getMessage());
         }
 
         try {

@@ -18,7 +18,7 @@ function wsconnect() {
    stompClient = Stomp.over(socket);
     stompClient.connect({}, function (frame) {
         setConnected(true);
-        console.log('Connected: ' + frame);
+        //console.log('Connected: ' + frame);
         stompClient.subscribe('/topic/notifications', function (greeting) {
             showNotification(JSON.parse(greeting.body).content);
         });
@@ -30,7 +30,6 @@ function wsdisconnect() {
         stompClient.disconnect();
     }
     setConnected(false);
-    console.log("Disconnected");
 }
 
 /*function sendName() {
@@ -38,11 +37,5 @@ function wsdisconnect() {
 }*/
 
 function showNotification(message) {
-    if($("#greetings").text()==="New entry available!") {
-        $("#greetings").html("");
-        $("#greetings").append("<span class=\"notificationspan\">" + "New entries available!" + "</span>");
-    }
-    else if($("#greetings").text()==="") {
-        $("#greetings").append("<span class=\"notificationspan\">" + message + "</span>");
-    }
+    $("#greetings").html(""); $("#greetings").append("<span class=\"notificationspan\">" + message + "</span>");
 }
