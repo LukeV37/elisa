@@ -72,7 +72,7 @@
 			(${authType}) --> <a href="<c:url value="/logout"/>">Logout</a>
 		</c:if>
 
-		<span id="conversation" class="table table-striped"><span id="greetings"></span></span>
+		<span id="conversation" class="table table-striped"><span id="notifs"></span></span>
 	</h2>
 	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
 
@@ -832,7 +832,7 @@ jQuery.ajax({
 			$("#SBmessagetype").val('');
 			$('#elisatable').DataTable().searchBuilder.rebuild();
 			$("#SBoptval0").val('');$("#SBoptval1").val('');
-			$("#greetings").html("");
+			$("#notifs").html("");
 			loadDT();
     }};
 
@@ -1067,12 +1067,6 @@ jQuery.ajax({
 					tag: 'img',
 					attr: {src: 'images/hidethread.png', height: '22px;'},
 					titleAttr: 'Collapse all rows on page'
-				},
-				{
-					extend: 'reload', className: 'tableButton',
-					tag: 'img',
-					attr: {src: 'images/refresh.png', height: '22px;'},
-					titleAttr: 'Reload default data table and remove all filters'
 				},
 				{
 					extend: 'searchBuilder', className: 'tableButton',
@@ -1593,6 +1587,12 @@ jQuery.ajax({
 							}
 						}
 					}
+				},
+				{
+					extend: 'reload', className: 'tableButton',
+					tag: 'img',
+					attr: {src: 'images/refresh.png', height: '22px;'},
+					titleAttr: 'Reload default data table and remove all filters'
 				}
 			],
 			scrollY: $(window).height() - 200,
@@ -1633,6 +1633,7 @@ jQuery.ajax({
 			$("#SBmessagetype").val('');
 			$("#SBfetch").val($("#daterange option:selected").val());
 			$("#SBoptval0").val('');$("#SBoptval1").val('');
+			$("#notifs").html("");
 			loadDT();
 		});
 		$(document).on('mouseup','button.dtsb-clearAll',function(){
@@ -1643,6 +1644,7 @@ jQuery.ajax({
 			$("#SBmessagetype").val('');
 			$("#SBoptval0").val('');$("#SBoptval1").val('');
 			$('#elisatable').DataTable().searchBuilder.rebuild();
+			$("#notifs").html("");
 			loadDT();
 		});
 		 oTableThread = $('#elisatableThread').DataTable({

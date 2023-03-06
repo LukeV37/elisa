@@ -257,7 +257,7 @@ public class WebServerController {
             if (messageDAO.saveEntry(configDAO.getLogbookID(ne.getLogbook()), nextidavailable, ne) == true) {
                 /*websockets notification sent*/
                 logger.info("I should send notification here");
-                notificationService.notify("New entry available!");
+                notificationService.notify("New entry available! You may refresh your page");
             }
         } catch (EmptyResultDataAccessException erDAE) {
             logger.error("Exception in Controller: " + erDAE.getMessage());
@@ -541,7 +541,7 @@ public class WebServerController {
                 if (messageDAO.replyToEntry(configDAO.getLogbookID(clientlogbook), replytoID, nextidavailable, entry) == true) {
                     /*websockets notification sent*/
                     logger.info("I should send notification here");
-                    notificationService.notify("New entry available!");
+                    notificationService.notify("New reply available! You may refresh your page.");
 				/*String requestURL = request.getRequestURL().toString();
 		        if(requestURL!=null) logger.info("request.getRequestURL(): "+requestURL);
 		        String baseURL="";

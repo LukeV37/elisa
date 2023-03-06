@@ -9,11 +9,10 @@ function setConnected(connected) {
     else {
         $("#conversation").hide();
     }
-    $("#greetings").html("");
+    $("#notifs").html("");
 }
 
 function wsconnect() {
-    //var socket = new SockJS('/elisa/welcome');
     var socket = new SockJS('/elisa/display');
    stompClient = Stomp.over(socket);
     stompClient.connect({}, function (frame) {
@@ -37,5 +36,5 @@ function wsdisconnect() {
 }*/
 
 function showNotification(message) {
-    $("#greetings").html(""); $("#greetings").append("<span class=\"notificationspan\">" + message + "</span>");
+    $("#notifs").html(""); $("#notifs").append("<span class=\"notificationspan\">" + message + "</span>");
 }
