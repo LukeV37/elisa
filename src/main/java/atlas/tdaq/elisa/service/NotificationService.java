@@ -13,8 +13,11 @@ public class NotificationService {
     private SimpMessagingTemplate template;
 
     public void notify(String greeting) {
-        //String text = "[" + "ALINA" + "]:" + greeting;
         NotificationMessage message = new NotificationMessage(greeting);
         template.convertAndSend("/topic/notifications", new Notification(HtmlUtils.htmlEscape(message.getName())));
+    }
+    public void newEntryCounter(String counter) {
+        NotificationMessage message = new NotificationMessage(counter);
+        template.convertAndSend("/topic/counter", new Notification(HtmlUtils.htmlEscape(message.getName())));
     }
 }

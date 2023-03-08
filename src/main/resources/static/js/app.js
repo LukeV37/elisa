@@ -5,9 +5,11 @@ function setConnected(connected) {
     //$("#disconnect").prop("disabled", !connected);
     if (connected) {
         $("#conversation").show();
+        //$("#newentryCounter").show();
     }
     else {
         $("#conversation").hide();
+        //$("#newentryCounter").hide();
     }
     $("#notifs").html("");
 }
@@ -20,6 +22,9 @@ function wsconnect() {
         //console.log('Connected: ' + frame);
         stompClient.subscribe('/topic/notifications', function (greeting) {
             showNotification(JSON.parse(greeting.body).content);
+        });
+        stompClient.subscribe('/topic/counter', function (greeting) {
+            showBadge(JSON.parse(greeting.body).content);
         });
     });
 }
@@ -37,4 +42,10 @@ function wsdisconnect() {
 
 function showNotification(message) {
     $("#notifs").html(""); $("#notifs").append("<span class=\"notificationspan\">" + message + "</span>");
+}
+function showBadge(counter) {
+    var val = parseInt($('#newentryCounter').find('.badge').text()) || 0;
+    var cnt=val+1;
+    $("#newentryCounter").html("");
+    $("#newentryCounter").append("<span class=\"badge badge-danger\" title=\"New entry is available. Reload your datatable using Reload button below\">" + cnt + "</span>");
 }

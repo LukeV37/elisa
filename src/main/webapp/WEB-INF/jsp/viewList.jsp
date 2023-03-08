@@ -23,7 +23,6 @@
 	  <!--<link rel="stylesheet" type="text/css" href="webjars/jquery-ui-themes/overcast/jquery-ui.min.css"/>-->
 	  <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
 	  <link href="webjars/dropzone/min/dropzone.min.css" rel="stylesheet" type="text/css" />
-
 <link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"></c:url>">
 <link rel="stylesheet" type="text/css" href="<c:url value="/css/styleThread.css"></c:url>">
 
@@ -84,7 +83,7 @@
   <div id="container">
    <div id="tabs">
 	<ul>
-	<li><a href="#tabs-1">Flat View</a></li>
+	<li><span id="group"><a href="#tabs-1">Flat View</a><span id="newentryCounter"></span></span></li>
 	<li><a href="#tabs-2">Threaded View</a></li>
 	<li><a href="#tabs-3">New Entry</a></li>
 	<li><a href="#tabs-4">Advanced Search</a></li>
@@ -833,6 +832,7 @@ jQuery.ajax({
 			$('#elisatable').DataTable().searchBuilder.rebuild();
 			$("#SBoptval0").val('');$("#SBoptval1").val('');
 			$("#notifs").html("");
+			$("#newentryCounter").html("");
 			loadDT();
     }};
 
@@ -1634,6 +1634,7 @@ jQuery.ajax({
 			$("#SBfetch").val($("#daterange option:selected").val());
 			$("#SBoptval0").val('');$("#SBoptval1").val('');
 			$("#notifs").html("");
+			$("#newentryCounter").html("");
 			loadDT();
 		});
 		$(document).on('mouseup','button.dtsb-clearAll',function(){
@@ -1645,6 +1646,7 @@ jQuery.ajax({
 			$("#SBoptval0").val('');$("#SBoptval1").val('');
 			$('#elisatable').DataTable().searchBuilder.rebuild();
 			$("#notifs").html("");
+			$("#newentryCounter").html("");
 			loadDT();
 		});
 		 oTableThread = $('#elisatableThread').DataTable({
