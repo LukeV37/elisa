@@ -21,6 +21,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         /* do not add the contextPath here, it is added automatically*/
         //registry.addEndpoint("/display").withSockJS();
         registry.addEndpoint("/display").setAllowedOriginPatterns("*").withSockJS();
+        registry.addEndpoint("/replyTo").setAllowedOriginPatterns("*").withSockJS();
+        registry.addEndpoint("/edit").setAllowedOriginPatterns("*").withSockJS();
     }
 
 }

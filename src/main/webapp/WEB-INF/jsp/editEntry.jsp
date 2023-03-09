@@ -14,11 +14,13 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
 <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/tinymce/tinymce.min.js"></script>
 	  <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/dropzone/min/dropzone.min.js"></script>
-
+<script src="${pageContext.request.contextPath}/webjars/sockjs-client/sockjs.min.js"></script>
+<script src="${pageContext.request.contextPath}/webjars/stomp-websocket/stomp.min.js"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/app.js"></c:url>"></script>
 <script>
 
 //call initialization of the TinyMCE editor
-initEditor();
+initEditor();wsconnect('/elisa/edit');
 
 $(window).on('load',function() {
 
@@ -176,6 +178,7 @@ $(window).on('load',function() {
 <title>ELisA: Edit entry</title>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico" />">
 <body class="formbody" onload="addEditor();">
+<span id="conversation_edit" class="table table-striped"><span id="notifs_edit"></span></span>
 <form:form name="updateForm" id="updateForm" action="${pageContext.request.contextPath}/update" enctype="multipart/form-data">
 <table id="edittable" cellpadding="5" cellspacing="0" border="0" style="padding-left:10px;font-size:1em;width:100%">
 		<tr><td class="edittable-th-row">Entry ID:</td><td><c:out value="${editEntry.id}"/>

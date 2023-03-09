@@ -17,10 +17,12 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
 <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/tinymce/tinymce.min.js"></script>
 	  <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/dropzone/min/dropzone.min.js"></script>
-
+<script src="${pageContext.request.contextPath}/webjars/sockjs-client/sockjs.min.js"></script>
+<script src="${pageContext.request.contextPath}/webjars/stomp-websocket/stomp.min.js"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/js/app.js"></c:url>"></script>
 <script>
     //call initialization of the TinyMCE editor
-    initEditor();
+    initEditor();wsconnect('/elisa/replyTo');
     saving_record = 0;
 
     $(window).on('load',function () {
@@ -347,6 +349,7 @@
 <title>ELisA: Reply to entry</title>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico" />">
 <body class="formbody">
+<span id="conversation_reply" class="table table-striped"><span id="notifs_reply"></span></span>
 <form:form id="replyform" name="replyToForm" action="${pageContext.request.contextPath}/reply"
            enctype="multipart/form-data">
     <table id="replytable" cellpadding="5" cellspacing="0" border="0"

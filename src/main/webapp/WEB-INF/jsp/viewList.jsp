@@ -50,7 +50,7 @@
 <script type="text/javascript" src="<c:url value="/js/jquery.multiselect.js"></c:url>"></script>
 	  <script type="text/javascript" src="webjars/dropzone/min/dropzone.min.js"></script>
 </head>
-<body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();wsconnect();">
+<body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();wsconnect('/elisa/display');">
 <img id="CClogo" src="<c:url value="/images/CClogo.png" />" />
 <div>
 	<input type="hidden" id="SBfetchfrom"/>
