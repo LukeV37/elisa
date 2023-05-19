@@ -2,6 +2,7 @@
 <c:set var="editorUsername" value="${editorUsername}" scope="session"/>
 <c:set var="originalUsername" value="${editEntry.username}" scope="session"/>
 <c:set var="editorFullname" value="${editorFullname}" scope="session"/>
+<c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
 <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
 <link href="${pageContext.request.contextPath}/webjars/dropzone/min/dropzone.min.css" rel="stylesheet" type="text/css" />
@@ -19,8 +20,13 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/app.js"></c:url>"></script>
 <script>
 
-//call initialization of the TinyMCE editor
-initEditor();wsconnect('/elisa/edit');
+var webso = "${useWebsocket}";
+if(webso === 'true') {
+	initEditor();
+	wsconnect('/elisa/edit');
+} else if(webso === 'false')  {
+	initEditor();
+}
 
 $(window).on('load',function() {
 
@@ -165,9 +171,6 @@ $(window).on('load',function() {
 
             });
 			this.on("successmultiple", function(files, response) {
-				self.onbeforeunload = function () {
-					return null;  // return null to avoid pop up
-				}
 				setTimeout('updateAndRefresh()',500);
             });
         }

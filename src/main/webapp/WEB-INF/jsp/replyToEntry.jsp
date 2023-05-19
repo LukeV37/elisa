@@ -1,9 +1,10 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<!DOCTYPE html><c:set var="replyToEntry" value="${replyToEntry}" scope="session"/><c:set var="additionalAttributesList"
-                                                                                         value="${additionalAttributesList}"
-                                                                                         scope="session"/>
+<!DOCTYPE html>
+<c:set var="replyToEntry" value="${replyToEntry}" scope="session"/>
+<c:set var="additionalAttributesList" value="${additionalAttributesList}" scope="session"/>
+<c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
 <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
 <link href="${pageContext.request.contextPath}/webjars/dropzone/min/dropzone.min.css" rel="stylesheet" type="text/css" />
@@ -21,9 +22,16 @@
 <script src="${pageContext.request.contextPath}/webjars/stomp-websocket/stomp.min.js"></script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/app.js"></c:url>"></script>
 <script>
-    //call initialization of the TinyMCE editor
-    initEditor();wsconnect('/elisa/replyTo');
+    var webso = "${useWebsocket}";
+    if(webso === 'true') {
+        initEditor();
+        wsconnect('/elisa/replyTo');
+    } else if(webso === 'false')  {
+        initEditor();
+    }
+
     saving_record = 0;
+    saving_record_attach=0;
 
     $(window).on('load',function () {
         var tdElem = document.getElementById("mtvalue");
@@ -262,15 +270,12 @@
         addRemoveLinks: true,
         init: function() {
             dzClosure = this; // Makes sure that 'this' is understood inside the functions below.
+            var saving_record_attach=0;
             // for Dropzone to process the queue (instead of default form behavior):
             document.getElementById("replybutton").addEventListener("click", function(e) {
-                window.onbeforeunload = function () {
-                    return null;  // return null to avoid pop up
-                }
                 if (dzClosure.getQueuedFiles().length === 0) {
                     dzClosure.uploadFiles([]);
-                }
-                else {
+                } else {
                     e.preventDefault();
                     e.stopPropagation();
                     //alert("in click");
@@ -323,9 +328,14 @@
                     } else {
                         $('#error_subject_reply').hide();
                     }
-                    if(res == true) {
-						dzClosure.processQueue();
-					}
+                    if (res == true) {
+                        if (saving_record_attach === 0) { //If not submitted yet, submit form
+                            saving_record_attach = 1; //Set variable to show form is in submission
+                            $('#replybutton').val("Wait..");
+                            $('#replybutton').button("option", "disabled", true);
+                            dzClosure.processQueue();
+                        }
+                    }
                 }
             });
             //send all the form data along with the files:
@@ -340,6 +350,7 @@
             });
             this.on("successmultiple", function(files, response) {
                 setTimeout('CloseAndRefresh()',50);
+                saving_record_attach = 0;
             });
         }
     }
