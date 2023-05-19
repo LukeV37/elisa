@@ -53,6 +53,9 @@ public class WebServerController {
     private String elisaRelease;
     @Value("${elisa.installation.remote:false}")
     private String remoteInstallation;
+    @Value("${elisa.use.websocket:true}")
+    private String useWebsocket;
+
 
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userSearchList = new Hashtable<String, List<Entry>>();
@@ -1041,6 +1044,7 @@ public class WebServerController {
         myModel.put("elisaVersion",elisaVersion);
         myModel.put("elisaRelease",elisaRelease);
         myModel.put("remoteInstallation",remoteInstallation);
+        myModel.put("useWebsocket",useWebsocket);
         return new ModelAndView("viewList", myModel);
 
     }
