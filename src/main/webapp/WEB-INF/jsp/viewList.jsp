@@ -4,6 +4,7 @@
 <c:set var="elisaVersion" value="${elisaVersion}" scope="session"/>
 <c:set var="elisaRelease" value="${elisaRelease}" scope="session"/>
 <c:set var="remoteInstallation" value="${remoteInstallation}" scope="session"/>
+<c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><!DOCTYPE html>
 <html>
   <head>
@@ -50,7 +51,12 @@
 <script type="text/javascript" src="<c:url value="/js/jquery.multiselect.js"></c:url>"></script>
 	  <script type="text/javascript" src="webjars/dropzone/min/dropzone.min.js"></script>
 </head>
-<body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();wsconnect('/elisa/display');">
+<c:if test="${useWebsocket}">
+  <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();wsconnect('/elisa/display');">
+</c:if>
+  <c:if test="${!useWebsocket}">
+	  <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();">
+  </c:if>
 <img id="CClogo" src="<c:url value="/images/CClogo.png" />" />
 <div>
 	<input type="hidden" id="SBfetchfrom"/>
@@ -71,7 +77,9 @@
 			(${authType}) --> <a href="<c:url value="/logout"/>">Logout</a>
 		</c:if>
 
+		<c:if test="${useWebsocket}">
 		<span id="conversation" class="table table-striped"><span id="notifs"></span></span>
+		</c:if>
 	</h2>
 	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
 
@@ -319,13 +327,11 @@ jQuery.ajax({
         maxFilesize: 5,
         addRemoveLinks: true,
         init: function() {
-            dzClosure = this; // Makes sure that 'this' is understood inside the functions below.
+            dzClosure = this;
+			var saving_record_attach=0;
 
-            // for Dropzone to process the queue (instead of default form behavior):
-            document.getElementById("insertbutton").addEventListener("click", function(e) {
-				window.onbeforeunload = function () {
-      				return null;  // return null to avoid pop up
-    			}
+			document.getElementById("insertbutton").addEventListener("click", function(e) {
+
 				if (dzClosure.getQueuedFiles().length === 0) {
 					dzClosure.uploadFiles([]);
         		}
@@ -380,7 +386,11 @@ jQuery.ajax({
 						$('#error_subject').hide();
 					}
 					if(res == true) {
-						dzClosure.processQueue();
+						if (saving_record_attach === 0) { //If not submitted yet, submit form
+							saving_record_attach = 1; //Set variable to show form is in submission
+							$('#insertbutton').button("option", "disabled", true);
+							dzClosure.processQueue();
+						}
 					}
         		}
             });
@@ -397,6 +407,7 @@ jQuery.ajax({
 			this.on("successmultiple", function(files, response) {
 				var redir = "display?logbook="+"${logbookName}";
             	window.location.assign(redir);
+				saving_record_attach=0;
         	});
         }
     }
@@ -1029,26 +1040,27 @@ jQuery.ajax({
 				//details +/-
 				{ targets: [ 3 ], "width": "2%", "className":"noVis tdIcon details-control" },
 				//entryID
-				{ targets: [ 4 ], visible:false, "width": "5%" },
+				{ targets: [ 4 ], visible:false, "width": "5%", searchBuilder: {defaultCondition: "="}},
 				//Date&Time
 				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", searchBuilder: {defaultCondition: "between"},render: $.fn.dataTable.render.entryIdURL()},
 				//status
-				{ targets: [ 6 ], visible:false, "width": "5%" },
+				{ targets: [ 6 ], visible:false, "width": "5%", searchBuilder: {defaultCondition: "="}},
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 7 ], "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"}, render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Subject
-				{ targets: [ 8 ], type: 'stringTxtSbj', "width": "15%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(40, true, true) },
+				{ targets: [ 8 ], type: 'stringTxtSbj', "width": "15%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"}, render: $.fn.dataTable.render.ellipsis(40, true, true) },
 				//Message Type
 				{ targets: [ 9 ], type: 'stringMT', "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "="}},
 				//System Affected
-				{ targets: [ 10 ], type: 'stringSA', "width": "10%", "className":"nowrap", render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 10 ], type: 'stringSA', "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"}, render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Text
-				{ targets: [ 11 ], type: 'stringTxtSbj', "width": "20%", "className": "nowrap",
+				{ targets: [ 11 ], type: 'stringTxtSbj', "width": "20%", "className": "nowrap", searchBuilder: {defaultCondition: "contains"},
 					render: $.fn.dataTable.render.multi([
 						$.fn.dataTable.render.textashtml(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
 					])},
-				{ targets: [ 12 ], visible:false, "width": "5%" }
+				//Username
+				{ targets: [ 12 ], visible:false, "width": "5%",searchBuilder: {defaultCondition: "="}}
 			],
 			buttons: [
 				{
@@ -1452,6 +1464,7 @@ jQuery.ajax({
 							stringTxtSbj:{
 								//change Equals and Not as they fill in select dropdown with all values from table
 								//this can be problematic for performance and not really useful
+								//had to add all other conditions by hand here as I can't overwrite just '=' and '!='
 								'=': {
 									conditionName: 'Equals',
 									init: $.fn.dataTable.Criteria.initInput,
