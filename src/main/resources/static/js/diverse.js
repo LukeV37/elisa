@@ -547,6 +547,7 @@ function initEditor() {
         autosave_interval: "20s",
         autosave_restore_when_empty: false,
         autosave_retention: "60m",
+        autosave_ask_before_unload: false,
         convert_urls: false,
         end_container_on_empty_block: true,
         setup: function (editor) {
