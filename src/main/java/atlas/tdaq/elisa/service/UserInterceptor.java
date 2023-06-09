@@ -42,7 +42,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
         logRequest(request);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (!auth.isAuthenticated()) {
+        if (auth!=null && !auth.isAuthenticated()) {
             log.error("No authenticated user.");
             return false;
         }
