@@ -527,10 +527,12 @@ jQuery.ajax({
 				}
 				//console.log(fileExtension);
 				//need to set fileID as request attribute not to be passed in clear in the request
-				var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
+				//var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
+				var linkURL = "<c:url value='/api/${logbookName}"+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
+				console.log("new linkURL:"+linkURL);
 				if (fileExtension == "png" || fileExtension == "jpg" || fileExtension == "jpeg" || fileExtension == "img" || fileExtension == "bmp"
 						|| fileExtension == "gif" || fileExtension == "ico") {
-					sOut += "<a href=" + linkURL + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" title=\"" + filenameOnly + "\" style=\"max-width:100%;\"></a>";
+					sOut += "<a href=" + encodeURI(linkURL) + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" title=\"" + filenameOnly + "\" style=\"max-width:100%;\"></a>";
 				} else {
 					sOut += " <a href=" + linkURL + " title=\"Display in another window\" target=\"_blank\">" + filenameOnly + "</a> ";
 				}
