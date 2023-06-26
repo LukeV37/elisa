@@ -534,7 +534,7 @@ jQuery.ajax({
 						|| fileExtension == "gif" || fileExtension == "ico") {
 					sOut += "<a href=" + encodeURI(linkURL) + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" title=\"" + filenameOnly + "\" style=\"max-width:100%;\"></a>";
 				} else {
-					sOut += " <a href=" + linkURL + " title=\"Display in another window\" target=\"_blank\">" + filenameOnly + "</a> ";
+					sOut += " <a href=" + encodeURI(linkURL) + " title=\"Display in another window\" target=\"_blank\">" + filenameOnly + "</a> ";
 				}
 			}
 		sOut += '</td>';
