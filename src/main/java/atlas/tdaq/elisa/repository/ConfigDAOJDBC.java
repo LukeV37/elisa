@@ -1006,16 +1006,22 @@ public class ConfigDAOJDBC implements ConfigDAO{
 
 	@Override
 	public String getLogbookNamePerHost(String maillink) {
-		final String sql = "select logbookname from LOGBOOK_CONFIG where mail_link = ? ";
+		final String sql = "select logbookname from LOGBOOK_CONFIG where mail_link=:MAIL_LINK ";
+		MapSqlParameterSource namedParameters = new MapSqlParameterSource().addValue("MAIL_LINK", maillink);
 		try {
-			return jdbcTemplateConfig.queryForObject(sql, String.class, maillink);
+			List ml = namedParameterJdbcTemplateConfig.query(sql, namedParameters,new ConfigDAOJDBC.OneObjRowMapper());
+			log.trace("how many logbooks defined for the same host: "+ ml.size());
+			List<String> clean_list=removeBrackets(ml);
+			//when in configuration there are several logbooks running on the same host, for the default LG is will return the first defined in the db
+			log.trace(clean_list.get(0));
+			return clean_list.get(0);
 		}catch(EmptyResultDataAccessException erDAE){
 			return "";
 		}catch(DataAccessException eDAE){
+			log.error(eDAE.getMessage());
 			return "";
-			//log.error(eDAE.getMessage());
-			//throw eDAE;
 		}
+
 	}
 
 
