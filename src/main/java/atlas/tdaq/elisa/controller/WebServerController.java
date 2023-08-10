@@ -317,6 +317,7 @@ public class WebServerController {
         entryModel.put("editorUsername", username);
         entryModel.put("editorFullname", request.getAttribute("full-name"));
         entryModel.put("logbook",clientlogbook);
+        entryModel.put("useWebsocket",useWebsocket);
         return new ModelAndView("editEntry", entryModel);
     }
 
@@ -440,6 +441,7 @@ public class WebServerController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
         }
         entryModel.put("salist", salist);
+        entryModel.put("useWebsocket",useWebsocket);
         return new ModelAndView("replyToEntry", entryModel);
     }
 
