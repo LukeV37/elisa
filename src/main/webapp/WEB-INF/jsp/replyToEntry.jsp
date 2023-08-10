@@ -23,6 +23,7 @@
 <script type="text/javascript" language="javascript" src="<c:url value="/js/app.js"></c:url>"></script>
 <script>
     var webso = "${useWebsocket}";
+    console.log("reply useWebSocket ",webso);
     if(webso === 'true') {
         initEditor();
         wsconnect('/elisa/replyTo');
