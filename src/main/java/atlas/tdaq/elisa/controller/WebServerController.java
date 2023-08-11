@@ -1123,7 +1123,7 @@ public class WebServerController {
                     locallist.addAll(entrList);
                 }
                 else {//if (fetch.contains("Default") /*&& (fetchfrom==null || fetchfrom == "")*/) {
-                    logger.debug("Default: fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
+                    logger.trace("Default: fetch:"+fetch+" "+"fetchfrom:"+fetchfrom+" "+"fetchto:"+fetchto);
                     entrList = messageDAO.getAllList(configDAO.getLogbookID(clientlogbook), def_xmonths, def_rlimit);
                     locallist.addAll(entrList);
                 }
