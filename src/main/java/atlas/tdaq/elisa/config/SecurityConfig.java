@@ -129,6 +129,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.httpBasic().and().authorizeRequests()
 //        .anyRequest().permitAll() //this is to test server without authentication; comment out anyRequest().authenticated()
          .antMatchers("/login").permitAll()
+         .antMatchers("/actuator/health").permitAll()   //authorize only the health check.
+         .antMatchers("/actuator/**").authenticated()
          .antMatchers("/api/mt").permitAll()
          .antMatchers("/api/sa").permitAll()
          .antMatchers("/api/**/mt").permitAll()
@@ -137,7 +139,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          .antMatchers("/api/**").hasRole("API_USER")
          .antMatchers("/api/**").authenticated()
          .antMatchers("/**").authenticated();
-        http.authorizeRequests().antMatchers("/actuator/**").permitAll();
+
         http.formLogin().loginPage("/login")
                 .defaultSuccessUrl("/index",false) //will not always redirect to the default entry page, but will use previous page before authentication
                 .failureUrl("/login?fail=true");
@@ -145,7 +147,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 .logout()
                 .logoutSuccessHandler(logoutSuccessHandler())
             	.invalidateHttpSession(true)
-            //	.deleteCookies("JSESSIONID")
             	.permitAll();
         http.oauth2Login()
                 .loginPage("/login").defaultSuccessUrl("/index",false);
