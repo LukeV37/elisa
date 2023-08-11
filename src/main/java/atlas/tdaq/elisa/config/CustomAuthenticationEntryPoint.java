@@ -16,16 +16,16 @@ import java.io.IOException;
 
 public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint {
     protected final Logger logger = LogManager.getLogger(getClass());
-
-    private static final RequestMatcher requestMatcher = new ELRequestMatcher("hasHeader('Accept','application/xml') or hasHeader('Accept','application/json')");
+    private static final RequestMatcher requestMatcher = new ELRequestMatcher("!hasHeader('Accept','text/html')");
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
-        logger.info("request getServletPath:" + request.getServletPath() + " content_type:" + request.getContentType() + " accept " + request.getAttribute("Accept"));
+        logger.trace("request getServletPath:" + request.getServletPath() + " Content_type:" + request.getContentType() + "; Accept " + request.getHeader("Accept"));
+
         if (isPreflight(request)) {
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);
-        } else if (isRestRequest(request) && request.getServletPath().startsWith("/error")) {
-            logger.debug("REST API request");
+        } else if (isRestRequest(request) ) {
+            logger.debug("REST Request: "+request.getServletPath()+ " - Response code: "+HttpStatus.UNAUTHORIZED + " - "+authException.getMessage());
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             if (request.getContentType() == null) {
                 response.setContentType("application/xml");
@@ -58,7 +58,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
                         "</error></error_report>");
             }
         } else {
-            logger.debug("Not a REST API request");
+            logger.debug("Not REST Request: "+request.getServletPath()+ " - "+authException.getMessage());
             response.sendRedirect("/elisa/login");
         }
     }
@@ -74,7 +74,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
     }
 
     /**
-     * Checks if it is a rest request
+     * Checks if it is a rest request, whatever is not matching Accept header with text/html
      *
      * @param request
      * @return
