@@ -60,6 +60,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Value("${ldap.group.search.base}")
     private String ldapGroupSearchBase;
 
+    @Value("${elisa.allow.frame.from:}")
+    private String allowFrameFrom;
+
     @Bean
     public PreAuthenticatedAuthenticationProvider preAuthenticatedAuthenticationProvider(){
         logger.info("Configuring pre authentication provider");
@@ -153,6 +156,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.sessionManagement().maximumSessions(-1).sessionRegistry(sessionRegistry());
         http.csrf().disable();
         http.exceptionHandling().authenticationEntryPoint(new CustomAuthenticationEntryPoint());
-        http.headers().frameOptions().disable().addHeaderWriter(new StaticHeadersWriter("Content-Security-Policy", "frame-ancestors self https://atlasop.cern.ch"));
+        http.headers().frameOptions().disable().addHeaderWriter(new StaticHeadersWriter("Content-Security-Policy", "frame-ancestors self "+allowFrameFrom));
     }
 }
