@@ -55,6 +55,8 @@ public class WebServerController {
     private String remoteInstallation;
     @Value("${elisa.use.websocket:true}")
     private String useWebsocket;
+    @Value("${spring.servlet.multipart.max-file-size}")
+    private String fileSizeUploadLimit;
 
 
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
@@ -1047,6 +1049,8 @@ public class WebServerController {
         myModel.put("elisaRelease",elisaRelease);
         myModel.put("remoteInstallation",remoteInstallation);
         myModel.put("useWebsocket",useWebsocket);
+        //remove MB from the spring.servlet.multipart.max-file-size value. Dropzone maxFilesize accepts only a numerical value in MB
+        myModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
         return new ModelAndView("viewList", myModel);
 
     }

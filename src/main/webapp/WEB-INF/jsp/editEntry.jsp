@@ -3,6 +3,7 @@
 <c:set var="originalUsername" value="${editEntry.username}" scope="session"/>
 <c:set var="editorFullname" value="${editorFullname}" scope="session"/>
 <c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
+<c:set var="fileSizeUploadLimit" value="${fileSizeUploadLimit}" scope="session"/>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
 <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
 <link href="${pageContext.request.contextPath}/webjars/dropzone/min/dropzone.min.css" rel="stylesheet" type="text/css" />
@@ -30,26 +31,6 @@ if(webso === 'true') {
 
 $(window).on('load',function() {
 
-	var globalUploadFileSize=0;
-   	var sizemap= new Object();
-    $(document).delegate('[type=file]','change',function(e){
-    	//console.log("id of the object:"+this.id+" and parent "+$(this).closest("tr").attr('id'));
-    	var trid=$(this).closest("tr").attr('id');
-    	sizemap[trid] = this.files[0].size;
-   		globalUploadFileSize=globalUploadFileSize+this.files[0].size;
-   		//console.log("upload file size: "+Math.round(parseInt(this.files[0].size)/1024)+" KB. globalUploadFileSize: "+Math.round(parseInt(globalUploadFileSize)/1024)+" KB");
-   		//warning to user when total files size is more than 5MB in the form binding
-    });
-    
-    $(document).delegate('input[type=button][value=Remove]','click',function(){
-   		var trremove=$(this).closest("tr").attr('id');
-   		for (var key in sizemap){
-   			if(key==trremove) {
-   				globalUploadFileSize=globalUploadFileSize-sizemap[key];
-   			}
-   		}
-    });
-
 	$("input:button").button();
 	$("input:submit").button();
 	var $form = $('#updateForm');
@@ -60,15 +41,6 @@ $(window).on('load',function() {
 		 * the rest of the object attributes validation is done via Annotations and Validator class.
 		 */
 		var res=true;
-
-		//add check on maximum upload file size 5MB
-    	if(globalUploadFileSize > 5000000){
-			$('#error_upload_update').html(" Maximum upload size (5MB) is exceeded: "+Math.round(parseInt(globalUploadFileSize)/1024)+" KB. Please remove some of the attachments (insert them with another entry). ");
-			$('#error_upload_update').show();						
-    		return res=false;
-    	} else {
-			$('#error_upload_update').hide();
-		}
 
 		//add check on limit text length to 50K
 		if (getTextBodySize('editBody').chars > 50000) {
@@ -142,7 +114,7 @@ $(window).on('load',function() {
         autoProcessQueue: false,
         uploadMultiple: true,
         parallelUploads: 5,
-        maxFilesize: 5,
+		maxFilesize: ${fileSizeUploadLimit},
         addRemoveLinks: true,
         init: function() {
             dzClosure = this; // Makes sure that 'this' is understood inside the functions below.

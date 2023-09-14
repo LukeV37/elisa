@@ -5,6 +5,7 @@
 <c:set var="elisaRelease" value="${elisaRelease}" scope="session"/>
 <c:set var="remoteInstallation" value="${remoteInstallation}" scope="session"/>
 <c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
+<c:set var="fileSizeUploadLimit" value="${fileSizeUploadLimit}" scope="session"/>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><!DOCTYPE html>
 <html>
   <head>
@@ -324,7 +325,7 @@ jQuery.ajax({
         autoProcessQueue: false,
         uploadMultiple: true,
         parallelUploads: 5,
-        maxFilesize: 5,
+        maxFilesize: ${fileSizeUploadLimit},
         addRemoveLinks: true,
         init: function() {
             dzClosure = this;

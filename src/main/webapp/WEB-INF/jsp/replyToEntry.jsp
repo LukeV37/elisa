@@ -5,6 +5,7 @@
 <c:set var="replyToEntry" value="${replyToEntry}" scope="session"/>
 <c:set var="additionalAttributesList" value="${additionalAttributesList}" scope="session"/>
 <c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
+<c:set var="fileSizeUploadLimit" value="${fileSizeUploadLimit}" scope="session"/>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
 <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
 <link href="${pageContext.request.contextPath}/webjars/dropzone/min/dropzone.min.css" rel="stylesheet" type="text/css" />
@@ -267,7 +268,7 @@
         autoProcessQueue: false,
         uploadMultiple: true,
         parallelUploads: 5,
-        maxFilesize: 5,
+        maxFilesize: ${fileSizeUploadLimit},
         addRemoveLinks: true,
         init: function() {
             dzClosure = this; // Makes sure that 'this' is understood inside the functions below.
