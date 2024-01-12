@@ -5,7 +5,7 @@ Release: %{release}
 Summary: ELisA logbook
 License: ATLAS TDAQ
 Group: Development/Tools
-BuildArch: noarch
+BuildArch: x86_64
 BuildRoot: %(mktemp -ud %{_tmppath}/%{name}-%{version}-%{release}-XXXXXX)  
 
 %description
@@ -28,14 +28,17 @@ cp -p %{_sourcedir}/target/elisa.jar $RPM_BUILD_ROOT/var/local/elisa/
 cp -p %{_sourcedir}/src/main/webapp/WEB-INF/jsp/* $RPM_BUILD_ROOT/var/local/elisa/src/main/webapp/WEB-INF/jsp/
 cp -p %{_sourcedir}/elisa.conf $RPM_BUILD_ROOT/var/local/elisa/
 cp -p %{_sourcedir}/elisa.service $RPM_BUILD_ROOT/var/local/elisa/
+sed -i "s/Environment=version=$PARTITION_COLUMN.*/Environment=version=%{version}/" $RPM_BUILD_ROOT/var/local/elisa/elisa.service
+sed -i "s/Environment=release=$PARTITION_COLUMN.*/Environment=release=%{release}/" $RPM_BUILD_ROOT/var/local/elisa/elisa.service
 cp -p %{_sourcedir}/db/mysql/* $RPM_BUILD_ROOT/var/local/elisa/db/mysql/
 
 %post
-if [ -x "$(command -v mail)" ]; then
-  echo "ELisA RPM %{name}-%{version}-%{release} installed on $(hostname -s)" | mail -s "[ELisA] RPM %{name}-%{version}-%{release} installed on $(hostname -s)" alina.radu@cern.ch
-fi
+#if [ -x "$(command -v mail)" ]; then
+#  echo "ELisA RPM %{name}-%{version}-%{release} installed on $(hostname -f)" | mail -s "[ELisA] RPM %{name}-%{version}-%{release} installed on $(hostname -f)" alina.radu@cern.ch
+#fi
 cp -p $RPM_BUILD_ROOT/var/local/elisa/elisa.service /etc/systemd/system/.
 ##start elisa service
+systemctl daemon-reload
 systemctl restart elisa
 
 %files
