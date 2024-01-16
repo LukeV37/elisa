@@ -5,11 +5,13 @@ After=syslog.target
 [Service]
 Environment=version=
 Environment=release=
+#Environment=samevrs=
 User=logbook
 ExecStart=/var/local/elisa/elisa.jar
 SuccessExitStatus=143
 Restart=always
 RestartSec=20
+#ExecStartPost=/usr/bin/bash -c '[ $samevrs = "false" ] && ( mail -s "[ELisA] RPM ${version}-${release} installed on %H " alina.radu@cern.ch ) || ( echo "just restart; mail not sent" ) '
 ExecStartPost=mail -s "[ELisA] RPM ${version}-${release} installed on %H " alina.radu@cern.ch
 
 [Install]
