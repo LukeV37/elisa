@@ -113,7 +113,7 @@ $(window).on('load',function() {
         url: '${pageContext.request.contextPath}/update',
         autoProcessQueue: false,
         uploadMultiple: true,
-        parallelUploads: 5,
+        parallelUploads: 100,
 		maxFilesize: ${fileSizeUploadLimit},
         addRemoveLinks: true,
         init: function() {
