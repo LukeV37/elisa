@@ -2,17 +2,12 @@ package atlas.tdaq.elisa.service;
 
 import javax.naming.*;
 import javax.naming.directory.*;
-
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.Collection;
 import java.util.Hashtable;
-
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.ldap.core.DirContextAdapter;
 import org.springframework.ldap.core.DirContextOperations;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -27,47 +22,17 @@ public class LdapUser extends InetOrgPersonContextMapper {
     private String elisa_ldapuser_url;
 	@Value("${elisa.ldapuser.query}")
     private String elisa_ldapuser_query;
-	@Value("${elisa.ldapuser.url.P1}")
-	private String elisa_ldapuser_P1_url;
-	@Value("${elisa.ldapuser.query.P1}")
-	private String elisa_ldapuser_P1_query;
-
 
 	@Override
     public UserDetails mapUserFromContext(DirContextOperations ctx,String username, Collection<? extends GrantedAuthority> authorities)
 		throws UsernameNotFoundException {
 		
 		//log.trace("mapUser From Context is called ");
-		String serverip = null;
-		try{
-		InetAddress addr = InetAddress.getLocalHost();
-		serverip = addr.getHostAddress();
-		log.trace("server hostip="+serverip);
-		  } catch (UnknownHostException e) {
-			  log.error("can't get server host name");
-		  }
-	    String query;
-		if(serverip.startsWith("10.")){
-		//P1
-		query=elisa_ldapuser_P1_query+"=" + username;
-	    }
-	    else{
-		//GPN
-		query=elisa_ldapuser_query+"=" + username;
-	    }
+	    String query = elisa_ldapuser_query+"=" + username;
 		String attribute="sn";
 		StringBuffer output = new StringBuffer();
-
 		try {
-			String url;
-			if(serverip.startsWith("10.")){
-			//P1
-			url = elisa_ldapuser_P1_url;
-		    }
-		    else {
-			//GPN
-			url = elisa_ldapuser_url;
-		    }
+			String url = elisa_ldapuser_url;
 			log.trace("userLDAP context search: "+url+" and query: "+query);
 			Hashtable env = new Hashtable();
 			env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory");
@@ -111,5 +76,4 @@ public class LdapUser extends InetOrgPersonContextMapper {
 			    return super.mapUserFromContext(ctx, username, authorities);
 			}
 	}
-    
 }
