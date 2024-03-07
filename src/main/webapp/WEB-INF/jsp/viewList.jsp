@@ -149,7 +149,7 @@
 			    <tr>
 			    <td><input type="submit" id="insertbutton" value="Insert" ><label id="error_upload" class="NE-error" /></td>
 				<td colspan="6">
-					<div id="myDZ" class="dropzone">
+					<div id="myDZ" class="dropzone" contenteditable="true">
 						<div class="dz-message">
 							<span><img src="<c:url value="/images/attachment-128x128.png" />" style="width:23px;"/></span>
 							<span>To attach files, drag and drop here OR Click</span>
@@ -395,6 +395,17 @@ jQuery.ajax({
 					}
         		}
             });
+			//copy-paste attachments
+			document.onpaste = function(event){
+				var items = (event.clipboardData || event.originalEvent.clipboardData).items;
+				for (index in items) {
+					var item = items[index];
+					if (item.kind === 'file') {
+						// adds the file to your dropzone instance
+						dzClosure.addFile(item.getAsFile())
+					}
+				}
+			}
             //send all the form data along with the files:
             this.on("sendingmultiple", function(data, xhr, formData) {
 				var data = $('#insertform').serializeArray();

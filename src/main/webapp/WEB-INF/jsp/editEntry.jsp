@@ -130,7 +130,17 @@ $(window).on('load',function() {
 					dzClosure.processQueue();
 				}
             });
-
+			//copy-paste attachments
+			document.onpaste = function(event){
+				var items = (event.clipboardData || event.originalEvent.clipboardData).items;
+				for (index in items) {
+					var item = items[index];
+					if (item.kind === 'file') {
+						// adds the file to your dropzone instance
+						dzClosure.addFile(item.getAsFile())
+					}
+				}
+			}
             //send all the form data along with the files:
             this.on("sendingmultiple", function(data, xhr, formData) {
                 var data = $('#updateForm').serializeArray();
@@ -174,7 +184,7 @@ $(window).on('load',function() {
 		<tr><td class="edittable-th-row" valign="top">Additional Text:<label id="error_text_update" class="NE-error" /></td><td><textarea id="editBody" name="editBody"></textarea></td></tr>		
 		<tr><td class="edittable-th-row"><label id="error_upload_update" class="NE-error" /></td>
 		<td>
-		<div id="myDZe" class="dropzone">
+		<div id="myDZe" class="dropzone" contenteditable="true">
 			<div class="dz-message">
 				<span><img src="<c:url value="/images/attachment-128x128.png" />" style="width:23px;"/></span>
 				<span>To attach files, drag and drop here OR Click</span>
