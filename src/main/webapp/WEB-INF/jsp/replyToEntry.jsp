@@ -397,10 +397,14 @@
                     <c:when test="${replyToEntry.status=='open'}">
                         <input type="radio" id="replyToStatusOpen" name="replyToStatus" value="open" checked>open
                         <input type="radio" id="replyToStatusClosed" name="replyToStatus" value="closed">closed
+                        <input type="radio" id="replyToStatusAcknowledged" name="replyToStatus" value="acknowledged">acknowledged
+                        <input type="radio" id="replyToStatusKnown_problem" name="replyToStatus" value="known_problem">known problem
                     </c:when>
                     <c:otherwise>
                         <input type="radio" id="replyToStatusOpen" name="replyToStatus" value="open">open
                         <input type="radio" id="replyToStatusClosed" name="replyToStatus" value="closed" checked>closed
+                        <input type="radio" id="replyToStatusAcknowledged" name="replyToStatus" value="acknowledged">acknowledged
+                        <input type="radio" id="replyToStatusKnown_problem" name="replyToStatus" value="known_problem">known problem
                     </c:otherwise>
                 </c:choose></td>
         </tr>
