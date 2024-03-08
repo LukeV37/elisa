@@ -131,8 +131,10 @@
 			    <td><form:input id="nmAuthor" name="author" path="author" value="${authorName}"/></td>
 			    <td><b>Status:</b><label id="error_status" class="NE-error" /></td>
 			    <td>
-			    <input type="radio" path="status" id="statusopen" name="status" value="open" checked>open</input>
-			    <input type="radio" path="status" id="statusclosed" name="status" value="closed" >closed</input>			     			    
+			    <input type="radio" path="status" id="NEstatusopen" name="status" value="open" checked>open</input>
+			    <input type="radio" path="status" id="NEstatusclosed" name="status" value="closed" >closed</input>
+			    <input type="radio" path="status" id="NEstatusacknowledged" name="status" value="acknowledged" >acknowledged</input>
+			    <input type="radio" path="status" id="NEstatusknown" name="status" value="known_problem" >known problem</input>
 			    </td>
 				</tr>
 				<tr><td><b>System Affected:</b><label id="error_sa" class="NE-error" /></td><td>
@@ -150,7 +152,7 @@
 			    <td><input type="submit" id="insertbutton" value="Insert" ><label id="error_upload" class="NE-error" /></td>
 				<td colspan="6">
 					<div id="myDZ" class="dropzone" contenteditable="true">
-						<div class="dz-message">
+						<div class="dz-message" >
 							<span><img src="<c:url value="/images/attachment-128x128.png" />" style="width:23px;"/></span>
 							<span>To attach files, drag and drop here OR Click</span>
 						</div>
@@ -244,8 +246,10 @@
 					}
 					</script>
  								
-					<input type="radio" id="statusopen" name="status" value="open" <%=session.getAttribute("open")%> onclick="checkradio(this);">open 
-		       		<input type="radio" id="statusclosed" name="status" value="closed" <%=session.getAttribute("closed")%> onclick="checkradio(this);">closed		       						
+					<input type="radio" id="statusopen" name="status" value="open" <%=session.getAttribute("open")%> onclick="checkradio(this);">open</input>
+		       		<input type="radio" id="statusclosed" name="status" value="closed" <%=session.getAttribute("closed")%> onclick="checkradio(this);">closed</input>
+					<input type="radio" id="statusacknowledged" name="status" value="acknowledged" <%=session.getAttribute("acknowledged")%> onclick="checkradio(this);">acknowledged</input>
+					<input type="radio" id="statusknown" name="status" value="known_problem" <%=session.getAttribute("known_problem")%> onclick="checkradio(this);">known problem</input>
 				</td>
 				<td><b>Subject:</b></td>
 				<td><input type="text" id="subject" name="subject" value="${subject}" style="width:65%;"/><input type="checkbox" title="Match Case" id="subjectMC" name="subjectMC" <%=session.getAttribute("subjectMC")%> /><label>Match case</label></td>
@@ -330,7 +334,6 @@ jQuery.ajax({
         init: function() {
             dzClosure = this;
 			var saving_record_attach=0;
-
 			document.getElementById("insertbutton").addEventListener("click", function(e) {
 
 				if (dzClosure.getQueuedFiles().length === 0) {
@@ -406,7 +409,7 @@ jQuery.ajax({
 					}
 				}
 			}
-            //send all the form data along with the files:
+			//send all the form data along with the files:
             this.on("sendingmultiple", function(data, xhr, formData) {
 				var data = $('#insertform').serializeArray();
     			$.each(data, function(key, el) {
@@ -986,27 +989,6 @@ jQuery.ajax({
 			dom : '<"H"B<"toolbarFetchEntries">fpli>rt<"F">Q',
 			ajax: {
 				url: 'entries2json.htm?view_type=flat',
-				/*data: function(d) {
-					/*d.clientlogbook="${logbookName}";
-					d.fetch=params.fetch;
-					d.fetchfrom=params.fetchfrom;
-					d.fetchto=params.fetchto;
-					d.messagetype=params.messagetype;
-					d.optval0=params.optval0;
-					d.optval1=params.optval1;*/
-					/*d.clientlogbook="${logbookName}";
-					d.fetch=$("#SBfetch").val(),
-							d.messagetype=$("#SBmessagetype").val();
-					d.fetchfrom=$("#SBfetchfrom").val();
-					d.fetchto=$("#SBfetchto").val();*/
-					/*fetch:params.fetch,
-					messagetype:params.messagetype,
-					fetchfrom:params.fetchfrom,
-					fetchto:params.fetchto
-					optval0:params.optval0,
-					optval1:params.optval1*/
-				//},
-				//data:function(d) { GetParams() },
 				data: function(d) {
 					return $.extend({},d,{
 					clientlogbook:"${logbookName}",
@@ -1050,7 +1032,7 @@ jQuery.ajax({
 			},
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
-				{ targets: [ 0,1,2], visible: false, "className": "noVis"},
+				{ targets: [ 0,1,2,13 ], visible: false, "className": "noVis"},
 				//details +/-
 				{ targets: [ 3 ], "width": "2%", "className":"noVis tdIcon details-control" },
 				//entryID
@@ -1058,7 +1040,7 @@ jQuery.ajax({
 				//Date&Time
 				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", searchBuilder: {defaultCondition: "between"},render: $.fn.dataTable.render.entryIdURL()},
 				//status
-				{ targets: [ 6 ], visible:false, "width": "5%", searchBuilder: {defaultCondition: "="}},
+				{ targets: [ 6 ], visible:true, "width": "5%", "className":"editable status", searchBuilder: {defaultCondition: "="}},
 				//Author
 				{ targets: [ 7 ], "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"}, render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Subject
@@ -1654,6 +1636,56 @@ jQuery.ajax({
 		oTable.on( 'xhr', function ( e, settings, json ) {
 			//console.log( 'Ajax event occurred. settings data params: ', settings.ajax.data() );
 		} );
+		var StatusList = [
+			"open",
+			"closed",
+			"acknowledged",
+			"known problem"
+		];
+		$('#elisatable tbody').on('click', '.status', function() {
+			var row = this.parentElement;
+			if (!$('#elisatable').hasClass("editing")) {
+				$('#lisatable').addClass("editing");
+				var data = oTable.row(row).data();
+				var $row = $(row);
+				var thisStatus = $row.find("td:nth-child(3)");
+				var thisStatusText = thisStatus.text();
+				thisStatus.empty().append($("<select></select>", {
+					"id": "Status_" + data[0],
+					"class": "changeStatus"
+				}).append(function() {
+					var options = [];
+					$.each(StatusList, function(k, v) {
+						options.push($("<option></option>", {
+							"text": v,
+							"value": v
+						}))
+					})
+					return options;
+				}));
+				$("#Status_" + data[0]).val(thisStatusText);
+			}
+		});
+		$('#elisatable tbody').on("change", ".changeStatus", function() {
+			var $this = $(this);
+			var $thisCell = oTable.cell($this.parents('td'));
+			var tempData = oTable.row($this.closest("tr")).data().slice();
+			tempData[6] = $this.val();
+			console.log($this.val());
+			console.log(tempData);
+			var entrystatus;
+			var logbook = "${logbookName}";
+			$.ajaxSetup({async: false});
+			$.get("updateEntryStatus", {messID: tempData[4], logbook: logbook, newstatus: $this.val()}, function (data) {
+				entrystatus = data;
+			}, 'json');
+			$.ajaxSetup({async: true});
+			console.log(entrystatus);
+			oTable.row($this.closest("tr")).data(tempData);
+			$thisCell.data($this.val()).draw();
+			$('#elisatable').removeClass("editing");
+		});
+
 		$(document).on('click','#buttonFetch',function () {
 			$("#SBfetchfrom").val('');
 			$("#SBfetchto").val('');
@@ -1718,7 +1750,7 @@ jQuery.ajax({
 					last:     '&gt;&gt;' }}, //>>
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
-				{ targets: [ 0,1,2,4,6 ], visible: false },
+				{ targets: [ 0,1,2,4 ], visible: false },
 				{ targets: [ 1,2 ], "className": "noVis"},
 				//threadID
 				{ targets: [ 0 ], "className":"noVis tdThreadID" },
@@ -1843,13 +1875,11 @@ jQuery.ajax({
 			//get only the visible dataTable that got initialised
 			$.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
 		} );
-
 		//toggle all checkbox added for all multiple options
 		$(document).on("click", "#toggleAll", function() {
 			//find the direct parent with id divlevel1mt or divlevel2mt and then the descendants input checkbox
 			var all = $(this).parents('#divlevel1mt,#divlevel2mt').find($("label > input")).prop('checked', this.checked);
 		});
-
 		$(document).on('click', '#elisatableThread tbody td:not(.tdDate)', function() {
 			var nTr = this.parentNode;
 			//use the visible table oT
@@ -1879,6 +1909,17 @@ jQuery.ajax({
 			sTitle = "Entry ID="+aData[4];
 			this.setAttribute( 'title', sTitle );
 		} );
+		$(document).on('mouseover','#elisatable tbody td.status', function() {
+			var nTr = this.parentNode;
+			//use the visible table oT
+			var aData = oTable.row(nTr).data();
+			//if (aData[13] != null) {
+				var sTitle;
+				sTitle = "Changed by " + aData[13];
+				this.setAttribute('title', sTitle);
+			//}
+		} );
+
 		$(document).on('mouseover','#elisatableThread tbody td.tdDate', function() {
 			var nTr = this.parentNode;
 			//use the visible table oT
@@ -1910,7 +1951,7 @@ jQuery.ajax({
 		 * rather it is done here
 		 * Do it only for row cells, not for expanded details
 		 */
-		$('#elisatable tbody').on( 'click', 'td:not(.tdDate):not(.details):not(.tddetails)', function () {
+		$('#elisatable tbody').on( 'click', 'td:not(.tdDate):not(.details):not(.tddetails):not(.status)', function () {
 			var tr = $(this).closest('tr');
 			var row = oTable.row( tr );
 			if ( row.child.isShown() ) {
@@ -2023,14 +2064,15 @@ jQuery.ajax({
 			} else {
 				$('#error_sa').hide();
 			} 
-				
-			if (document.insert.status[0].checked==false && document.insert.status[1].checked==false ){
+
+			var getstatusValue = document.querySelector( 'input[name="status"]:checked');
+			if(getstatusValue == null) {
 				$('#error_status').html("  Select one.");
-				$('#error_status').show();						
-				return res=false;
+				$('#error_status').show();
+				return res = false;
 			} else {
 				$('#error_status').hide();
-			} 
+			}
 
 			if ($('#nmAuthor').val() == "" ||  $('#nmAuthor').val() == "(null)") {
 				$('#error_author').html("  Can not be null.");
@@ -2231,12 +2273,10 @@ function initNewEntry() {
 		$("#insertSA").multiselect("enable");
 	}
 	if(this.value=="Shift Summary" || this.value=="Online") {
-		$("#statusopen").attr('checked',false);
-		$("#statusclosed").attr('checked',true);
+		$("#NEstatusclosed").attr('checked',true);
 	}
 	else{
-		$("#statusopen").attr('checked',true);
-		$("#statusclosed").attr('checked',false);		
+		$("#NEstatusopen").attr('checked',true);
 	}
 	if(this.value!="No selection") {
 		$('#netable tr[name=level1mt-row]').remove(); 
