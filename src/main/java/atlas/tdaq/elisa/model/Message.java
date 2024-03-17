@@ -36,7 +36,8 @@ import atlas.tdaq.elisa.service.Utils;
         "status",
         "host_ip",
         "attachments",
-        "optionalAttributes"
+        "optionalAttributes",
+		"changedBy"
     })
 
 /**
@@ -114,19 +115,17 @@ public class Message {
     
     @XmlElement(name="attachments")
     private AttachmentList attachments ;
-    
+
+	private String changedBy;
     
     public Message() {
-        //logbook = 70;
         hasReplies = 0;
         replyTo = 0;
         hasAttachments = 0;
         //encoding = 3;
         valid="valid";
         status="open";
-        
     }
-    
 	
 	public long getID() {
 		return id;
@@ -313,5 +312,11 @@ public class Message {
 	    return utils.markdown2html(body);
 	}
 
-	
+	public String getChangedBy() {
+		return changedBy;
+	}
+
+	public void setChangedBy(String changedBy) {
+		this.changedBy = changedBy;
+	}
 }

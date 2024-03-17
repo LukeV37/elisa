@@ -17,6 +17,7 @@
 		<th>System Affected</th>
 		<th>Text</th>
 		<th>Username</th>
+		<th></th>
 		</tr>
 	  </thead> 
 	  <tbody>

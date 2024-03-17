@@ -1,11 +1,13 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <c:set var="replyToEntry" value="${replyToEntry}" scope="session"/>
 <c:set var="additionalAttributesList" value="${additionalAttributesList}" scope="session"/>
 <c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
 <c:set var="fileSizeUploadLimit" value="${fileSizeUploadLimit}" scope="session"/>
+<c:set var="status_list" value="${status_list}" scope="session"/>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
 <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
 <link href="${pageContext.request.contextPath}/webjars/dropzone/min/dropzone.min.css" rel="stylesheet" type="text/css" />
@@ -392,21 +394,19 @@
         </tr>
         <tr>
             <td class="replytable-th-row">Status:</td>
-            <td>
-                <c:choose>
-                    <c:when test="${replyToEntry.status=='open'}">
-                        <input type="radio" id="replyToStatusOpen" name="replyToStatus" value="open" checked>open
-                        <input type="radio" id="replyToStatusClosed" name="replyToStatus" value="closed">closed
-                        <input type="radio" id="replyToStatusAcknowledged" name="replyToStatus" value="acknowledged">acknowledged
-                        <input type="radio" id="replyToStatusKnown_problem" name="replyToStatus" value="known_problem">known problem
-                    </c:when>
-                    <c:otherwise>
-                        <input type="radio" id="replyToStatusOpen" name="replyToStatus" value="open">open
-                        <input type="radio" id="replyToStatusClosed" name="replyToStatus" value="closed" checked>closed
-                        <input type="radio" id="replyToStatusAcknowledged" name="replyToStatus" value="acknowledged">acknowledged
-                        <input type="radio" id="replyToStatusKnown_problem" name="replyToStatus" value="known_problem">known problem
-                    </c:otherwise>
-                </c:choose></td>
+            <td><select id="replytoStatus" name="replyToStatus">
+						<c:forEach items="${status_list}" var="st">
+							<c:choose>
+                                <c:when test="${replyToEntry.status==st}">
+                                    <option value="${st}" selected="selected">${st}</option>
+								</c:when>
+                                <c:otherwise>
+                                    <option value="${st}">${st}</option>
+                                </c:otherwise>
+                            </c:choose>
+						</c:forEach>
+                </select>
+                </td>
         </tr>
 
         <tr>

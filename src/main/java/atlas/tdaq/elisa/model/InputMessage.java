@@ -62,7 +62,8 @@ public class InputMessage {
     @NotNull
     private String subject;
    
-    @Pattern( regexp = "open|closed", message ="Invalid status specified")
+    //@Pattern( regexp = "open|closed", message ="Invalid status specified")
+	@XmlElement(name="status")
     private String status;
     
     //Sytem affected array. Made by multiple entries in attribute MID, SA_ATTR_NUMBER, VALUE1, etc.

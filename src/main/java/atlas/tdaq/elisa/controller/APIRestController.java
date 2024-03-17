@@ -570,6 +570,7 @@ public class APIRestController {
         }
 
     }
+
     /**
      * Introduce logbook name
      * Update the date of the message identified by the ID with the data provided as input
@@ -634,7 +635,62 @@ public class APIRestController {
         }
 
     }
-    
+
+     /**
+     * Update the status of the message identified by the ID with the data provided as input
+     * <p/>
+     * Input can be sent as XML or JSON document (specifying HTTP "Content-Type" header to the proper value).
+     * <p/>
+     * Protection from SQL injection attack is handled by the {@link JdbcMessageDAO} leveraging on {@link JdbcTemplate} functionalities.
+     * <p/>
+     * In case the message is not found for the corresponding ID, the {@link UnknownResourceException} is thrown and is
+     * handler by the {@link RestExceptionHanlder}, returning formatted information about the error.
+     * <p/>
+     * Return ChangedBy updated status of the message identified by the ID.
+     */
+    @ResponseStatus( HttpStatus.CREATED )
+    @RequestMapping(value={"/messages/{messageID:[0-9]+}/status","/{logbookName}/messages/{messageID:[0-9]+}/status"}, method = RequestMethod.PUT)
+    public String updateMessageStatus(HttpServletRequest request, @Valid @RequestBody String newstatus) {
+
+        log.info("Request handler: updateMessageDate with new status: "+ newstatus);
+
+        String logbookName=DEFAULT_LOGBOOK_NAME;
+        String displayname=(String)request.getAttribute(FULL_NAME);
+        Long messageID=null;
+        Map<String, String> pathVariablesMap = (Map<String, String>) request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        if(pathVariablesMap != null){
+            if (pathVariablesMap.containsKey("messageID")) {
+                messageID = Long.valueOf((String)pathVariablesMap.get("messageID")).longValue() ;
+                log.trace("mesageID="+messageID);
+            }
+            if (pathVariablesMap.containsKey("logbookName")) {
+                logbookName=(String) pathVariablesMap.get("logbookName");
+                log.trace("logbook="+logbookName);
+            }
+            if (pathVariablesMap.containsKey("FULL_NAME")) {
+                displayname=(String) pathVariablesMap.get("FULL_NAME");
+            }
+        }
+
+        try {
+            String changedBy = messageDAO.updateMessageStatus(configurationDAO.getLogbookID(logbookName), messageID, newstatus, displayname);
+            log.info("Message status updated for ID "+messageID+". Returning the changed by.");
+            return changedBy;
+        } catch (DataAccessException e) {
+            log.warn("Message with ID "+messageID+" not found.");
+            log.trace("Exception: "+e);
+            throw new UnknownResourceException("Message not found for ID "+messageID);
+        } catch (NoSuchLogbookException e) {
+            //log.warn("No such logbook name defined in the db.");
+            //log.trace("Exception: "+e);
+            throw new UnknownResourceException("There is no such logbook ("+logbookName+ ") defined in the db.");
+        } catch (ParseException e) {
+            log.error(e.getMessage());
+            throw new UnknownResourceException("Message "+messageID+" can not be updated: "+e.getMessage());
+        }
+
+    }
+
     /**
      * Introduce logbook name
      * not used

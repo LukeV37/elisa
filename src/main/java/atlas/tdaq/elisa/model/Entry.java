@@ -57,6 +57,8 @@ public class Entry implements Serializable{
 
     private List<Image> imagelist;
 
+	private String changedBy;
+
     public void setId(long id) {
 		this.id = id;
 	}
@@ -231,6 +233,12 @@ public class Entry implements Serializable{
 	public List<Image> getImagelist() {
 		return imagelist;
 	}
+
+	public String getChangedBy() {
+		return changedBy;
+	}
+
+	public void setChangedBy(String changedBy) {
+		this.changedBy = changedBy;
+	}
 }
-
-

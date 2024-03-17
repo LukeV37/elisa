@@ -58,6 +58,8 @@ public class WebServerController {
     @Value("${spring.servlet.multipart.max-file-size}")
     private String fileSizeUploadLimit;
 
+    @Value("#{${elisa.config.status_list}}")
+    private List<String> status_list;
 
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userSearchList = new Hashtable<String, List<Entry>>();
@@ -761,15 +763,11 @@ public class WebServerController {
             messageDAO.addFilter("user", userfield, userMC);
         }
 
-        String statusfield = request.getParameter("status");
+        String[] statusfield = request.getParameterValues("status");
         if (statusfield == null) {
-            request.getSession().setAttribute("open", "");
-            request.getSession().setAttribute("closed", "");
+            request.getSession().setAttribute("statusselected", "");
         } else {
-            if (statusfield.equals("open")) request.getSession().setAttribute("open", "checked");
-            else request.getSession().setAttribute("open", "");
-            if (statusfield.equals("closed")) request.getSession().setAttribute("closed", "checked");
-            else request.getSession().setAttribute("closed", "");
+            request.getSession().setAttribute("statusselected", statusfield);
         }
         //System.out.println("who wasChecked="+request.getSession().getAttribute("open"));
         //System.out.println("who wasChecked="+request.getSession().getAttribute("closed"));
@@ -1051,6 +1049,8 @@ public class WebServerController {
         myModel.put("useWebsocket",useWebsocket);
         //remove MB from the spring.servlet.multipart.max-file-size value. Dropzone maxFilesize accepts only a numerical value in MB
         myModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
+        logger.info("print status list: " + status_list);
+        myModel.put("status_list",status_list);
         return new ModelAndView("viewList", myModel);
 
     }
@@ -1167,7 +1167,8 @@ public class WebServerController {
                             one.getMessageType(),        //9
                             one.getSystemAffected(),    //10
                             one.getBody(),               //11
-                            one.getUsername()           //12
+                            one.getUsername(),         //12
+                            one.getChangedBy()          //13
                     };
                     entrObjList.add(oneObj);
             }
@@ -1237,7 +1238,8 @@ public class WebServerController {
                                     one.getMessageType(),        //9
                                     one.getSystemAffected(),    //10
                                     one.getBody(),              //11
-                                    one.getUsername()           //12
+                                    one.getUsername(),           //12
+                                    one.getChangedBy()           //13
                             };
                             entrObjList.add(oneObj);
                     }

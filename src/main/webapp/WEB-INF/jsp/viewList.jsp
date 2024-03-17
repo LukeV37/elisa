@@ -6,6 +6,7 @@
 <c:set var="remoteInstallation" value="${remoteInstallation}" scope="session"/>
 <c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
 <c:set var="fileSizeUploadLimit" value="${fileSizeUploadLimit}" scope="session"/>
+<c:set var="status_list" value="${status_list}" scope="session"/>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><!DOCTYPE html>
 <html>
   <head>
@@ -131,10 +132,11 @@
 			    <td><form:input id="nmAuthor" name="author" path="author" value="${authorName}"/></td>
 			    <td><b>Status:</b><label id="error_status" class="NE-error" /></td>
 			    <td>
-			    <input type="radio" path="status" id="NEstatusopen" name="status" value="open" checked>open</input>
-			    <input type="radio" path="status" id="NEstatusclosed" name="status" value="closed" >closed</input>
-			    <input type="radio" path="status" id="NEstatusacknowledged" name="status" value="acknowledged" >acknowledged</input>
-			    <input type="radio" path="status" id="NEstatusknown" name="status" value="known_problem" >known problem</input>
+				<form:select path="status" id="NEstatus" name="status">
+					<c:forEach items="${status_list}" var="status">
+					   <option value="${status}">${status}</option>
+			        </c:forEach>
+			    </form:select>
 			    </td>
 				</tr>
 				<tr><td><b>System Affected:</b><label id="error_sa" class="NE-error" /></td><td>
@@ -245,11 +247,24 @@
 					  }
 					}
 					</script>
- 								
-					<input type="radio" id="statusopen" name="status" value="open" <%=session.getAttribute("open")%> onclick="checkradio(this);">open</input>
-		       		<input type="radio" id="statusclosed" name="status" value="closed" <%=session.getAttribute("closed")%> onclick="checkradio(this);">closed</input>
-					<input type="radio" id="statusacknowledged" name="status" value="acknowledged" <%=session.getAttribute("acknowledged")%> onclick="checkradio(this);">acknowledged</input>
-					<input type="radio" id="statusknown" name="status" value="known_problem" <%=session.getAttribute("known_problem")%> onclick="checkradio(this);">known problem</input>
+					<select id="searchStatus" name="status" multiple="multiple">
+						<c:forEach items="${status_list}" var="status">
+							<c:set var="condition2" value="true"/>
+							<c:set var="condition1" value="true"/>
+							<c:forEach items="${statusselected}" var="stsel">
+								<c:if test="${condition2 eq 'true'}">
+									<c:if test="${status==stsel}">
+										<option value="${status}" selected="selected">${status}</option>
+										<c:set var="condition2" value="false"/>
+										<c:set var="condition1" value="false"/>
+									</c:if>
+								</c:if>
+							</c:forEach>
+							<c:if test="${condition1 eq 'true'}">
+								<option value="${status}">${status}</option>
+							</c:if>
+						</c:forEach>
+					</select>
 				</td>
 				<td><b>Subject:</b></td>
 				<td><input type="text" id="subject" name="subject" value="${subject}" style="width:65%;"/><input type="checkbox" title="Match Case" id="subjectMC" name="subjectMC" <%=session.getAttribute("subjectMC")%> /><label>Match case</label></td>
@@ -544,7 +559,7 @@ jQuery.ajax({
 				//need to set fileID as request attribute not to be passed in clear in the request
 				//var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
 				var linkURL = "<c:url value='/api/${logbookName}"+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
-				console.log("new linkURL:"+linkURL);
+				//console.log("new linkURL:"+linkURL);
 				if (fileExtension == "png" || fileExtension == "jpg" || fileExtension == "jpeg" || fileExtension == "img" || fileExtension == "bmp"
 						|| fileExtension == "gif" || fileExtension == "ico") {
 					sOut += "<a href=" + encodeURI(linkURL) + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" title=\"" + filenameOnly + "\" style=\"max-width:100%;\"></a>";
@@ -1040,7 +1055,13 @@ jQuery.ajax({
 				//Date&Time
 				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap", searchBuilder: {defaultCondition: "between"},render: $.fn.dataTable.render.entryIdURL()},
 				//status
-				{ targets: [ 6 ], visible:true, "width": "5%", "className":"editable status", searchBuilder: {defaultCondition: "="}},
+				{ targets: [ 6 ], visible:true, "width": "5%", "className":"status", searchBuilder: {defaultCondition: "="},
+					"createdCell": function (td, cellData, rowData, row, col) {
+						if ( rowData[13]!=null ) {
+							$(td).addClass("statusupdated");
+						}
+					}
+				},
 				//Author
 				{ targets: [ 7 ], "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"}, render: $.fn.dataTable.render.ellipsis(25, true, true) },
 				//Subject
@@ -1636,53 +1657,57 @@ jQuery.ajax({
 		oTable.on( 'xhr', function ( e, settings, json ) {
 			//console.log( 'Ajax event occurred. settings data params: ', settings.ajax.data() );
 		} );
-		var StatusList = [
-			"open",
-			"closed",
-			"acknowledged",
-			"known problem"
-		];
+
+		var slist="${status_list}";
+		slist=slist.toString().slice(1,slist.length-1); //remove []
+		var linestatus = slist.toString().split(',');  // Split into lines
 		$('#elisatable tbody').on('click', '.status', function() {
-			var row = this.parentElement;
+			var nTr = this.parentNode;
 			if (!$('#elisatable').hasClass("editing")) {
-				$('#lisatable').addClass("editing");
-				var data = oTable.row(row).data();
-				var $row = $(row);
-				var thisStatus = $row.find("td:nth-child(3)");
-				var thisStatusText = thisStatus.text();
-				thisStatus.empty().append($("<select></select>", {
-					"id": "Status_" + data[0],
+				$(this).addClass("statusupdated");
+				$('#elisatable').addClass("editing");
+				var aData = oTable.row(nTr).data();
+				var thisStatusText = $(this).value;
+				$(this).empty().append($("<select></select>", {
+					"id": "Status_" + aData[0],
 					"class": "changeStatus"
 				}).append(function() {
 					var options = [];
-					$.each(StatusList, function(k, v) {
+					$.each(linestatus, function(k, v) {
 						options.push($("<option></option>", {
-							"text": v,
-							"value": v
+							"text": v.trim(),
+							"value": v.trim()
 						}))
 					})
 					return options;
 				}));
-				$("#Status_" + data[0]).val(thisStatusText);
+				//set selected value to existing status before changing
+				$("#Status_" + aData[0]).val(aData[6]);
 			}
 		});
-		$('#elisatable tbody').on("change", ".changeStatus", function() {
+
+		$('#elisatable tbody').on("mouseup", ".changeStatus", function() {
 			var $this = $(this);
 			var $thisCell = oTable.cell($this.parents('td'));
 			var tempData = oTable.row($this.closest("tr")).data().slice();
-			tempData[6] = $this.val();
-			console.log($this.val());
-			console.log(tempData);
-			var entrystatus;
-			var logbook = "${logbookName}";
-			$.ajaxSetup({async: false});
-			$.get("updateEntryStatus", {messID: tempData[4], logbook: logbook, newstatus: $this.val()}, function (data) {
-				entrystatus = data;
-			}, 'json');
-			$.ajaxSetup({async: true});
-			console.log(entrystatus);
-			oTable.row($this.closest("tr")).data(tempData);
-			$thisCell.data($this.val()).draw();
+			if($this.val()==tempData[6]){
+				oTable.row($this.closest("tr")).data(tempData);
+			    //$thisCell.invalidate().draw();  //does not do anything I think
+			}
+			else {
+				tempData[6] = $this.val();
+				var changedby="";
+				var logbook = "${logbookName}";
+				$.ajaxSetup({async: false});
+				$.get("updateEntryStatus", {messID:tempData[4], logbook:logbook, newstatus:$this.val()}, function (result) {
+					changedby = result;
+				}, 'text');
+				$.ajaxSetup({async: true});
+				tempData[13]=changedby;
+				//update the data in the table
+				oTable.row($this.closest("tr")).data(tempData);
+				//$thisCell.data($this.val()).draw();  //this is scrolling the table to top
+			}
 			$('#elisatable').removeClass("editing");
 		});
 
@@ -1913,11 +1938,11 @@ jQuery.ajax({
 			var nTr = this.parentNode;
 			//use the visible table oT
 			var aData = oTable.row(nTr).data();
-			//if (aData[13] != null) {
+			if (aData[13]!=null) {
 				var sTitle;
 				sTitle = "Changed by " + aData[13];
 				this.setAttribute('title', sTitle);
-			//}
+			}
 		} );
 
 		$(document).on('mouseover','#elisatableThread tbody td.tdDate', function() {
@@ -1972,6 +1997,9 @@ jQuery.ajax({
 		//do not turn all images in buttons
 		//$("input:image").button();
 		$(".tableButton").button();
+		$("#searchStatus").multiselect({
+			selectedList : 4
+		});
         $("#selectboxMT").multiselect({
         	selectedList : 4,
 			noneSelectedText : 'Select filter'
@@ -2065,7 +2093,7 @@ jQuery.ajax({
 				$('#error_sa').hide();
 			} 
 
-			var getstatusValue = document.querySelector( 'input[name="status"]:checked');
+			var getstatusValue = $('#NEstatus').val();
 			if(getstatusValue == null) {
 				$('#error_status').html("  Select one.");
 				$('#error_status').show();

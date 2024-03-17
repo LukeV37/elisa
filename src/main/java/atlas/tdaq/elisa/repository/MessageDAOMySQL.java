@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.sql.*;
+import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -504,6 +505,11 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
             }
 
         return getMessageBody(logbookid, messageID);
+    }
+
+    @Override
+    public String updateMessageStatus(int logbookid, Long messageID, String status, String username) throws ParseException {
+        return null;
     }
 
     /*

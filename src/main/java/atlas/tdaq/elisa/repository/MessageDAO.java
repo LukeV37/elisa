@@ -16,6 +16,7 @@ public interface MessageDAO {
     public List<Message> findByQuery(QueryParams qp);
     public String updateMessageTextAndDate(int logbookid, Long messageID, String text);
     public String updateMessageDate(int logbookid, Long messageID, String date) throws ParseException;
+    public String updateMessageStatus(int logbookid, Long messageID, String status, String username) throws ParseException;
     public Attachment createAttachment(int logbookid, Long messageID, InputStream inputStream, long l, String originalFilename);
     public List<Attachment> getAttachmentsMetadata(int logbookid, Long messageID);
     public Attachment getAttachment(Long messageID, Long attachmentID);

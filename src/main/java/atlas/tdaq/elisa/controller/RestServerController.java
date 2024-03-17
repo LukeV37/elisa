@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import java.io.*;
+import java.text.ParseException;
 import java.util.*;
 
 
@@ -457,6 +458,22 @@ public class RestServerController {
             }
         }
         return response;
+    }
+
+    @GetMapping("updateEntryStatus")
+    public String updateEntryStatus(HttpServletRequest httprequest, @RequestParam("messID") long messID, @RequestParam("logbook") String logboookname, @RequestParam("newstatus") String newstatus) throws ParseException {
+        logger.debug("Update status for message ID " + messID);
+        String displayname= (String) httprequest.getAttribute("full-name");
+        String changedBy;
+        try {
+            changedBy = messageDAO.updateMessageStatus(this.configDAO.getLogbookID(logboookname), messID, newstatus, displayname);
+            logger.trace("ChangedBy: "+changedBy);
+
+        }catch(EmptyResultDataAccessException | ParseException erDAE){
+            logger.error("Exception in Controller: "+erDAE.getMessage());
+            throw erDAE;
+        }
+        return changedBy;
     }
 
 }
