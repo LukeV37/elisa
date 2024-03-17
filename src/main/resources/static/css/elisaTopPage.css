@@ -18,9 +18,13 @@ input.inputcolfilter {
 	width: 100%;
 	margin:0;
 	font-size:0.8em;
+	font-weight:bold;
+}
+input.inputcolfilter::placeholder {
+	font-weight: normal;
 }
 
-/*style the blockquote*/  
+	/*style the blockquote*/
 blockquote {
     border:2px #ccc; 
     border-left: ridge; 
@@ -457,4 +461,7 @@ img.iconattachment {
 	vertical-align: baseline;
 	border-radius: .25rem;
 	transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+.statusupdated {
+	color: #b3620d;
 }
