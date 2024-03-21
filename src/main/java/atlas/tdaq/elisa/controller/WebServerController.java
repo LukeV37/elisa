@@ -58,7 +58,8 @@ public class WebServerController {
     @Value("${spring.servlet.multipart.max-file-size}")
     private String fileSizeUploadLimit;
 
-    @Value("#{${elisa.config.status_list}}")
+    //define default values for status as before
+    @Value("#{${elisa.config.status_list:'open,closed'}}")
     private List<String> status_list;
 
     private List<String> mtlist, salist, saselected, attrib, attrib_values;

@@ -1667,12 +1667,12 @@ jQuery.ajax({
 				$(this).addClass("statusupdated");
 				$('#elisatable').addClass("editing");
 				var aData = oTable.row(nTr).data();
-				var thisStatusText = $(this).value;
 				$(this).empty().append($("<select></select>", {
-					"id": "Status_" + aData[0],
+					"id": "Status_" + aData[4],
 					"class": "changeStatus"
 				}).append(function() {
 					var options = [];
+					options.push($("<option></option>"));
 					$.each(linestatus, function(k, v) {
 						options.push($("<option></option>", {
 							"text": v.trim(),
@@ -1681,34 +1681,35 @@ jQuery.ajax({
 					})
 					return options;
 				}));
-				//set selected value to existing status before changing
-				$("#Status_" + aData[0]).val(aData[6]);
 			}
 		});
 
-		$('#elisatable tbody').on("mouseup", ".changeStatus", function() {
-			var $this = $(this);
-			var $thisCell = oTable.cell($this.parents('td'));
-			var tempData = oTable.row($this.closest("tr")).data().slice();
-			if($this.val()==tempData[6]){
-				oTable.row($this.closest("tr")).data(tempData);
-			    //$thisCell.invalidate().draw();  //does not do anything I think
-			}
-			else {
-				tempData[6] = $this.val();
-				var changedby="";
-				var logbook = "${logbookName}";
-				$.ajaxSetup({async: false});
-				$.get("updateEntryStatus", {messID:tempData[4], logbook:logbook, newstatus:$this.val()}, function (result) {
-					changedby = result;
-				}, 'text');
-				$.ajaxSetup({async: true});
-				tempData[13]=changedby;
-				//update the data in the table
-				oTable.row($this.closest("tr")).data(tempData);
+		$('#elisatable tbody').on('change', '.changeStatus', function() {
+				var $this = $(this);
+				var $thisCell = oTable.cell($this.parents('td'));
+				var tempData = oTable.row($this.closest("tr")).data().slice();
+				if($this.val()==tempData[6]){
+					if(tempData[13]==null) {
+						$this.parents('td').removeClass("statusupdated");
+					}
+					oTable.row($this.closest("tr")).data(tempData);
+			    	$thisCell.draw(false);  //does not do anything I think
+				}
+				else {
+					tempData[6] = $this.val();
+					var changedby="";
+					var logbook = "${logbookName}";
+					$.ajaxSetup({async: false});
+					$.get("updateEntryStatus", {messID:tempData[4], logbook:logbook, newstatus:$this.val()}, function (result) {
+						changedby = result;
+					}, 'text');
+					$.ajaxSetup({async: true});
+					tempData[13]=changedby;
+					//update the data in the table
+					oTable.row($this.closest("tr")).data(tempData);
+				}
 				//$thisCell.data($this.val()).draw();  //this is scrolling the table to top
-			}
-			$('#elisatable').removeClass("editing");
+				$('#elisatable').removeClass("editing");
 		});
 
 		$(document).on('click','#buttonFetch',function () {
