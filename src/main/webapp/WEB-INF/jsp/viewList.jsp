@@ -1661,26 +1661,31 @@ jQuery.ajax({
 		var slist="${status_list}";
 		slist=slist.toString().slice(1,slist.length-1); //remove []
 		var linestatus = slist.toString().split(',');  // Split into lines
+		const default_status = ["open", " closed"];
+
 		$('#elisatable tbody').on('click', '.status', function() {
-			var nTr = this.parentNode;
-			if (!$('#elisatable').hasClass("editing")) {
-				$(this).addClass("statusupdated");
-				$('#elisatable').addClass("editing");
-				var aData = oTable.row(nTr).data();
-				$(this).empty().append($("<select></select>", {
-					"id": "Status_" + aData[4],
-					"class": "changeStatus"
-				}).append(function() {
-					var options = [];
-					options.push($("<option></option>"));
-					$.each(linestatus, function(k, v) {
-						options.push($("<option></option>", {
-							"text": v.trim(),
-							"value": v.trim()
-						}))
-					})
-					return options;
-				}));
+			//if status is the default [open,closed], do not show the update status dropdown.
+		    if (console.log(linestatus.toString() === default_status.toString())) {
+				var nTr = this.parentNode;
+				if (!$('#elisatable').hasClass("editing")) {
+					$(this).addClass("statusupdated");
+					$('#elisatable').addClass("editing");
+					var aData = oTable.row(nTr).data();
+					$(this).empty().append($("<select></select>", {
+						"id": "Status_" + aData[4],
+						"class": "changeStatus"
+					}).append(function () {
+						var options = [];
+						options.push($("<option></option>"));
+						$.each(linestatus, function (k, v) {
+							options.push($("<option></option>", {
+								"text": v.trim(),
+								"value": v.trim()
+							}))
+						})
+						return options;
+					}));
+				}
 			}
 		});
 
