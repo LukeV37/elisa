@@ -210,7 +210,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         }
 
         //log.trace("Author: "+ StringEscapeUtils.escapeSql(m.getAuthor()));
-        log.trace("Author: " + StringUtils.replace(m.getAuthor(), "'", "''") + "') ");
+        //log.trace("Author: " + StringUtils.replace(m.getAuthor(), "'", "''") + "') ");
 
         String insert_mandat_attributes =
                 "INSERT FIRST " +
@@ -226,6 +226,10 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                         "INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
                         "VALUES(:LOGBOOK, :MESS_ID, attr_id, 0, '" + m.getHost_ip() + "') " +
 
+                        "WHEN attr_id=9 THEN " +
+                        "INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, " + 0 + ", '" + "" + "') " +
+
                         "WHEN attr_id=23 THEN " +
                         "INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
                         "VALUES(:LOGBOOK, :MESS_ID, attr_id, 0, '" + StringUtils.replace(m.getSubject(), "'", "''") + "')" +
@@ -235,13 +239,14 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                         "WHERE ATL2_STRING2ID_ATTR_NAME.STR = 'USER' " +
                         "OR ATL2_STRING2ID_ATTR_NAME.STR = 'REM_IP' " +
                         "OR ATL2_STRING2ID_ATTR_NAME.STR = 'SUBJECT' " +
+                        "OR ATL2_STRING2ID_ATTR_NAME.STR = 'CHANGEDBY' " +
                         "OR ATL2_STRING2ID_ATTR_NAME.STR = 'AUTHOR'";
 
         try {
             int count = namedParameterJdbcTemplateMsg.update(insert_mandat_attributes, new MapSqlParameterSource()
                     .addValue("LOGBOOK", m.getLogbook())
                     .addValue("MESS_ID", nextID));
-            if (count != 4) {
+            if (count != 5) {
                 log.error("Can not insert Author or Username or hostip or Subject.");
                 throw new RuntimeException("ERROR: can not insert Author or Username or hostip or Subject.");
             }
@@ -463,7 +468,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         String sql = "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                 "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
                 "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERN," +
-                " MESSAGE.BODYCLOB " +
+                " MESSAGE.BODYCLOB, ATTRIBUTES.CHANGEDBY " +
                 "FROM " +
                 "(SELECT * FROM " +
                 "(SELECT  ATL2_METADATA.MESS_ID," +
@@ -485,6 +490,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERN," +
                 "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 23, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS SUBJECT," +
                 "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS," +
+                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 9, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS CHANGEDBY, "+
                 "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , \';\') " +
                 "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED," +
                 "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE " +
@@ -623,7 +629,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         String sql = "SELECT MESSAGE.MESS_ID, MESSAGE.DATE_TIME, ATTRIBUTES.AUTHOR, ATTRIBUTES.SUBJECT, " +
                 "ATTRIBUTES.SYSTEM_AFFECTED, ATTRIBUTES.MESSAGE_TYPE,MESSAGE.THREAD_HEAD, MESSAGE.HAS_REPLIES, " +
                 "MESSAGE.REPLY_TO, MESSAGE.HAS_ATTACHMENTS, ATTRIBUTES.STATUS, ATTRIBUTES.USERN, " +
-                " MESSAGE.BODYCLOB " +
+                " MESSAGE.BODYCLOB, ATTRIBUTES.CHANGEDBY " +
                 "FROM " +
                 "(SELECT  ATL2_METADATA.MESS_ID," +
                 "ATL2_METADATA.DATE_TIME," +
@@ -647,6 +653,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 5, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS USERN," +
                 "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 23, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS SUBJECT," +
                 "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 12, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS STATUS," +
+                "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 9, ATL2_ATTRIBUTES.ATTR_VALUE, NULL ) ) AS CHANGEDBY, "+
                 "LISTAGG(decode(ATL2_ATTRIBUTES.ATTR_NAME, 14, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) , \';\') " +
                 "WITHIN GROUP (ORDER BY M.MESS_ID) AS SYSTEM_AFFECTED," +
                 "max( decode( ATL2_ATTRIBUTES.ATTR_NAME, 772, ATL2_STRING2ID_ATTR_OPT.STR, NULL ) ) AS MESSAGE_TYPE " +
