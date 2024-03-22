@@ -1665,7 +1665,7 @@ jQuery.ajax({
 
 		$('#elisatable tbody').on('click', '.status', function() {
 			//if status is the default [open,closed], do not show the update status dropdown.
-		    if (console.log(linestatus.toString() === default_status.toString())) {
+		    if (!(linestatus.toString() === default_status.toString())) {
 				var nTr = this.parentNode;
 				if (!$('#elisatable').hasClass("editing")) {
 					$(this).addClass("statusupdated");
