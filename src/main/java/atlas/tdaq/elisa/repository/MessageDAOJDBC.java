@@ -1239,6 +1239,12 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 query4_tmp = query4_tmp.concat("ATTRIBUTES.SYSTEM_AFFECTED LIKE '%" + valarray[i] + "%' ");
                 if (i < valarray.length - 1) query4_tmp = query4_tmp.concat(" OR ");
             }
+        } else if (filter_type.equals("status")) {
+            for (int i = 0; i < valarray.length; i++) {
+                log.info("Add status filter " + filter_type + " = " + valarray[i]);
+                query4_tmp = query4_tmp.concat("ATTRIBUTES.STATUS ='" + valarray[i] + "' ");
+                if (i < valarray.length - 1) query4_tmp = query4_tmp.concat(" OR ");
+            }
         }
         if (valarray.length > 1) {
             query4_tmp = query4_tmp.concat(" )");
@@ -1247,18 +1253,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
     public void addFilter(String filter_type, String filter) {
         log.info("Add string filter " + filter_type + " = " + filter);
-
-        //if filter type is status, add corresponding condition to the query
-        if (filter_type.equals("status")) {
-            if (firstFilter == true) {//first occurence of final WHERE key
-                query4_tmp = query4_tmp.concat("WHERE ATTRIBUTES.STATUS ='" + filter + "' ");
-            } else {
-                query4_tmp = query4_tmp.concat("AND ATTRIBUTES.STATUS = '" + filter + "' ");
-            }
-            firstFilter = false;
-            //log.info(query1_tmp);
-            //log.info(query4_tmp);
-        } else if (filter_type.equals("opt_attr")) {
+        if (filter_type.equals("opt_attr")) {
             String[] splitting = filter.split("=");
             log.info(splitting[0].toUpperCase() + " and the value " + splitting[1]);
 
