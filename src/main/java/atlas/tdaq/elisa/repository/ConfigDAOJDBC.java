@@ -170,55 +170,6 @@ public class ConfigDAOJDBC implements ConfigDAO{
         }    	
     }
 
-    //this list has to match exactly the elements in the unordered list
-   	 /*statc ist<String> definedOrder = // define your custom order
-	    Arrays.asList(
-	    		"Pixel",
-	    		"SCT",
-	    		"TRT",
-	    		"ID Gen. (IC)",
-	    		"BCM",
-	    		"Lumi/Beam Conditions",
-	    		"HGTD",
-	    		"LAr",
-	    		"Tile",
-	    		"Lucid",
-	    		"ZDC",
-	    		"ALFA (RPO)",
-	    		"AFP",
-	    		"MDT",
-	    		"RPC",
-	    		"TGC",
-	    		"CSC",
-	    		"MMG",
-	    		"sTGC",
-	    		"NSW Trigger",
-	    		"DAQ",
-	    		"Central DAQ",
-	    		"HLT",
-	    		"LVL1",
-	    		"Monitoring",
-	    		"DataQuality",
-	    		"Event Displays",
-	    		"Network",
-	    		"SysAdmins",
-	    		"Magnets",
-	    		"Cryo",
-	    		"DCS",
-	    		"Central DCS",
-	    		"DSS",
-	    		"Counting Room",
-	    		"GAS",
-	    		"Radioprotection",
-	    		"Tech. Infra",
-	    		"Safety",
-	    		"Tier0",
-	    		"RunCoord Info",
-	    		"OnlineDB",
-	    		"Other"
-	    		);
-*/
-   				
 	/*
 	 * Method to get the list of preset SA for a given MT=mt_type
 	 * 
@@ -1023,6 +974,36 @@ public class ConfigDAOJDBC implements ConfigDAO{
 		}
 
 	}
+
+	/*
+	 * Method to get a list of all entry status values.
+	 */
+	public List<String> getStatusList() {
+
+		String query = "SELECT count(TABLE_NAME) FROM ALL_TABLES where TABLE_NAME = 'STATUS'";
+		Integer result = jdbcTemplateConfig.queryForObject(query, Integer.class);
+		if(result==1) {
+
+			final String sql = "select STATUS from STATUS ORDER BY ID ";
+			MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+			try {
+				List sas = jdbcTemplateConfig.query(sql, new OneObjRowMapper());
+				//remove the additional square brackets []
+				List<String> clean_list = removeBrackets(sas);
+				return clean_list;
+			} catch (EmptyResultDataAccessException erDAE) {
+				log.error(erDAE.getMessage());
+				throw erDAE;
+			} catch (DataAccessException eDAE) {
+				log.error(eDAE.getMessage());
+				throw eDAE;
+			}
+		}
+		else {
+			log.error("No STATUS table exists. Use default open/closed values.");
+			return null;
+		}
+    }
 
 
 }

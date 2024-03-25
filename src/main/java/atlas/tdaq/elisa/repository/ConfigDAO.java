@@ -59,4 +59,5 @@ public interface ConfigDAO extends Serializable {
 	String getMailLink(int logbookid);
 	List<String> getAllMailLink();
 	String getLogbookNamePerHost(String maillink);
+	List<String> getStatusList();
 }
