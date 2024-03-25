@@ -510,7 +510,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Override
     public String updateMessageStatus(int logbookid, Long messageID, String status, String displayname) {
         String changedby = null;
-        String query = "SELECT count(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = 'elisa_db' AND TABLE_NAME = 'D_MESSAGES' AND COLUMN_NAME = 'CHANGEDBY'";
+        String query = "SELECT count(*) FROM information_schema.COLUMNS WHERE TABLE_NAME = 'D_MESSAGES' AND COLUMN_NAME = 'CHANGEDBY'";
         Integer result = jdbcTemplateMsg.queryForObject(query, Integer.class);
         if(result==1) {
             String update_metadata =
