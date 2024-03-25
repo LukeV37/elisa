@@ -156,7 +156,7 @@
 					<div id="myDZ" class="dropzone" contenteditable="true">
 						<div class="dz-message" >
 							<span><img src="<c:url value="/images/attachment-128x128.png" />" style="width:23px;"/></span>
-							<span>To attach files, drag and drop here OR Click</span>
+							<span>Attach files: drag&drop here OR click OR right-click and paste</span>
 						</div>
 					</div>
 				</td>
