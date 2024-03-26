@@ -1046,20 +1046,6 @@ public class WebServerController {
         myModel.put("useWebsocket",useWebsocket);
         //remove MB from the spring.servlet.multipart.max-file-size value. Dropzone maxFilesize accepts only a numerical value in MB
         myModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
-
-        try {
-            // check if STATUS table is defined in the db and get values
-            status_list = this.configDAO.getStatusList();
-        } catch (EmptyResultDataAccessException erDAE) {
-            logger.error("Exception in Controller: " + erDAE.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,erDAE.getMessage(),erDAE);
-        } catch (DataAccessException eDAE) {
-            logger.error("Exception in Controller: " + eDAE.getMessage());
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,eDAE.getMessage(),eDAE);
-        }
-        if(status_list==null) {
-            status_list = Arrays.asList(new String[]{"open", "closed"});
-        }
         logger.debug("Use status list: " + status_list);
         myModel.put("status_list",status_list);
 

@@ -983,32 +983,4 @@ public class ConfigDAOMySQL implements ConfigDAO{
 		}
 	}
 
-	/*
-	 * Method to get a list of all entry status values.
-	 */
-	@Override
-	public List<String> getStatusList() {
-		String query = "SELECT count(*) FROM information_schema.tables WHERE table_name = 'STATUS' LIMIT 1 ";
-		Integer result = jdbcTemplateMsg.queryForObject(query, Integer.class);
-		if(result==1) {
-			final String sql = "select STATUS from STATUS ORDER BY ID ";
-			try {
-				List sas = jdbcTemplateMsg.query(sql, new OneObjRowMapper());
-				//remove the additional square brackets []
-				List<String> clean_list = removeBrackets(sas);
-				return clean_list;
-			} catch (EmptyResultDataAccessException erDAE) {
-				log.error(erDAE.getMessage());
-				throw erDAE;
-			} catch (DataAccessException eDAE) {
-				log.error(eDAE.getMessage());
-				throw eDAE;
-			}
-		}
-		else {
-			log.error("No STATUS table exists. Use default open/closed values.");
-			return null;
-		}
-	}
-
 }
