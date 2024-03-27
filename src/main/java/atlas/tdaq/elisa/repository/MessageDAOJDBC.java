@@ -1161,9 +1161,11 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     "ORDER by M.MESS_ID DESC) ATTRIBUTES " +
                     "ON MESSAGE.MESS_ID = ATTRIBUTES.MESS_ID ";
 
-    String query0_tmp = query0;String query00_tmp = query0;
+    String query0_tmp = query0;
+    String query00_tmp = query00;
     String query1_tmp = query1;
-    String query21_tmp = query21;String query210_tmp = query21;
+    String query21_tmp = query21;
+    String query210_tmp = query210;
     String query22_tmp = query22;
     String query3_tmp = query3;
     String query31_tmp = query31;
