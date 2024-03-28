@@ -880,7 +880,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         } else if (filter_type.equals("status")) {
             for (int i = 0; i < valarray.length; i++) {
                 log.debug("Add status filter " + filter_type + " = " + valarray[i]);
-                query1_tmp = query1_tmp.concat("D.MESSAGES.status = '" + valarray[i] + "' ");
+                query1_tmp = query1_tmp.concat("D_MESSAGES.status = '" + valarray[i] + "' ");
                 if (i < valarray.length - 1) query1_tmp = query1_tmp.concat(" OR ");
             }
         }
@@ -1050,18 +1050,26 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         }
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
 
-        try {
-            long start = System.currentTimeMillis();
-            log.info(metadataSql);
-            List<Entry> atls = namedParameterJdbcTemplateMsg.query(metadataSql, namedParameters, new EntryMapper());
-            log.info("getAllList-query DB: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec; Rows: " + atls.size());
-            return atls;
-        } catch (EmptyResultDataAccessException erDAE) {
-            log.error(erDAE.getMessage());
-            throw erDAE;
-        } catch (DataAccessException eDAE) {
-            log.error(eDAE.getMessage());
-            throw eDAE;
+        String query = "SELECT count(*) FROM information_schema.COLUMNS WHERE TABLE_NAME = 'D_MESSAGES' AND COLUMN_NAME = 'CHANGEDBY'";
+        Integer result = jdbcTemplateMsg.queryForObject(query, Integer.class);
+        if(result==1) {
+            try {
+                long start = System.currentTimeMillis();
+                log.info(metadataSql);
+                List<Entry> atls = namedParameterJdbcTemplateMsg.query(metadataSql, namedParameters, new EntryMapper());
+                log.info("getAllList-query DB: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec; Rows: " + atls.size());
+                return atls;
+            } catch (EmptyResultDataAccessException erDAE) {
+                log.error(erDAE.getMessage());
+                throw erDAE;
+            } catch (DataAccessException eDAE) {
+                log.error(eDAE.getMessage());
+                throw eDAE;
+            }
+        }//No CHANGEDBY column defined, add log
+        else {
+            log.error("No CHANGEDBY column exist in this table. Update your database.");
+            throw new EmptyResultDataAccessException("No CHANGEDBY column exist in this table. Update your database.",1);
         }
 
     }
