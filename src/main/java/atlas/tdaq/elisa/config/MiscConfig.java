@@ -31,17 +31,11 @@ public class MiscConfig {
         return new Utils();
     }
 
-    @Bean
-    public JavaMailSender getJavaMailSender() {
-    JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
-    return mailSender;
-    }
     //add this to use JAXB converter to XML. Else the default Jackson is used and Jackson annotations should be used instead
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer jackson() {
         return (builder) -> builder.modules(new JaxbAnnotationModule());
     }
-
 
     @Bean
     public MarshallingHttpMessageConverter marshallingMessageConverter() {
