@@ -323,6 +323,8 @@ public class WebServerController {
         entryModel.put("editorFullname", request.getAttribute("full-name"));
         entryModel.put("logbook",clientlogbook);
         entryModel.put("useWebsocket",useWebsocket);
+        //remove MB from the spring.servlet.multipart.max-file-size value. Dropzone maxFilesize accepts only a numerical value in MB
+        entryModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
         return new ModelAndView("editEntry", entryModel);
     }
 
@@ -447,6 +449,9 @@ public class WebServerController {
         }
         entryModel.put("salist", salist);
         entryModel.put("useWebsocket",useWebsocket);
+        //remove MB from the spring.servlet.multipart.max-file-size value. Dropzone maxFilesize accepts only a numerical value in MB
+        entryModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
+        entryModel.put("status_list",status_list);
         return new ModelAndView("replyToEntry", entryModel);
     }
 
