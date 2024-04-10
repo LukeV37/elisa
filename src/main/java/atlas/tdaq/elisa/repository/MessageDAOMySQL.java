@@ -1049,29 +1049,19 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                             "group by D_MESSAGES.MESSAGE_ID order by D_MESSAGES.MESSAGE_ID desc LIMIT " + rowlimit;
         }
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
-
-        String query = "SELECT count(*) FROM information_schema.COLUMNS WHERE TABLE_NAME = 'D_MESSAGES' AND COLUMN_NAME = 'CHANGEDBY'";
-        Integer result = jdbcTemplateMsg.queryForObject(query, Integer.class);
-        if(result==1) {
-            try {
-                long start = System.currentTimeMillis();
-                log.info(metadataSql);
-                List<Entry> atls = namedParameterJdbcTemplateMsg.query(metadataSql, namedParameters, new EntryMapper());
-                log.info("getAllList-query DB: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec; Rows: " + atls.size());
-                return atls;
-            } catch (EmptyResultDataAccessException erDAE) {
-                log.error(erDAE.getMessage());
-                throw erDAE;
-            } catch (DataAccessException eDAE) {
-                log.error(eDAE.getMessage());
-                throw eDAE;
-            }
-        }//No CHANGEDBY column defined, add log
-        else {
-            log.error("No CHANGEDBY column exist in this table. Update your database.");
-            throw new EmptyResultDataAccessException("No CHANGEDBY column exist in this table. Update your database.",1);
+        try {
+            long start = System.currentTimeMillis();
+            log.info(metadataSql);
+            List<Entry> atls = namedParameterJdbcTemplateMsg.query(metadataSql, namedParameters, new EntryMapper());
+            log.info("getAllList-query DB: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec; Rows: " + atls.size());
+            return atls;
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.error(erDAE.getMessage());
+            throw erDAE;
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());
+            throw eDAE;
         }
-
     }
 
     private LobHandler lobHandler = new DefaultLobHandler();
