@@ -331,7 +331,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         String sql = "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	" +
                 "group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
                 "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY ";
-        if(status_list.equals(defaultlist)) { sql+=", D_MESSAGES.CHANGEDBY " ;}
+        if(!status_list.equals(defaultlist)) { sql+=", D_MESSAGES.CHANGEDBY " ;}
                 sql+="FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
                 "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
                 "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id " +
@@ -436,7 +436,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         }
         String sql = "SELECT D_MESSAGES.MESSAGE_ID, D_MESSAGES.DATE_TIME, D_MESSAGES.AUTHOR, D_MESSAGES.SUBJECT,	group_concat(SYSTEM_AFFECTED.sa_name) as SYSTEM_AFFECTED, " +
                 "MESSAGE_TYPE.mt_name,D_MESSAGES.THREAD_HEAD, D_MESSAGES.HAS_REPLIES, D_MESSAGES.REPLY_TO, D_MESSAGES.HAS_ATTACHMENTS, D_MESSAGES.STATUS, D_MESSAGES.USERNAME, D_MESSAGES.BODY ";
-        if(status_list.equals(defaultlist)) { sql+=", D_MESSAGES.CHANGEDBY " ;}
+        if(!status_list.equals(defaultlist)) { sql+=", D_MESSAGES.CHANGEDBY " ;}
                 sql+="FROM D_MESSAGES,D_SA4MESSAGE, SYSTEM_AFFECTED,MESSAGE_TYPE " +
                 "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
                 "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id  " +
@@ -1012,7 +1012,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     @Override
     public List<Entry> getAllList(int logbookid, int interval, int rowlimit) {
         log.trace("rowlimit "+rowlimit);
-        log.info("size"+status_list.size());
+        log.trace("how many status defined: "+status_list.size());
         priv_logbookID = logbookid;
         String metadataSql = "";
         if (interval != 0 && rowlimit != 0) {
@@ -1051,7 +1051,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
         SqlParameterSource namedParameters = new MapSqlParameterSource("LOGBOOK", logbookid);
         try {
             long start = System.currentTimeMillis();
-            log.info(metadataSql);
+            log.trace(metadataSql);
             List<Entry> atls = namedParameterJdbcTemplateMsg.query(metadataSql, namedParameters, new EntryMapper());
             log.info("getAllList-query DB: " + (double) (System.currentTimeMillis() - start) / 1000 + " sec; Rows: " + atls.size());
             return atls;
