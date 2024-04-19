@@ -1051,7 +1051,7 @@ public class WebServerController {
         myModel.put("useWebsocket",useWebsocket);
         //remove MB from the spring.servlet.multipart.max-file-size value. Dropzone maxFilesize accepts only a numerical value in MB
         myModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
-        logger.debug("Use status list: " + status_list);
+        logger.trace("Use status list: " + status_list);
         myModel.put("status_list",status_list);
 
         return new ModelAndView("viewList", myModel);
