@@ -299,7 +299,8 @@ public class EmailNotificationImpl implements EmailNotification {
                 }
             }
             text += "----------------------------------<br>" +
-                    "This is an automatically generated email by ELisA electronic logbook.";
+                    "This is an automatically generated email by ELisA electronic logbook.<br>" +
+                    "To unsubscribe, check information here: https://twiki.cern.ch/twiki/bin/view/Sandbox/OnlineHelp#Notification_Configuration";
         
         msg_helper.setText(text, true);
         try{
