@@ -1,16 +1,16 @@
 [Unit]
-Description=ELisA logbook application (SpringBoot v2.3.0)
+Description=ELisA logbook application (SpringBoot v2.7.9)
 After=syslog.target
 
 [Service]
-Environment=version=
-Environment=release=
+Environment=VERSION=
+Environment=RELEASE=
 User=logbook
 ExecStart=/var/local/elisa/elisa.jar
 SuccessExitStatus=143
 Restart=always
 RestartSec=20
-ExecStartPost=mail -s "[ELisA] RPM ${version}-${release} installed on %H " alina.radu@cern.ch
+ExecStartPost=/usr/local/bin/elisa-notify.sh
 
 [Install]
 WantedBy=multi-user.target
