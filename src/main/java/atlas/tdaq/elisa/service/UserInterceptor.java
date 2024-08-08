@@ -76,7 +76,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             log.trace("getAuthentication is not null");
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             Object principal=SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-            //log.debug("principal "+principal.toString());
+            log.trace("principal "+principal.toString());
             if(principal instanceof org.springframework.security.core.userdetails.User) {
                 //SSO authentication
                 if (request.getHeader("x-forwarded-fullname") != null && !request.getHeader("x-forwarded-fullname").contains("(null)")) {
@@ -103,11 +103,19 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                 request.setAttribute("authenticationType","LDAP");
                 log.trace("LDAP authentication for: "+displayName);
             }
+            //OAuth2
             else if (auth instanceof OAuth2AuthenticationToken) {
                 OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
                 OAuth2User user = authenticationToken.getPrincipal();
                 displayName = (String) user.getAttributes().get("name");
                 request.setAttribute("authenticationType",authenticationToken.getAuthorizedClientRegistrationId());
+                log.trace("OAuth2 ("+authenticationToken.getAuthorizedClientRegistrationId()+") authentication for: "+displayName);
+            }
+            //Token
+            else if(principal instanceof org.springframework.security.oauth2.jwt.Jwt) {
+                displayName=((org.springframework.security.oauth2.jwt.Jwt)principal).getClaimAsString("name");
+                request.setAttribute("authenticationType","JWT");
+                log.trace("JWT authentication for: "+displayName);
             }
         }
         else {
@@ -127,11 +135,13 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         if(SecurityContextHolder.getContext()!=null&&SecurityContextHolder.getContext().getAuthentication()!=null){
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth instanceof OAuth2AuthenticationToken) {
+                log.trace("getUsername from OAuth2AuthenticationToken");
                 OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
                 OAuth2User user = authenticationToken.getPrincipal();
                 username = (String) user.getAttributes().get("name");
             }
             else {
+                log.trace("getUsername from UserDetails");
                 username = SecurityContextHolder.getContext().getAuthentication().getName();
             }
         }
@@ -157,12 +167,16 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             else if(principal instanceof InetOrgPerson) {
                 email=((InetOrgPerson)principal).getMail();
             }
+            //get email from OAuth2
             else if (auth instanceof OAuth2AuthenticationToken) {
                 OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
                 OAuth2User user = authenticationToken.getPrincipal();
                 email = (String) user.getAttributes().get("email");
             }
-            //log.info("user email: "+email);
+            //Token
+            else if(principal instanceof org.springframework.security.oauth2.jwt.Jwt) {
+                email=((org.springframework.security.oauth2.jwt.Jwt)principal).getClaimAsString("email");
+            }
         }
         else {
             log.trace("get authentication is NULL");

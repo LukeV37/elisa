@@ -10,56 +10,46 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.core.authority.mapping.GrantedAuthoritiesMapper;
+import org.springframework.security.core.authority.mapping.SimpleAuthorityMapper;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.AuthenticationEntryPoint;
-import org.springframework.security.web.authentication.*;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.authentication.preauth.PreAuthenticatedAuthenticationProvider;
 import org.springframework.security.web.authentication.preauth.RequestHeaderAuthenticationFilter;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
-import org.springframework.security.web.util.matcher.RequestMatcher;
-
-import javax.servlet.http.HttpServletResponse;
-import java.util.LinkedHashMap;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
 @Configuration
 @EnableWebSecurity
-//@ImportResource({ "classpath:applicationContext-security.xml" })
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
     protected final Logger logger = LogManager.getLogger(getClass());
 
     @Autowired
     private SSOUserDetailsService ssoUserService;
-
     @Autowired
     private LdapUser ldapUser;
-
+    @Autowired
+    private AccessDeniedHandler accessDeniedHandler;
     @Value("${ldap.urls}")
     private String ldapUrls;
-
     @Value("${ldap.username}")
     private String ldapPrincipal;
-
     @Value("${ldap.password}")
     private String ldapPrincipalPassword;
-
     @Value("${ldap.user.dn.pattern}")
     private String ldapUserDnPattern;
-
     @Value("${ldap.group.search.base}")
     private String ldapGroupSearchBase;
-
     @Value("${elisa.allow.frame.from:}")
     private String allowFrameFrom;
 
@@ -89,7 +79,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         auth.inMemoryAuthentication()
                 .withUser("elisaAPI")
                 .password(passwordEncoder().encode("elisaAPIp"))
-                .roles("API_USER");
+                .roles("USER");
         auth
             .ldapAuthentication()
             .userDnPatterns(ldapUserDnPattern).userDetailsContextMapper(ldapUser)
@@ -139,7 +129,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
          .antMatchers("/api/**/mt").permitAll()
          .antMatchers("/api/**/sa").permitAll()
          .antMatchers("/api/mt/**").permitAll()
-         .antMatchers("/api/**").hasRole("API_USER")
+         .antMatchers("/api/**").hasRole("USER")
          .antMatchers("/api/**").authenticated()
          .antMatchers("/**").authenticated();
 
@@ -153,9 +143,31 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             	.permitAll();
         http.oauth2Login()
                 .loginPage("/login").defaultSuccessUrl("/index",false);
+        http.oauth2ResourceServer(oauth2ResourceServer -> oauth2ResourceServer
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(jwtAuthenticationConverter())));
         http.sessionManagement().maximumSessions(-1).sessionRegistry(sessionRegistry());
         http.csrf().disable();
+        http.exceptionHandling().accessDeniedHandler(accessDeniedHandler);
         http.exceptionHandling().authenticationEntryPoint(new CustomAuthenticationEntryPoint());
         http.headers().frameOptions().disable().addHeaderWriter(new StaticHeadersWriter("Content-Security-Policy", "frame-ancestors self "+allowFrameFrom));
+    }
+
+    @Bean
+    public JwtAuthenticationConverter jwtAuthenticationConverter() {
+        JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        grantedAuthoritiesConverter.setAuthoritiesClaimName("roles");
+        grantedAuthoritiesConverter.setAuthorityPrefix("ROLE_");
+
+        JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
+        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
+        return jwtAuthenticationConverter;
+    }
+    @Bean
+    public GrantedAuthoritiesMapper grantedAuthoritiesMapper() {
+        SimpleAuthorityMapper authorityMapper = new SimpleAuthorityMapper();
+        authorityMapper.setConvertToUpperCase(true);
+        authorityMapper.setDefaultAuthority("ROLE_USER");
+        return authorityMapper;
     }
 }

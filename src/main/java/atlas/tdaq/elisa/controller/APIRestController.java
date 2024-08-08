@@ -16,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
@@ -103,7 +105,11 @@ public class APIRestController {
     public String index() {
         return "welcome";
     }
-    
+
+    @GetMapping("/protected")
+    public String protectedEndpoint(@AuthenticationPrincipal Jwt principal) {
+        return String.format("Protected API endpoint, %s!", principal.getSubject());
+    }
     /**
      * Introduce logbook name.
      * 
@@ -116,7 +122,7 @@ public class APIRestController {
      *  The regexp on the path enforce the input as numerical value. More validation can be done with JSR-303 annotation.
      */
     @RequestMapping(value={"/messages/{messageID:[0-9]+}","/{logbookName}/messages/{messageID:[0-9]+}"}, method = RequestMethod.GET)
-    public Message getMessage(HttpServletRequest request //,
+    public Message getMessage(HttpServletRequest request
             //@PathVariable Map<String, Object> pathVariablesMap,
     ) {
     	
