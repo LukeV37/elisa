@@ -102,7 +102,13 @@
             </c:if>
 
             <form name="f" action="${pageContext.servletContext.contextPath}/login" method="POST" class="form-signin">
-
+                <spring:eval expression="@environment.getProperty('spring.security.oauth2.client.registration.cern.client-id')" var="cernoauth2"/>
+                <c:if test="${cernoauth2 ne 'none'}">
+                    <div class="text-center social-btn">
+                        <a href="/elisa/oauth2/authorization/cern" class="btn btn-info btn-block"><i class="fa fa-google"></i> Sign in with <b>CERN OAuth2</b></a>
+                    </div>
+                    <div class="or-separator"><i>or</i></div>
+                </c:if>
                 <spring:eval expression="@environment.getProperty('spring.security.oauth2.client.registration.google.client-id')" var="googleoauth2"/>
                 <c:if test="${googleoauth2 ne 'none'}">
                     <div class="text-center social-btn">

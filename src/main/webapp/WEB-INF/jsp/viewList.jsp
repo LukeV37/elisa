@@ -73,9 +73,9 @@
 			(SSO) --> <a href="<c:url value="/logout?auth=SSO"/>">Logout</a>
 		</c:if>
 		<c:if test="${authType eq 'LDAP' || authType eq 'API'}">
-			(LDAP) --> <a href="<c:url value="/logout?auth=LDAP"/>">Logout</a>
+			(${authType}) --> <a href="<c:url value="/logout?auth=LDAP"/>">Logout</a>
 		</c:if>
-		<c:if test="${authType eq 'google' || authType eq 'github'}">
+		<c:if test="${authType eq 'cern' || authType eq 'google' || authType eq 'github'}">
 			(${authType}) --> <a href="<c:url value="/logout"/>">Logout</a>
 		</c:if>
 
