@@ -28,8 +28,9 @@ cp -p %{_sourcedir}/target/elisa.jar $RPM_BUILD_ROOT/var/local/elisa/
 cp -p %{_sourcedir}/src/main/webapp/WEB-INF/jsp/* $RPM_BUILD_ROOT/var/local/elisa/src/main/webapp/WEB-INF/jsp/
 cp -p %{_sourcedir}/elisa.conf $RPM_BUILD_ROOT/var/local/elisa/
 cp -p %{_sourcedir}/elisa.service $RPM_BUILD_ROOT/var/local/elisa/
-sed -i "s/Environment=version=$PARTITION_COLUMN.*/Environment=version=%{version}/" $RPM_BUILD_ROOT/var/local/elisa/elisa.service
-sed -i "s/Environment=release=$PARTITION_COLUMN.*/Environment=release=%{release}/" $RPM_BUILD_ROOT/var/local/elisa/elisa.service
+cp -p %{_sourcedir}/elisa-notify.sh $RPM_BUILD_ROOT/var/local/elisa/
+sed -i "s/Environment=VERSION=$PARTITION_COLUMN.*/Environment=VERSION=%{version}/" $RPM_BUILD_ROOT/var/local/elisa/elisa.service
+sed -i "s/Environment=RELEASE=$PARTITION_COLUMN.*/Environment=RELEASE=%{release}/" $RPM_BUILD_ROOT/var/local/elisa/elisa.service
 cp -p %{_sourcedir}/db/mysql/* $RPM_BUILD_ROOT/var/local/elisa/db/mysql/
 
 %post
@@ -38,6 +39,7 @@ semanage fcontext -a -t bin_t /var/local/elisa/elisa.jar
 restorecon -irv /var/local/elisa/elisa.jar
 ##start elisa service
 cp -p $RPM_BUILD_ROOT/var/local/elisa/elisa.service /etc/systemd/system/.
+cp -p $RPM_BUILD_ROOT/var/local/elisa/elisa-notify.sh /usr/local/bin/.
 systemctl daemon-reload
 systemctl restart elisa
 
