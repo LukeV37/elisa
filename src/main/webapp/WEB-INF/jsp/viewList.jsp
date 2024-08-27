@@ -54,7 +54,7 @@
 	  <script type="text/javascript" src="webjars/dropzone/min/dropzone.min.js"></script>
 </head>
 <c:if test="${useWebsocket}">
-  <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();wsconnect('/elisa/display');">
+  <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();wsconnectMain();">
 </c:if>
   <c:if test="${!useWebsocket}">
 	  <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();">

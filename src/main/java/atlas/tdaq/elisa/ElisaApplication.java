@@ -41,7 +41,7 @@ public class ElisaApplication {
     public void onAppContextClosed(ContextClosedEvent e) {
         log.info("Stop Elisa: " + elisaVersion + "-" + elisaRelease);
         try {
-            notificationService.notify("Restarting ELisA - Reload your page!");
+            notificationService.notify("Restarting ELisA - Reload your browser page! (see tooltip for more details) ");
         } catch (Exception ex) {
             log.error(ex.getMessage());
         }
