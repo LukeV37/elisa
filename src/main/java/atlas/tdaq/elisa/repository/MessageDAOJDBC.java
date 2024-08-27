@@ -1946,20 +1946,14 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                         "INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
                         "VALUES(:LOGBOOK, :MESS_ID, attr_id, " + 0 + ", '" + ne.getHost_ip() + "') " +
 
-                        "WHEN attr_id=9 THEN " +
-                        "INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, " + 0 + ", '" + "" + "') " +
-
                         "WHEN attr_id=23 THEN " +
                         "INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
-                        //"VALUES(:LOGBOOK, :MESS_ID, attr_id, "+0+", '"+StringEscapeUtils.escapeSql(ne.getSubject())+"') "+
                         "VALUES(:LOGBOOK, :MESS_ID, attr_id, " + 0 + ", '" + StringUtils.replace(ne.getSubject(), "'", "''") + "') " +
 
                         "SELECT ATL2_STRING2ID_ATTR_NAME.ID  attr_id " +
                         "FROM   ATL2_STRING2ID_ATTR_NAME ATL2_STRING2ID_ATTR_NAME " +
                         "WHERE ATL2_STRING2ID_ATTR_NAME.STR = 'USER' " +
                         "OR ATL2_STRING2ID_ATTR_NAME.STR = 'REM_IP' " +
-                        "OR ATL2_STRING2ID_ATTR_NAME.STR = 'CHANGEDBY' " +
                         "OR ATL2_STRING2ID_ATTR_NAME.STR = 'SUBJECT' ";
         try {
             int count = namedParameterJdbcTemplateMsg.update(insert_mandat_attributes, new MapSqlParameterSource()

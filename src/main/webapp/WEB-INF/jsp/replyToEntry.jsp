@@ -29,7 +29,7 @@
     console.log("reply useWebSocket ",webso);
     if(webso === 'true') {
         initEditor();
-        wsconnect('/elisa/replyTo');
+        wsconnectReply();
     } else if(webso === 'false')  {
         initEditor();
     }

@@ -24,7 +24,7 @@
 var webso = "${useWebsocket}";
 if(webso === 'true') {
 	initEditor();
-	wsconnect('/elisa/edit');
+	wsconnectEdit();
 } else if(webso === 'false')  {
 	initEditor();
 }

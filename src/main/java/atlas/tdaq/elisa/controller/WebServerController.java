@@ -227,7 +227,7 @@ public class WebServerController {
         //trial without markdown
         String body_latin = new String(ne.getBody().getBytes("UTF-8"), "ISO-8859-1");
         ne.setBody(body_latin);
-        logger.info("body_latin "+body_latin);
+        logger.trace("body_latin "+body_latin);
 
         String[] sas = request.getParameterValues("insertSA");
         if (sas != null) {
@@ -477,7 +477,7 @@ public class WebServerController {
 
         if (Long.parseLong(request.getParameter("messID")) != 0) {  //update message id
             long replytoID = Long.parseLong(request.getParameter("messID"));
-            logger.info("in controller reply mess id " + replytoID);
+            //logger.info("in controller reply mess id " + replytoID);
             Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(clientlogbook), replytoID);
 
             List<Image> imagelist = getFiles(request);
@@ -489,7 +489,7 @@ public class WebServerController {
 
             if (request.getParameter("replyToBody") != null) {
                 String body = request.getParameter("replyToBody");
-                logger.info("in controller reply.htm body " + body);
+                logger.trace("in controller reply.htm body " + body);
                 String body_latin = new String(body.getBytes("UTF-8"), "ISO-8859-1");
                 //entry.setBody(utils.cleanhtml2markdown(body_latin));
                 entry.setBody(body_latin);

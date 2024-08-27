@@ -19,10 +19,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         /* do not add the contextPath here, it is added automatically*/
-        //registry.addEndpoint("/display").withSockJS();
-        registry.addEndpoint("/display").setAllowedOriginPatterns("*").withSockJS();
-        registry.addEndpoint("/replyTo").setAllowedOriginPatterns("*").withSockJS();
-        registry.addEndpoint("/edit").setAllowedOriginPatterns("*").withSockJS();
+        registry.addEndpoint("/websocket-endpoint").setAllowedOriginPatterns("*").withSockJS();
     }
 
 }
