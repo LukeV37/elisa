@@ -14,7 +14,7 @@ public class WebmvcConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(final InterceptorRegistry registry) {
         //registry.addInterceptor(new LoggerInterceptor());
-        registry.addInterceptor(new UserInterceptor()).excludePathPatterns("/images/**","/css/**","/js/**","/themes/**","/webjars/**");
+        registry.addInterceptor(new UserInterceptor()).excludePathPatterns("/images/**","/css/**","/js/**","/themes/**","/webjars/**","/websocket-endpoint/**");
         //registry.addInterceptor(new SessionTimerInterceptor());
     }
 }
