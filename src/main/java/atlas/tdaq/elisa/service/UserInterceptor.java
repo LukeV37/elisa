@@ -186,27 +186,31 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
      private void logRequest(HttpServletRequest request) {
 
-        log.info(request.getMethod()+" Request received: "+request.getRequestURL());
-        List<String> headers = Collections.list((Enumeration<String>)request.getHeaderNames());
-        log.trace("|-- Headers : "+ headers.size());
-
-        for (String headerName : headers){
-            if(headerName.equals("user-agent") || headerName.equals("referer")){
-                log.debug("|    |-- "+headerName+" : "+ request.getHeader(headerName));
-            }
-            else {
-                log.trace("|    |-- " + headerName + " : " + request.getHeader(headerName));
-            }
+        //do not log GET all_list request
+        if(request.getMethod().equals("GET") && request.getRequestURL().toString().contains("entries2json")) {
+            log.trace(request.getMethod() + " Request received: " + request.getRequestURL());
         }
+        else {
+            log.info(request.getMethod() + " Request received: " + request.getRequestURL());
+            List<String> headers = Collections.list((Enumeration<String>) request.getHeaderNames());
+            log.trace("|-- Headers : " + headers.size());
 
-        List<String> requestParameterNames = Collections.list((Enumeration<String>)request.getParameterNames());
-        log.debug("|-- Parameters  : " + requestParameterNames.size());
+            for (String headerName : headers) {
+                if (headerName.equals("user-agent") || headerName.equals("referer")) {
+                    log.debug("|    |-- " + headerName + " : " + request.getHeader(headerName));
+                } else {
+                    log.trace("|    |-- " + headerName + " : " + request.getHeader(headerName));
+                }
+            }
 
-        for (String parameterName : requestParameterNames){
-            log.debug("|    |-- "+parameterName + " : " + request.getParameter(parameterName));
+            List<String> requestParameterNames = Collections.list((Enumeration<String>) request.getParameterNames());
+            log.debug("|-- Parameters  : " + requestParameterNames.size());
+
+            for (String parameterName : requestParameterNames) {
+                log.debug("|    |-- " + parameterName + " : " + request.getParameter(parameterName));
+            }
+            //log.debug("|-- Body  : " + request.get);
         }
-        //log.debug("|-- Body  : " + request.get);
-
     }
     
 }
