@@ -276,6 +276,25 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
             log.error(eDAE.getMessage());
             throw new RuntimeException(eDAE.getMessage());
         }
+        String insert_relatedElogs =
+                "INSERT FIRST " +
+                        "WHEN attr_id=16 THEN " +
+                        "INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, " + 0 + ", '" + "" + "') " +
+
+                        "SELECT ATL2_STRING2ID_ATTR_NAME.ID  attr_id " +
+                        "FROM ATL2_STRING2ID_ATTR_NAME ATL2_STRING2ID_ATTR_NAME " +
+                        "WHERE ATL2_STRING2ID_ATTR_NAME.STR = 'RELATEDLOGS' ";
+
+        try {
+            int count = namedParameterJdbcTemplateMsg.update(insert_relatedElogs, new MapSqlParameterSource()
+                    .addValue("LOGBOOK", m.getLogbook())
+                    .addValue("MESS_ID", nextID));
+
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());
+            throw new RuntimeException(eDAE.getMessage());
+        }
 
         String insert_mt =
                 "INSERT INTO ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
@@ -1986,6 +2005,26 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         } catch (DataAccessException eDAE) {
             log.error(eDAE.getMessage());    //throw eDAE;
         }
+        String insert_relatedElogs =
+                "INSERT FIRST " +
+                        "WHEN attr_id=16 THEN " +
+                        "INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, " + 0 + ", '" + "" + "') " +
+
+                        "SELECT ATL2_STRING2ID_ATTR_NAME.ID  attr_id " +
+                        "FROM   ATL2_STRING2ID_ATTR_NAME ATL2_STRING2ID_ATTR_NAME " +
+                        "WHERE ATL2_STRING2ID_ATTR_NAME.STR = 'RELATEDLOGS' ";
+        try {
+            int count = namedParameterJdbcTemplateMsg.update(insert_relatedElogs, new MapSqlParameterSource()
+                    .addValue("LOGBOOK", logbookid)
+                    .addValue("MESS_ID", nextid));
+
+            return_value = true;
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.error(erDAE.getMessage());//throw erDAE;
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());    //throw eDAE;
+        }
         String insert_mt =
                 "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
                         "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, ATL2_STRING2ID_ATTR_OPT.ID, NULL " +
@@ -2380,6 +2419,26 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         } catch (DataAccessException eDAE) {
             log.error(eDAE.getMessage());
         }
+        String reply_relatedElogs =
+                "INSERT FIRST " +
+                        "WHEN attr_id=16 THEN " +
+                        "INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
+                        "VALUES(:LOGBOOK, :MESS_ID, attr_id, " + 0 + ", '" + "" + "') " +
+
+                        "SELECT ATL2_STRING2ID_ATTR_NAME.ID  attr_id " +
+                        "FROM   ATL2_STRING2ID_ATTR_NAME ATL2_STRING2ID_ATTR_NAME " +
+                        "WHERE ATL2_STRING2ID_ATTR_NAME.STR = 'RELATEDLOGS' ";
+        try {
+            int count = namedParameterJdbcTemplateMsg.update(reply_relatedElogs, new MapSqlParameterSource()
+                    .addValue("LOGBOOK", logbookid)
+                    .addValue("MESS_ID", newid));
+
+            return_value = true;
+        } catch (EmptyResultDataAccessException erDAE) {
+            log.error(erDAE.getMessage());//throw erDAE;
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());    //throw eDAE;
+        }
         String reply_mt =
                 "INSERT INTO   ATL2_ATTRIBUTES ( LOGBOOK, MESS_ID, ATTR_NAME, ATTR_OPT, ATTR_VALUE )" +
                         "SELECT :LOGBOOK, :MESS_ID, ATL2_STRING2ID_ATTR_NAME.ID, ATL2_STRING2ID_ATTR_OPT.ID, NULL " +
@@ -2646,5 +2705,35 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         }
     }
 
+    @Override
+    public String getRelatedLogs(int logbookid, Long messageID) {
+        log.trace("Get related logs list for message ID: " + messageID);
+        try {
+            String sql = "SELECT ATTR_VALUE FROM ATL2_ATTRIBUTES_VERBOSE WHERE LOGBOOK=:LOGBOOKID AND MESS_ID=:MESS_ID and ATTR_NAME_STR='RELATEDLOGS'";
+            return namedParameterJdbcTemplateMsg.queryForObject(sql, new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESS_ID", messageID), String.class);
+        } catch (EmptyResultDataAccessException erDAE) {
+            return "";
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());
+            throw eDAE;
+        }
+    }
+
+    @Override
+    public String updateRelatedLogs(int logbookid, Long messageID, String elogs) {
+        log.trace("Update related logs list for message ID: " + messageID);
+        namedParameterJdbcTemplateMsg.update("UPDATE atl2_attributes SET ATTR_VALUE = :RELATEDLOGS where MESS_ID = :ID AND LOGBOOK=:LOGBOOKID AND ATTR_NAME=(select ID from ATL2_STRING2ID_ATTR_NAME where STR='RELATEDLOGS')",
+                new MapSqlParameterSource().addValue("RELATEDLOGS", elogs).addValue("ID", messageID).addValue("LOGBOOKID", logbookid));
+
+        try {
+            String sql = "SELECT ATTR_VALUE FROM ATL2_ATTRIBUTES_VERBOSE WHERE LOGBOOK=:LOGBOOKID AND MESS_ID=:MESS_ID and ATTR_NAME_STR='RELATEDLOGS'";
+            return namedParameterJdbcTemplateMsg.queryForObject(sql, new MapSqlParameterSource().addValue("LOGBOOKID", logbookid).addValue("MESS_ID", messageID), String.class);
+        } catch (EmptyResultDataAccessException erDAE) {
+            return "";
+        } catch (DataAccessException eDAE) {
+            log.error(eDAE.getMessage());
+            throw eDAE;
+        }
+    }
 
 }

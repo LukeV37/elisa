@@ -21,6 +21,8 @@ public interface MessageDAO {
     public List<Attachment> getAttachmentsMetadata(int logbookid, Long messageID);
     public Attachment getAttachment(Long messageID, Long attachmentID);
     public void setHasReplies(int logbookid, long id);
+    public String getRelatedLogs(int logbookid, Long messageID);
+    public String updateRelatedLogs(int logbookid, Long messageID, String relatedLogs);
 
     //from MetadataDAO
     public List<Entry> getEntriesWithFilter(int logbookid);

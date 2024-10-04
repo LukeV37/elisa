@@ -59,6 +59,8 @@ public class Entry implements Serializable{
 
 	private String changedBy;
 
+	private String relatedLogs;
+
     public void setId(long id) {
 		this.id = id;
 	}
@@ -241,4 +243,12 @@ public class Entry implements Serializable{
 	public void setChangedBy(String changedBy) {
 		this.changedBy = changedBy;
 	}
+
+    public String getRelatedLogs() {
+        return relatedLogs;
+    }
+
+    public void setRelatedLogs(String relatedLogs) {
+        this.relatedLogs = relatedLogs;
+    }
 }

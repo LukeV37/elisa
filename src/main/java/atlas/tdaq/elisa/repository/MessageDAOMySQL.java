@@ -810,6 +810,16 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 new MapSqlParameterSource().addValue("REPLY_ID", id).addValue("LOGBOOKID", logbookid));
     }
 
+    @Override
+    public String getRelatedLogs(int logbookid, Long messageID) {
+        return "";
+    }
+
+    @Override
+    public String updateRelatedLogs(int logbookid, Long messageID, String relatedLogs) {
+        return "";
+    }
+
     //METHODS  USED BY THE WEB INTERFACE
 
     private String mainQuery = "";

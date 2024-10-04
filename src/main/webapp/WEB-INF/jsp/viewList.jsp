@@ -86,7 +86,7 @@
 	<label id=logbookname><c:out value="${logbookName}"/> logbook</label><div id="chooseLogbook_div"></div>
 
 	<img id="logoimg" src="<c:url value="/images/logoELISA.gif" />" />
-	<input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://twiki.cern.ch/twiki/bin/view/Sandbox/OnlineHelp','_blank')" title="Online documentation">
+	<input id="onlinehelp" type="image" src="<c:url value="/images/info1.png" />" value="help" onclick="window.open('https://twiki.cern.ch/twiki/bin/view/Sandbox/OnlineHelp','_blank')" title="Online documentation (available only outside P1)">
 	<label id=contactlabel onclick="location.href='mailto:alina.radu@cern.ch'" title="Search for Help? Click here!">Contact us</label>
 </div>
 
@@ -316,7 +316,7 @@
   </div>
 	  <c:out value="${now}"/> Active users:${activeuser}
 	  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText>
-	  <a id="changeLogLink" href="https://twiki.cern.ch/twiki/bin/view/Sandbox/ELisAChangeLog" title="View release notes">ELisA <b>${elisaVersion}-${elisaRelease}</b></a>
+	  <a id="changeLogLink" href="https://twiki.cern.ch/twiki/bin/view/Sandbox/ELisAChangeLog" title="View release notes (available only outside P1)">ELisA <b>${elisaVersion}-${elisaRelease}</b></a>
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
 <c:if test="${fn:contains(pageContext.request.contextPath,'pc-atlas-www')==false}">
@@ -557,7 +557,6 @@ jQuery.ajax({
 				}
 				//console.log(fileExtension);
 				//need to set fileID as request attribute not to be passed in clear in the request
-				//var linkURL = "<c:url value='/api/"+logbookName+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
 				var linkURL = "<c:url value='/api/${logbookName}"+"/messages/"+d[4]+"/attachments/"+obj.id+"'/>"
 				//console.log("new linkURL:"+linkURL);
 				if (fileExtension == "png" || fileExtension == "jpg" || fileExtension == "jpeg" || fileExtension == "img" || fileExtension == "bmp"
@@ -569,9 +568,50 @@ jQuery.ajax({
 			}
 		sOut += '</td>';
 		}
+		sOut += '</tr>';
+
+		let relatedLogs;
+		$.ajaxSetup({async: false});
+		$.get("getRelatedLogs", {messID: d[4], logbook: logbookName}, function (data) {
+			relatedLogs = data;
+		}, 'text');
+		$.ajaxSetup({async: true});
+		sOut += '<tr style="background-color: unset;height:25px;">';
+		sOut += '<td class="tddetails" style="position:relative;cursor:default;white-space:normal;border-top:0px;">';
+		sOut += '<input type=\"button\" id=\"relatedLogs\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; position:absolute; left:9px; bottom:0;\" value=\"Related logs\" onclick=\"addRelatedLogs(this,' + d[4] + ')\"/>';
+		sOut += '</td>';
+		sOut += '<td class="tddetails" style="position:relative;cursor:default;white-space:normal;border-top:0px;padding:3px;">';
+		sOut += '<span>';
+		if(relatedLogs.toString().length!=0) {
+		relatedLogs.toString().split(",").forEach(function (item) {
+			var elog = item.trim();
+			sOut += '<a href=' + encodeURI(elog) + ' target=\"_blank\">'+elog+'</a>,';
+		}); }
+		sOut += '</span>';
+		sOut += '</td>';
+		sOut += '</tr>';
 		sOut += '</table>';
 		return sOut;
 	}
+
+function addRelatedLogs(e,messID) {
+	var logbookName = "${logbookName}";
+	let text = $(e).parent().next().find('span').text();
+	let elogs = prompt("Please enter related elog URL\n(multiple entries are possible separated by comma)", text);
+	if (elogs == null || elogs == "") {
+		console.log("user canceled prompt");
+	}
+	else {
+		text = elogs;
+		$(e).parent().next().find('span').text(text);
+		$.ajaxSetup({async: false});
+		$.get("updateRelatedLogs", {messID: messID, logbook: logbookName, elogs:text}, function (data) {
+			alldone = data;
+		}, 'text');
+		$.ajaxSetup({async: true});
+		console.log(alldone);
+	}
+}
 
 	function checkSearchform() {
 		if (document.search.from.value == ""
@@ -2185,6 +2225,7 @@ function messCollapse(emt) {
 		row.child.hide();
 	}
 }
+
 $(function() {
 	var dates = $( "#from, #to" ).datepicker({
 	    dateFormat: "yy-mm-dd",
