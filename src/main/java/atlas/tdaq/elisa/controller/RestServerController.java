@@ -476,4 +476,32 @@ public class RestServerController {
         return changedBy;
     }
 
+    @GetMapping("getRelatedLogs")
+    public String getRelatedLogs(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname)
+    {
+        logger.trace("Get related logs list for message ID " + messID +" from logbook "+logboookname);
+        String relatedLogs;
+        try {
+            relatedLogs = messageDAO.getRelatedLogs(this.configDAO.getLogbookID(logboookname), messID);
+        }catch(DataAccessException eDAE){
+            logger.error("Exception in Controller: "+eDAE.getMessage());
+            throw eDAE;
+        }
+        return relatedLogs;
+    }
+    @GetMapping("updateRelatedLogs")
+    public String updateRelatedLogs(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname, @RequestParam("elogs") String elogs)
+    {
+        logger.debug("Update related logs list for message ID " + messID);
+        try {
+            return messageDAO.updateRelatedLogs(this.configDAO.getLogbookID(logboookname), messID, elogs);
+        }catch(EmptyResultDataAccessException erDAE){
+            logger.error("Exception in Controller: "+erDAE.getMessage());
+            throw erDAE;
+        }catch(DataAccessException eDAE){
+            logger.error("Exception in Controller: "+eDAE.getMessage());
+            throw eDAE;
+        }
+    }
+
 }

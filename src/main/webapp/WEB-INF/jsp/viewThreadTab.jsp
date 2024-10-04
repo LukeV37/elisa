@@ -1,4 +1,6 @@
-<%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><c:set var="threadList" value="${threadList}" scope="session"/><c:set var="Ddisplay" value="${target}" scope="session"/><c:set var="IDexpand" value="${expand}" scope="session"/><c:set var="IDthread" value="${threadID}" scope="session"/>
+<%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><c:set var="threadList" value="${threadList}" scope="session"/><c:set var="Ddisplay" value="${target}" scope="session"/><c:set var="IDexpand" value="${expand}" scope="session"/><c:set var="IDthread" value="${threadID}" scope="session"/>
 <%@ page import="java.util.TreeMap"%>
 <%@ page import="java.util.Date"%>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
@@ -11,6 +13,7 @@ $(document).ready(function() {
 	$("input:button").button();
 	$(".tableButton").button();
 });
+
 function loadNext(th) {
 	//console.log(th);
 	var classList =$('#nextth').attr('class').split(/\s+/);
@@ -36,6 +39,24 @@ function loadPrev(th) {
 			else $('#tabs-5').load("displayPrevThreadID.htm?currentThreadID="+th+"&target=0");
 		}		
 	});	
+}
+function addRelatedLogs(messID) {
+	var logbookName = "${logbookName}";
+	let text = $('span#'+messID).text();
+	let elogs = prompt("Please enter related elog URL\n(multiple entries are possible separated by comma)", text);
+	if (elogs == null || elogs == "") {
+		console.log("user canceled prompt");
+	}
+	else {
+		text = elogs;
+		$('span#'+messID).text(text);
+		$.ajaxSetup({async: false});
+		$.get("/elisa/updateRelatedLogs", {messID: messID, logbook: logbookName, elogs:text}, function (data) {
+			alldone = data;
+		}, 'text');
+		$.ajaxSetup({async: true});
+		console.log(alldone);
+	}
 }
 </script>   
    <div id="toolbar" class="fg-toolbar ui-toolbar ui-widget-header ui-corner-tl ui-corner-tr ui-helper-clearfix">
@@ -121,6 +142,22 @@ function loadPrev(th) {
 			   </div>
 			   <div id="sec${status.index}" class="fullview ui-widget ui-corner-all">
 			   		<div class="pre_but">
+						<span id="${displayEntry.id}"></span>
+						<script>
+						let relatedLogs, relatedLogsURL='';
+						$.ajaxSetup({async: false});
+						$.get("/elisa/getRelatedLogs", {messID: ${displayEntry.id}, logbook: '${logbookName}'}, function (data) {
+						relatedLogs = data;
+						}, 'text');
+						$.ajaxSetup({async: true});
+						if(relatedLogs.toString().length!=0) {
+							relatedLogs.toString().split(",").forEach(function (item) {
+								var elog = item.trim();
+								relatedLogsURL += '<a href=' + encodeURI(elog) + ' target=\"_blank\">'+elog+'</a>,';
+							}); }
+						$('span#${displayEntry.id}').html(relatedLogsURL);
+						</script>
+						<input type="button" value="Related logs" onclick="addRelatedLogs('${displayEntry.id}')"/>
 			     		<input type="button" value="Info" onclick="change_info('${status.index}')"/>
 						<c:if test="${param.logbook!=null}">
 							<input type="button" value="Edit"  onclick="location.href='${pageContext.request.contextPath}/edit/'+${displayEntry.id}+'?logbook=${param.logbook}'" title="Edit this entry"/>
