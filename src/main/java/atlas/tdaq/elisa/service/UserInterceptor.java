@@ -40,7 +40,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
                     throws Exception {
 
-        logRequest(request);
+        boolean checkLogParam = logRequest(request);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth!=null && !auth.isAuthenticated()) {
             log.error("No authenticated user.");
@@ -184,7 +184,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         return email;
     }
 
-     private void logRequest(HttpServletRequest request) {
+     private boolean logRequest(HttpServletRequest request) {
 
         //do not log GET all_list request
         if(request.getMethod().equals("GET") && request.getRequestURL().toString().contains("entries2json")) {
@@ -211,6 +211,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             }
             //log.debug("|-- Body  : " + request.get);
         }
+        return true;
     }
     
 }

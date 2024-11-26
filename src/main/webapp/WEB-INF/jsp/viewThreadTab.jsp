@@ -1,6 +1,7 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><c:set var="threadList" value="${threadList}" scope="session"/><c:set var="Ddisplay" value="${target}" scope="session"/><c:set var="IDexpand" value="${expand}" scope="session"/><c:set var="IDthread" value="${threadID}" scope="session"/>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<c:set var="useRelatedLogs" value="${useRelatedLogs}" scope="session"/><c:set var="threadList" value="${threadList}" scope="session"/><c:set var="Ddisplay" value="${target}" scope="session"/><c:set var="IDexpand" value="${expand}" scope="session"/><c:set var="IDthread" value="${threadID}" scope="session"/>
 <%@ page import="java.util.TreeMap"%>
 <%@ page import="java.util.Date"%>
 <link rel="shortcut icon" type="image/ico" href="<c:url value="/images/favicon.ico"></c:url>">
@@ -143,6 +144,8 @@ function addRelatedLogs(messID) {
 			   <div id="sec${status.index}" class="fullview ui-widget ui-corner-all">
 			   		<div class="pre_but">
 						<span id="${displayEntry.id}"></span>
+						<!-- if useRelatedLogs is true -->
+						<c:if test="${useRelatedLogs}">
 						<script>
 						let relatedLogs, relatedLogsURL='';
 						$.ajaxSetup({async: false});
@@ -158,6 +161,8 @@ function addRelatedLogs(messID) {
 						$('span#${displayEntry.id}').html(relatedLogsURL);
 						</script>
 						<input type="button" value="Related logs" onclick="addRelatedLogs('${displayEntry.id}')"/>
+						</c:if>
+						<!-- end relatedLogs button -->
 			     		<input type="button" value="Info" onclick="change_info('${status.index}')"/>
 						<c:if test="${param.logbook!=null}">
 							<input type="button" value="Edit"  onclick="location.href='${pageContext.request.contextPath}/edit/'+${displayEntry.id}+'?logbook=${param.logbook}'" title="Edit this entry"/>

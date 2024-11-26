@@ -4,6 +4,7 @@ import java.util.List;
 
 import javax.validation.constraints.NotNull;
 
+import atlas.tdaq.elisa.service.InputSanitizer;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -88,7 +89,7 @@ public class NewEntry {
 	}
 
 	public void setAuthor(String author) {
-		this.author = author;
+		this.author = InputSanitizer.sanitize(author);
 	}
 
 	public String getAuthor() {
@@ -120,13 +121,13 @@ public class NewEntry {
 	}
 
 	public void setSubject(String subject) {
-		this.subject = subject;
+		this.subject = InputSanitizer.sanitize(subject);
 	}
 
 	public String getSubject() {
 		return subject;
 	}
-
+    //body is sanitized via tinyMCE editor
 	public void setBody(String body) {
 		this.body = body;
 	}

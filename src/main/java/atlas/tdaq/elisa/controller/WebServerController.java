@@ -62,6 +62,9 @@ public class WebServerController {
     @Value("#{${elisa.config.status_list:'open,closed'}}")
     private List<String> status_list;
 
+    @Value("${elisa.use.relatedLogs}")
+    private String useRelatedLogs;
+
     private List<String> mtlist, salist, saselected, attrib, attrib_values;
     private Hashtable<String, List<Entry>> userSearchList = new Hashtable<String, List<Entry>>();
 
@@ -215,19 +218,11 @@ public class WebServerController {
         //TO DO: when to set it invalid??
         ne.setValid("valid");
 
-        /*trial without markdown
-        //convert to latin1 - not sure it does something.
-        String body_latin = new String(ne.getBody().getBytes("UTF-8"), "ISO-8859-1");
-        logger.info("body_latin "+body_latin);
-        //html2markdown body before inserting to DB
-        String markdown = utils.cleanhtml2markdown(body_latin);
-        logger.debug("markdown text: " + markdown);
-        ne.setBody(markdown);
-        */
         //trial without markdown
         String body_latin = new String(ne.getBody().getBytes("UTF-8"), "ISO-8859-1");
+        //this is sanitized in tinyMCE editor
         ne.setBody(body_latin);
-        logger.trace("body_latin "+body_latin);
+        logger.trace("body_sanitized "+ne.getBody());
 
         String[] sas = request.getParameterValues("insertSA");
         if (sas != null) {
@@ -325,6 +320,7 @@ public class WebServerController {
         entryModel.put("useWebsocket",useWebsocket);
         //remove MB from the spring.servlet.multipart.max-file-size value. Dropzone maxFilesize accepts only a numerical value in MB
         entryModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
+        entryModel.put("useRelatedLogs",useRelatedLogs);
         return new ModelAndView("editEntry", entryModel);
     }
 
@@ -452,6 +448,7 @@ public class WebServerController {
         //remove MB from the spring.servlet.multipart.max-file-size value. Dropzone maxFilesize accepts only a numerical value in MB
         entryModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
         entryModel.put("status_list",status_list);
+        entryModel.put("useRelatedLogs",useRelatedLogs);
         return new ModelAndView("replyToEntry", entryModel);
     }
 
@@ -508,13 +505,13 @@ public class WebServerController {
 
             if (request.getParameter("replyToAuthor") != null) {
                 logger.info("in controller reply.htm author " + request.getParameter("replyToAuthor"));
-                entry.setAuthor(request.getParameter("replyToAuthor"));
+                entry.setAuthor(InputSanitizer.sanitize(request.getParameter("replyToAuthor")));
             } else {
                 logger.error("Data Validation error: replyToAuthor=NULL");
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data Validation error: reply entry Author is NULL");
             }
             if (request.getParameter("replyToSubject") != null) {
-                entry.setSubject(request.getParameter("replyToSubject"));
+                entry.setSubject(InputSanitizer.sanitize(request.getParameter("replyToSubject")));
             } else {
                 logger.error("Data Validation error: replyToSubject=NULL");
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data Validation error: reply entry Subject is NULL");
@@ -738,7 +735,7 @@ public class WebServerController {
             messageDAO.addFilter(fromfield, tofield);
         }
 
-        String authorfield = request.getParameter("author");
+        String authorfield = InputSanitizer.sanitize(request.getParameter("author"));
         if (authorfield == null) authorfield = "";
         request.getSession().setAttribute("author", authorfield);
         String authorMC = request.getParameter("authorMC");
@@ -753,7 +750,7 @@ public class WebServerController {
             messageDAO.addFilter("author", authorfield, authorMC);
         }
 
-        String userfield = request.getParameter("user");
+        String userfield = InputSanitizer.sanitize(request.getParameter("user"));
         if (userfield == null) userfield = "";
         request.getSession().setAttribute("user", userfield);
         String userMC = request.getParameter("userMC");
@@ -780,7 +777,7 @@ public class WebServerController {
         }
 
         //get Subject filter
-        String subjectfield = request.getParameter("subject");
+        String subjectfield = InputSanitizer.sanitize(request.getParameter("subject"));
         if (subjectfield == null) subjectfield = "";
         request.getSession().setAttribute("subject", subjectfield);
         String subjectMC = request.getParameter("subjectMC");
@@ -797,7 +794,7 @@ public class WebServerController {
         }
 
         //get free text filter
-        String bodyfield = request.getParameter("filterbody");
+        String bodyfield = InputSanitizer.sanitize(request.getParameter("filterbody"));
         if (bodyfield == null) bodyfield = "";
         request.getSession().setAttribute("filterbody", bodyfield);
         String textMC = request.getParameter("textMC");
@@ -1053,6 +1050,7 @@ public class WebServerController {
         myModel.put("fileSizeUploadLimit",fileSizeUploadLimit.substring(0,fileSizeUploadLimit.length()-2));
         logger.trace("Use status list: " + status_list);
         myModel.put("status_list",status_list);
+        myModel.put("useRelatedLogs",useRelatedLogs);
 
         return new ModelAndView("viewList", myModel);
 

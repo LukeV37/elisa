@@ -16,7 +16,7 @@ import org.apache.commons.logging.LogFactory;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.safety.Cleaner;
-import org.jsoup.safety.Whitelist;
+import org.jsoup.safety.Safelist;
 import org.springframework.core.io.ClassPathResource;
 import com.github.rjeschke.txtmark.Processor;
 /**
@@ -98,7 +98,7 @@ public class Utils {
         dirty.outputSettings(new Document.OutputSettings().prettyPrint(false));
 
 		//Careful with the Whitelist! Everything is removed but the allowed tags!
-		Cleaner cleaner = new Cleaner(Whitelist.relaxed());
+		Cleaner cleaner = new Cleaner(Safelist.basic());
 		Document clean = cleaner.clean(dirty);
 
 		clean.outputSettings().prettyPrint(false);
@@ -288,7 +288,7 @@ public class Utils {
 		input= input.replace("\\=", "=");
 		input= input.replace("&ldquo;", "\"");
 		input= input.replace("&rdquo;", "\"");
-		
+
 		return input;
 	}
 	

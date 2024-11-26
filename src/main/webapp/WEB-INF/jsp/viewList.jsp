@@ -7,6 +7,7 @@
 <c:set var="useWebsocket" value="${useWebsocket}" scope="session"/>
 <c:set var="fileSizeUploadLimit" value="${fileSizeUploadLimit}" scope="session"/>
 <c:set var="status_list" value="${status_list}" scope="session"/>
+<c:set var="useRelatedLogs" value="${useRelatedLogs}" scope="session"/>
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%><!DOCTYPE html>
 <html>
   <head>
@@ -570,26 +571,32 @@ jQuery.ajax({
 		}
 		sOut += '</tr>';
 
-		let relatedLogs;
-		$.ajaxSetup({async: false});
-		$.get("getRelatedLogs", {messID: d[4], logbook: logbookName}, function (data) {
-			relatedLogs = data;
-		}, 'text');
-		$.ajaxSetup({async: true});
-		sOut += '<tr style="background-color: unset;height:25px;">';
-		sOut += '<td class="tddetails" style="position:relative;cursor:default;white-space:normal;border-top:0px;">';
-		sOut += '<input type=\"button\" id=\"relatedLogs\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; position:absolute; left:9px; bottom:0;\" value=\"Related logs\" onclick=\"addRelatedLogs(this,' + d[4] + ')\"/>';
-		sOut += '</td>';
-		sOut += '<td class="tddetails" style="position:relative;cursor:default;white-space:normal;border-top:0px;padding:3px;">';
-		sOut += '<span>';
-		if(relatedLogs.toString().length!=0) {
-		relatedLogs.toString().split(",").forEach(function (item) {
-			var elog = item.trim();
-			sOut += '<a href=' + encodeURI(elog) + ' target=\"_blank\">'+elog+'</a>,';
-		}); }
-		sOut += '</span>';
-		sOut += '</td>';
-		sOut += '</tr>';
+		//if useRelatedLogs is true add button and check db
+		var userellog = "${useRelatedLogs}";
+		console.log("Use relatedLogs: " +userellog);
+		if(userellog=="true") {
+			let relatedLogs;
+			$.ajaxSetup({async: false});
+			$.get("getRelatedLogs", {messID: d[4], logbook: logbookName}, function (data) {
+				relatedLogs = data;
+			}, 'text');
+			$.ajaxSetup({async: true});
+			sOut += '<tr style="background-color: unset;height:25px;">';
+			sOut += '<td class="tddetails" style="position:relative;cursor:default;white-space:normal;border-top:0px;">';
+			sOut += '<input type=\"button\" id=\"relatedLogs\" class=\"ui-button ui-widget ui-state-default ui-corner-all\" style=\"padding:3px; position:absolute; left:9px; bottom:0;\" value=\"Related logs\" onclick=\"addRelatedLogs(this,' + d[4] + ')\"/>';
+			sOut += '</td>';
+			sOut += '<td class="tddetails" style="position:relative;cursor:default;white-space:normal;border-top:0px;padding:3px;">';
+			sOut += '<span>';
+			if (relatedLogs.toString().length != 0) {
+				relatedLogs.toString().split(",").forEach(function (item) {
+					var elog = item.trim();
+					sOut += '<a href=' + encodeURI(elog) + ' target=\"_blank\">' + elog + '</a>,';
+				});
+			}
+			sOut += '</span>';
+			sOut += '</td>';
+			sOut += '</tr>';
+		} //end relatedLogs button and check db
 		sOut += '</table>';
 		return sOut;
 	}
@@ -952,6 +959,7 @@ function addRelatedLogs(e,messID) {
 		oTable.ajax.reload();oTable.clear().draw();
 		setTimeout(function(){ oTableThread.ajax.reload(); },100 );
 	}
+
 	$(document).ready(function() {
 		//to format the date and time in the search builder condition
 		$.fn.dataTable.moment('YYYY-MM-DD HH:mm');
@@ -975,6 +983,15 @@ function addRelatedLogs(e,messID) {
     		return function ( data, type, row ) {
     			return $("<div/>").html(data).text();
     	}}
+		$.fn.dataTable.render.textashtmlsanitized = function ( ) {
+			return function ( data, type, row ) {
+				if (type === 'display') {
+					data = data.replaceAll("<p>"," ");
+					data = data.replaceAll("</p>"," ");
+					data = data.replaceAll("<br />"," ");
+				}
+				return $("<div>").text(data).text();
+		}}
 		$.fn.dataTable.render.entryIdURL = function () {
 			return  function ( data, type, row ) {
 				let link="display/"+row[4]+window.location.search; return "<a href='' onClick=\"window.open('"+link+"');return false\">"+row[5]+"</a>";
@@ -1113,9 +1130,11 @@ function addRelatedLogs(e,messID) {
 				//Text
 				{ targets: [ 11 ], type: 'stringTxtSbj', "width": "20%", "className": "nowrap", searchBuilder: {defaultCondition: "contains"},
 					render: $.fn.dataTable.render.multi([
-						$.fn.dataTable.render.textashtml(),
+						//$.fn.dataTable.render.textashtml(),
+						$.fn.dataTable.render.textashtmlsanitized(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
-					])},
+					])
+				 },
 				//Username
 				{ targets: [ 12 ], visible:false, "width": "5%",searchBuilder: {defaultCondition: "="}}
 			],
@@ -1849,7 +1868,8 @@ function addRelatedLogs(e,messID) {
 				//Text
 				{ targets: [ 11 ], "width": "20%", "className":"nowrap",
 					render: $.fn.dataTable.render.multi([
-						$.fn.dataTable.render.textashtml(),
+						//$.fn.dataTable.render.textashtml(),
+						$.fn.dataTable.render.textashtmlsanitized(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
 					])},
 				{ targets: [ 12 ], visible:false, "width": "5%" }
