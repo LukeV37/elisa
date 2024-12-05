@@ -595,7 +595,7 @@ public class WebServerController {
      */
     @RequestMapping("/display/{messID:[0-9]+}")
     public ModelAndView displayEntryID(@PathVariable long messID, @RequestParam(value = "logbook", required = false) String logbookname, @RequestParam(value = "target", required = false) Integer target, HttpServletRequest request) {
-        logger.info("messId:" + messID + " in logbook: "+ logbookname+ " to display in: " + target);
+        logger.info("messId:" + messID + " in logbook: "+ logbookname);
         long threadID;
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
