@@ -1104,6 +1104,7 @@ function addRelatedLogs(e,messID) {
 			},
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
+				//threadID 0 //hasReplies 1 //replyTo 2 //changedBy 13
 				{ targets: [ 0,1,2,13 ], visible: false, "className": "noVis"},
 				//details +/-
 				{ targets: [ 3 ], "width": "2%", "className":"noVis tdIcon details-control" },
@@ -1840,8 +1841,9 @@ function addRelatedLogs(e,messID) {
 					last:     '&gt;&gt;' }}, //>>
 			columnDefs: [
 				{ targets: [ 3,11 ], orderable: false },
-				{ targets: [ 0,1,2,4 ], visible: false },
-				{ targets: [ 1,2 ], "className": "noVis"},
+				//hasReplies 1 //replyTo 2 //changedBy 13
+				{ targets: [ 0,1,2,4,13 ], visible: false },
+				{ targets: [ 1,2,13 ], "className": "noVis"},
 				//threadID
 				{ targets: [ 0 ], "className":"noVis tdThreadID" },
 				//details +/-
@@ -1852,7 +1854,13 @@ function addRelatedLogs(e,messID) {
 				{ targets: [ 5 ], "width": "10%", "className":"noVis tdDate nowrap",
 					render: function ( data, type, row ) { return "<a href=\"display/"+row[4]+window.location.search+"\" target=\"_blank\">"+row[5]+"</a>";}},
 				//status
-				{ targets: [ 6 ], "width": "5%" },
+				{ targets: [ 6 ], visible:true, "width": "5%", "className":"status", searchBuilder: {defaultCondition: "="},
+					"createdCell": function (td, cellData, rowData, row, col) {
+						if ( rowData[13]!=null ) {
+							$(td).addClass("statusupdated");
+						}
+					}
+				},
 				//Author
 				{ targets: [ 7 ], "width": "10%", "className":"nowrap",render: $.fn.dataTable.render.ellipsis(25, true, true)},
 				//Subject
@@ -1872,6 +1880,7 @@ function addRelatedLogs(e,messID) {
 						$.fn.dataTable.render.textashtmlsanitized(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
 					])},
+				//Username
 				{ targets: [ 12 ], visible:false, "width": "5%" }
 			],
 			 buttons: [{
