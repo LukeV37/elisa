@@ -493,8 +493,9 @@ public class RestServerController {
     public String updateRelatedLogs(@RequestParam("messID") long messID, @RequestParam("logbook") String logboookname, @RequestParam("elogs") String elogs)
     {
         logger.debug("Update related logs list for message ID " + messID);
+        String s_elogs = InputSanitizer.sanitize(elogs);
         try {
-            return messageDAO.updateRelatedLogs(this.configDAO.getLogbookID(logboookname), messID, elogs);
+            return messageDAO.updateRelatedLogs(this.configDAO.getLogbookID(logboookname), messID, s_elogs);
         }catch(EmptyResultDataAccessException erDAE){
             logger.error("Exception in Controller: "+erDAE.getMessage());
             throw erDAE;
