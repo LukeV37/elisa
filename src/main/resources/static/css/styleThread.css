@@ -147,6 +147,16 @@
   width:10%;
 }
 
+.pre_id
+{
+    display:inline-block;
+    margin:5px;
+    position:relative;
+    float: left;
+    width:auto;
+    font-weight: bold;
+}
+
 .pre_subj
 {
   display:inline-block;

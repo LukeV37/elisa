@@ -111,7 +111,8 @@ function addRelatedLogs(messID) {
 			</c:if>
 			<div class="section ui-widget ui-widget-content ui-corner-all">
 				<div class="preview ui-widget ui-corner-all" onclick="change_sect('${status.index}')">
-			     		<div class="pre_name">${displayEntry.author}</div>
+					    <div class="pre_id">${displayEntry.id}</div>
+					    <div class="pre_name">${displayEntry.author}</div>
 			     		<div class="pre_attach"><c:if test="${displayEntry.hasAttachments}"><img src="<c:url value="/images/attachment.png"></c:url>"></c:if></div>
 			     		<div class="pre_subj">${displayEntry.subject}</div> 
 						<div class="pre_text" id="ptx${status.index}">${displayEntry.body}</div>
@@ -129,7 +130,6 @@ function addRelatedLogs(messID) {
 			   
 			   <div id="inf${status.index}" class="info ui-widget ui-corner-all" onclick="change_info('${status.index}')">
 			      <table style="font-size:1em;">
-			      <tr><td><b>ID</b>:</td><td>${displayEntry.id}</td></tr>
 			      <tr><td><b>Status</b>:</td><td>${displayEntry.status}</td></tr>
 				  <tr><td><b>System Affected</b>:</td><td>${displayEntry.systemAffected}</td></tr>
 				  <tr><td><b>Message Type</b>:</td><td>${displayEntry.messageType}</td></tr>
@@ -147,7 +147,7 @@ function addRelatedLogs(messID) {
 						<!-- if useRelatedLogs is true -->
 						<c:if test="${useRelatedLogs}">
 						<script>
-						let relatedLogs, relatedLogsURL='';
+						var relatedLogs, relatedLogsURL='';
 						$.ajaxSetup({async: false});
 						$.get("/elisa/getRelatedLogs", {messID: ${displayEntry.id}, logbook: '${logbookName}'}, function (data) {
 						relatedLogs = data;
