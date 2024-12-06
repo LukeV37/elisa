@@ -574,7 +574,7 @@ jQuery.ajax({
 		//if useRelatedLogs is true add button and check db
 		var userellog = "${useRelatedLogs}";
 		console.log("Use relatedLogs: " +userellog);
-		if(userellog=="true") {
+		if(userellog.trim()=="true") {
 			let relatedLogs;
 			$.ajaxSetup({async: false});
 			$.get("getRelatedLogs", {messID: d[4], logbook: logbookName}, function (data) {
