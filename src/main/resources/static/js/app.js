@@ -58,7 +58,7 @@ function wsdisconnect() {
 }*/
 
 function showNotification(message) {
-    $("#notifs").html(""); $("#notifs").append("<span class=\"notificationspan\" title=\"Ongoing changes in the new entry panel will be lost. After reload, you can restore the message text using the editor <b>Restore last draft</b>\" >" + message + "</span>");
+    $("#notifs").html(""); $("#notifs").append("<span class=\"notificationspan\" title=\"Almost all ongoing changes in the new entry panel will be lost. After reload, you can restore the message text using the editor <b>Restore last draft</b>\" >" + message + "</span>");
     $('#insertbutton').button("option", "disabled", true);
 }
 function showBadge(counter) {
@@ -68,10 +68,10 @@ function showBadge(counter) {
     $("#newentryCounter").append("<span class=\"badge badge-danger\" title=\"New entry is available. Reload your datatable using Reload button below\">" + cnt + "</span>");
 }
 function showNotificationReply(message) {
-    $("#notifs_reply").html(""); $("#notifs_reply").append("<span class=\"notificationspan\" title=\"Ongoing changes in the reply panel will be lost. After reload, you can restore the message text using the editor <b>Restore last draft</b>\">" + message + "</span>");
+    $("#notifs_reply").html(""); $("#notifs_reply").append("<span class=\"notificationspan\" title=\"Almost all ongoing changes in the reply panel will be lost. After reload, you can restore the message text using the editor <b>Restore last draft</b>\">" + message + "</span>");
     $('#replybutton').button("option", "disabled", true);
 }
 function showNotificationEdit(message) {
-    $("#notifs_edit").html(""); $("#notifs_edit").append("<span class=\"notificationspan\" title=\"Ongoing changes in the edit panel will be lost. After reload, you can restore the message text using the editor <b>Restore last draft</b>\">" + message + "</span>");
+    $("#notifs_edit").html(""); $("#notifs_edit").append("<span class=\"notificationspan\" title=\"You can restore the message text using the editor <b>Restore last draft</b>\">" + message + "</span>");
     $('#updatebutton').button("option", "disabled", true);
 }

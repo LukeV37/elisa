@@ -40,7 +40,18 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
                     throws Exception {
 
-        boolean checkLogParam = logRequest(request);
+        logRequest(request);
+        //for any unsanitized parameter throw an exception and set response code to 400
+        List<String> requestParameterNames = Collections.list((Enumeration<String>) request.getParameterNames());
+        for (String parameterName : requestParameterNames) {
+            if (!request.getParameter(parameterName).equals(InputSanitizer.sanitize(request.getParameter(parameterName)))) {
+               throw new InvalidResourceException("Invalid request parameter: "+parameterName);
+            }
+            /*if(request.getParameter(parameterName).contains("<script>")) {
+               return false;
+            }*/
+        }
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth!=null && !auth.isAuthenticated()) {
             log.error("No authenticated user.");
@@ -184,7 +195,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         return email;
     }
 
-     private boolean logRequest(HttpServletRequest request) {
+    private void logRequest(HttpServletRequest request) {
 
         //do not log GET all_list request
         if(request.getMethod().equals("GET") && request.getRequestURL().toString().contains("entries2json")) {
@@ -202,16 +213,12 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                     log.trace("|    |-- " + headerName + " : " + request.getHeader(headerName));
                 }
             }
-
             List<String> requestParameterNames = Collections.list((Enumeration<String>) request.getParameterNames());
             log.debug("|-- Parameters  : " + requestParameterNames.size());
-
             for (String parameterName : requestParameterNames) {
                 log.debug("|    |-- " + parameterName + " : " + request.getParameter(parameterName));
             }
             //log.debug("|-- Body  : " + request.get);
         }
-        return true;
     }
-    
 }
