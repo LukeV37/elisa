@@ -193,7 +193,7 @@ function addRelatedLogs(messID) {
 							 			<a href="${linkURL}" title="Display in another window" target="_blank">${fn:substring(attachmentObj.fileName,14,-1)}</a>
  									</c:when>
 									<c:otherwise>
-										<a href='${pageContext.request.contextPath}/api/${logbookName}/messages/${displayEntry.id}/attachments/${attachmentObj.ID}' target="_blank"><img src="${pageContext.request.contextPath}/api/messages/${displayEntry.id}/attachments/${attachmentObj.ID}" title="${fn:substring(attachmentObj.fileName,14,-1)}" width="100%"/></a>
+										<a href='${pageContext.request.contextPath}/api/${logbookName}/messages/${displayEntry.id}/attachments/${attachmentObj.ID}' target="_blank"><img src="${pageContext.request.contextPath}/api/messages/${displayEntry.id}/attachments/${attachmentObj.ID}" width="100%"/></a>
 									</c:otherwise>
 								</c:choose>
 							</c:forEach>

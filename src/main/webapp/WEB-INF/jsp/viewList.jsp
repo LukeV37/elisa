@@ -546,7 +546,8 @@ jQuery.ajax({
 			for (var obj of attachmentList.attachment) {
 				//console.log(obj.id);
 				//console.log(obj.filename);
-				var filenameOnly = obj.filename.substring(14);
+				//remove nowTrimmed (format DATE_FORMAT_Trim 14 chars) and attach_id length
+				var filenameOnly = obj.filename.substring(14+obj.id.toString().length);
 				//console.log(filenameOnly);
 				var fileExtension;
 				if (obj.filename.indexOf('.') == -1) {
@@ -562,7 +563,7 @@ jQuery.ajax({
 				//console.log("new linkURL:"+linkURL);
 				if (fileExtension == "png" || fileExtension == "jpg" || fileExtension == "jpeg" || fileExtension == "img" || fileExtension == "bmp"
 						|| fileExtension == "gif" || fileExtension == "ico") {
-					sOut += "<a href=" + encodeURI(linkURL) + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" title=\"" + filenameOnly + "\" style=\"max-width:100%;\"></a>";
+					sOut += "<a href=" + encodeURI(linkURL) + " target=\"_blank\"><img src=\"api/" + logbookName + "/messages/" + d[4] + "/attachments/" + obj.id + "\" style=\"max-width:100%;\"></a>";
 				} else {
 					sOut += " <a href=" + encodeURI(linkURL) + " title=\"Display in another window\" target=\"_blank\">" + filenameOnly + "</a> ";
 				}
