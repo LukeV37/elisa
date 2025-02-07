@@ -42,16 +42,23 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
 
         logRequest(request);
         //for any unsanitized parameter throw an exception and set response code to 400
+        //except from tinyMCE editors text that is sanitized later on
         List<String> requestParameterNames = Collections.list((Enumeration<String>) request.getParameterNames());
         for (String parameterName : requestParameterNames) {
-            if (!request.getParameter(parameterName).equals(InputSanitizer.sanitize(request.getParameter(parameterName)))) {
-               throw new InvalidResourceException("Invalid request parameter: "+parameterName);
+            if(parameterName.equals("body") || parameterName.equals("replyToBody") || parameterName.equals("editBody")  ) {
+                continue;
             }
-            /*if(request.getParameter(parameterName).contains("<script>")) {
-               return false;
-            }*/
+            if (!request.getParameter(parameterName).equals(InputSanitizer.sanitize(request.getParameter(parameterName)))) {
+                log.debug("Param "+parameterName + "---getParam: "+request.getParameter(parameterName) + "---InputSanitizer: "+InputSanitizer.sanitize(request.getParameter(parameterName)));
+                throw new InvalidResourceException("Invalid request parameter: "+parameterName);
+            }
         }
-
+        //need to sanitize the request URL as well
+        log.trace("initial: "+request.getRequestURL().toString());
+        log.trace("sanitize: "+InputSanitizer.sanitize(request.getRequestURL().toString()));
+        if (!request.getRequestURL().toString().equals(InputSanitizer.sanitize(request.getRequestURL().toString()))) {
+            throw new InvalidResourceException("Invalid request URL: "+request.getRequestURL().toString());
+        }
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth!=null && !auth.isAuthenticated()) {
             log.error("No authenticated user.");
@@ -114,7 +121,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                 request.setAttribute("authenticationType","LDAP");
                 log.trace("LDAP authentication for: "+displayName);
             }
-            //OAuth2
+            //OAuth2 token
             else if (auth instanceof OAuth2AuthenticationToken) {
                 OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
                 OAuth2User user = authenticationToken.getPrincipal();
@@ -122,7 +129,7 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                 request.setAttribute("authenticationType",authenticationToken.getAuthorizedClientRegistrationId());
                 log.trace("OAuth2 ("+authenticationToken.getAuthorizedClientRegistrationId()+") authentication for: "+displayName);
             }
-            //Token
+            //JWT (json web token)
             else if(principal instanceof org.springframework.security.oauth2.jwt.Jwt) {
                 displayName=((org.springframework.security.oauth2.jwt.Jwt)principal).getClaimAsString("name");
                 request.setAttribute("authenticationType","JWT");
@@ -132,7 +139,6 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
         else {
             log.trace("get authentication is NULL");
         }
-
         return displayName;
     }
 
@@ -178,13 +184,13 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             else if(principal instanceof InetOrgPerson) {
                 email=((InetOrgPerson)principal).getMail();
             }
-            //get email from OAuth2
+            //get email from OAuth2 token
             else if (auth instanceof OAuth2AuthenticationToken) {
                 OAuth2AuthenticationToken authenticationToken = (OAuth2AuthenticationToken) auth;
                 OAuth2User user = authenticationToken.getPrincipal();
                 email = (String) user.getAttributes().get("email");
             }
-            //Token
+            //JWT (json web token)
             else if(principal instanceof org.springframework.security.oauth2.jwt.Jwt) {
                 email=((org.springframework.security.oauth2.jwt.Jwt)principal).getClaimAsString("email");
             }
