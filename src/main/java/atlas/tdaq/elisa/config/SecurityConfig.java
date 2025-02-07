@@ -62,6 +62,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Value("${elisa.allow.frame.from:}")
     private String allowFrameFrom;
 
+    /**
+     * Configures a provider that handles pre-authenticated users (SSO) using SSOUserDetailsService for user details retrieval
+     * @return PreAuthenticatedAuthenticationProvider instance
+     */
     @Bean
     public PreAuthenticatedAuthenticationProvider preAuthenticatedAuthenticationProvider(){
         logger.info("Configuring pre authentication provider");
@@ -72,6 +76,11 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         return it;
     }
 
+    /**
+     * Configures and intercepts authentication requests using a custom HTTP header for SSO authentication
+     * @return RequestHeaderAuthenticationFilter instance
+     * @throws Exception if authentication manager fails to initialize
+     */
     @Bean
     public RequestHeaderAuthenticationFilter requestHeaderAuthenticationFilter() throws Exception{
         RequestHeaderAuthenticationFilter it = new RequestHeaderAuthenticationFilter();
@@ -81,14 +90,20 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         return it;
     }
 
+    /**
+     * Configures authentication using first the request header filter, in-memory user and LDAP
+     * @param auth AuthenticationManagerBuilder
+     * @throws Exception if an authenticaiton error occurs
+     */
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
         auth.authenticationProvider(preAuthenticatedAuthenticationProvider());
-        //evaluate first the internal user before checking it against LDAP.
+        //in-memory authentication for internal API user
         auth.inMemoryAuthentication()
                 .withUser("elisaAPI")
                 .password(passwordEncoder().encode("elisaAPIp"))
                 .roles("USER");
+        //LDAP authentication
         auth
             .ldapAuthentication()
             .userDnPatterns(ldapUserDnPattern).userDetailsContextMapper(ldapUser)
@@ -99,35 +114,58 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .managerPassword(ldapPrincipalPassword);
     }
 
+    /**
+     * Configures static resources to be ignored by security filters
+     * @param web
+     * @throws Exception
+     */
     @Override
     public void configure(WebSecurity web) throws Exception {
     web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**","/webjars/**");
     }
 
+    /*
+     * Configures password encoding mechanism using BCrypt to hash pwds securely
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /*
+     * Manages active user sessions
+     */
     @Bean
     public SessionRegistry sessionRegistry() {
         return new SessionRegistryImpl();
     }
 
+    /*
+    Publishes session-related events for session tracking
+     */
     @Bean
     public HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();
     }
 
+    /*
+    Defines custom logout handler
+     */
     @Bean
 	public LogoutSuccessHandler logoutSuccessHandler() {
 	    return new CustomLogoutSuccessHandler();
 	}
 
+    /**
+     * Configures HTTP security settings
+     * @param http HttpSecurity instance
+     * @throws Exception
+     */
 	@Override
     protected void configure(HttpSecurity http) throws Exception {
-
+        //add filter for header-based authentication
         http.addFilter(requestHeaderAuthenticationFilter());
+        //configure basic authentication and allow unrestricted access for some paths
         http.httpBasic().and().authorizeRequests()
 //        .anyRequest().permitAll() //this is to test server without authentication; comment out anyRequest().authenticated()
          .antMatchers("/login").permitAll()
@@ -162,6 +200,9 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.headers().frameOptions().disable().addHeaderWriter(new StaticHeadersWriter("Content-Security-Policy", "frame-ancestors self "+allowFrameFrom));
     }
 
+    /*
+    Configures JWT authentication converter, mapping roles from tokens
+     */
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
@@ -172,6 +213,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
         return jwtAuthenticationConverter;
     }
+
+    /*
+    Configures authority mapping to uppercase role name and assigns a default role
+     */
     @Bean
     public GrantedAuthoritiesMapper grantedAuthoritiesMapper() {
         SimpleAuthorityMapper authorityMapper = new SimpleAuthorityMapper();
