@@ -29,17 +29,25 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
+/**
+ * Security configuration class for authentication and authorization settings.
+ * This class configures LDAP, JWT, OAuth2, and session management for the application.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig extends WebSecurityConfigurerAdapter {
     protected final Logger logger = LogManager.getLogger(getClass());
 
+    //Manages users authentication via SSO
     @Autowired
     private SSOUserDetailsService ssoUserService;
+    //Handles authentication via LDAP
     @Autowired
     private LdapUser ldapUser;
+    //Custom handler for access denied scenarios
     @Autowired
     private AccessDeniedHandler accessDeniedHandler;
+    //Fields storing LDAP configuration properties injected from application.properties file
     @Value("${ldap.urls}")
     private String ldapUrls;
     @Value("${ldap.username}")
@@ -50,6 +58,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private String ldapUserDnPattern;
     @Value("${ldap.group.search.base}")
     private String ldapGroupSearchBase;
+    //Configures allowed resources for embedding the application in an IFRAME
     @Value("${elisa.allow.frame.from:}")
     private String allowFrameFrom;
 
