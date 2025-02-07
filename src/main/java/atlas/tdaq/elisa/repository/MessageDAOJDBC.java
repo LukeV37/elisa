@@ -871,7 +871,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 //            filename = originalFilename;
 //        }
 
-        String filename = nowTrimmed().concat(originalFilename);
+        String filename = nowTrimmed().concat(String.valueOf(attachmentID)).concat(originalFilename);
 
         log.trace("Filename: " + filename);
 
@@ -2152,7 +2152,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     }
                     //System.out.println("returned attach_id = "+attach_id);
                     if (attach_id != 0) {
-                        String filename_unique = nowTrimmed().concat(img.getFilename());
+                        String filename_unique = nowTrimmed().concat(String.valueOf(attach_id)).concat(img.getFilename());
                         String insert_attach =
                                 "INSERT INTO " +
                                         "  ATL2_ATTACHMENTS (LOGBOOK, MESS_ID, ATTACH_ID, FILENAME, \"SIZE\" ) " +
@@ -2256,7 +2256,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     }
                     //System.out.println("returned attach_id = "+attach_id);
                     if (attach_id != 0) {
-                        String filename_unique = nowTrimmed().concat(img.getFilename());
+                        String filename_unique = nowTrimmed().concat(String.valueOf(attach_id)).concat(img.getFilename());
                         String insert_attach =
                                 "INSERT INTO " +
                                         "  ATL2_ATTACHMENTS (LOGBOOK, MESS_ID, ATTACH_ID, FILENAME, \"SIZE\" ) " +
@@ -2588,7 +2588,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                     }
                     //System.out.println("returned attach_id = "+attach_id);
                     if (attach_id != 0) {
-                        String filename_unique = nowTrimmed().concat(img.getFilename());
+                        String filename_unique = nowTrimmed().concat(String.valueOf(attach_id)).concat(img.getFilename());
                         String insert_attach =
                                 "INSERT INTO " +
                                         "  ATL2_ATTACHMENTS (LOGBOOK, MESS_ID, ATTACH_ID, FILENAME, \"SIZE\" ) " +
