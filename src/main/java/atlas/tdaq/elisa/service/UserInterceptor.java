@@ -8,17 +8,23 @@ package atlas.tdaq.elisa.service;
  * @author lucamag
  *
  */
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
@@ -28,9 +34,15 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.stereotype.Component;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.springframework.web.util.ContentCachingRequestWrapper;
 
-public class UserInterceptor extends HandlerInterceptorAdapter {
+@Component
+public class UserInterceptor implements HandlerInterceptor {
     private static final Log log = LogFactory.getLog(UserInterceptor.class);
     @Autowired
     OAuth2AuthorizedClientService authclientService;
@@ -41,23 +53,24 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
                     throws Exception {
 
         logRequest(request);
-        //for any unsanitized parameter throw an exception and set response code to 400
-        //except from tinyMCE editors text that is sanitized later on
+        //for any unsanitized parameter throw an exception
+        //except from tinyMCE editors text and user input fields that are sanitized on form submission
         List<String> requestParameterNames = Collections.list((Enumeration<String>) request.getParameterNames());
         for (String parameterName : requestParameterNames) {
-            if(parameterName.equals("body") || parameterName.equals("replyToBody") || parameterName.equals("editBody")  ) {
+            if (parameterName.equals("body") || parameterName.equals("replyToBody") || parameterName.equals("editBody")
+                || parameterName.equals("subject") || parameterName.equals("author")
+                || parameterName.equals("replyToSubject") || parameterName.equals("replyToAuthor")) {
                 continue;
             }
-            if (!request.getParameter(parameterName).equals(InputSanitizer.sanitize(request.getParameter(parameterName)))) {
-                log.debug("Param "+parameterName + "---getParam: "+request.getParameter(parameterName) + "---InputSanitizer: "+InputSanitizer.sanitize(request.getParameter(parameterName)));
-                throw new InvalidResourceException("Invalid request parameter: "+parameterName);
+            if (!request.getParameter(parameterName).trim().equals(InputSanitizer.sanitize(request.getParameter(parameterName)))) {
+                log.debug("Param " + parameterName + "---getParam: " + request.getParameter(parameterName) + "---InputSanitizer: " + InputSanitizer.sanitize(request.getParameter(parameterName)));
+                throw new UnsanitizedRequestException("Unsanitized request parameter: " + parameterName);
             }
         }
         //need to sanitize the request URL as well
-        log.trace("initial: "+request.getRequestURL().toString());
-        log.trace("sanitize: "+InputSanitizer.sanitize(request.getRequestURL().toString()));
         if (!request.getRequestURL().toString().equals(InputSanitizer.sanitize(request.getRequestURL().toString()))) {
-            throw new InvalidResourceException("Invalid request URL: "+request.getRequestURL().toString());
+            log.debug("Initial request URL: "+request.getRequestURL().toString() +"-----Sanitized request URL: "+InputSanitizer.sanitize(request.getRequestURL().toString()));
+            throw new UnsanitizedRequestException("Unsanitized request URL: " + request.getRequestURL());
         }
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth!=null && !auth.isAuthenticated()) {
@@ -202,7 +215,6 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
     }
 
     private void logRequest(HttpServletRequest request) {
-
         //do not log GET all_list request
         if(request.getMethod().equals("GET") && request.getRequestURL().toString().contains("entries2json")) {
             log.trace(request.getMethod() + " Request received: " + request.getRequestURL());
@@ -224,7 +236,14 @@ public class UserInterceptor extends HandlerInterceptorAdapter {
             for (String parameterName : requestParameterNames) {
                 log.debug("|    |-- " + parameterName + " : " + request.getParameter(parameterName));
             }
-            //log.debug("|-- Body  : " + request.get);
+            /*try {
+                HttpServletRequest req = (HttpServletRequest) request;
+                String body = req.getReader().lines().collect(Collectors.joining(System.lineSeparator()));
+                log.trace("|-- Body  : " + body);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }*/
         }
     }
+
 }
