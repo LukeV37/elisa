@@ -114,16 +114,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .managerPassword(ldapPrincipalPassword);
     }
 
-    /**
-     * Configures static resources to be ignored by security filters
-     * @param web
-     * @throws Exception
-     */
-    @Override
-    public void configure(WebSecurity web) throws Exception {
-    web.ignoring().antMatchers( "/css/**", "/js/**", "/themes/**", "/images/**","/webjars/**");
-    }
-
     /*
      * Configures password encoding mechanism using BCrypt to hash pwds securely
      */
