@@ -159,6 +159,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         http.httpBasic().and().authorizeRequests()
 //        .anyRequest().permitAll() //this is to test server without authentication; comment out anyRequest().authenticated()
          .antMatchers("/login").permitAll()
+         .antMatchers("/webjars/**").permitAll().antMatchers("/js/**").permitAll().antMatchers("/images/**").permitAll().antMatchers("/css/**").permitAll().antMatchers("/themes/**").permitAll()
          .antMatchers("/actuator/health").permitAll()   //authorize only the health check.
          .antMatchers("/actuator/**").authenticated()
          .antMatchers("/api/mt").permitAll()
