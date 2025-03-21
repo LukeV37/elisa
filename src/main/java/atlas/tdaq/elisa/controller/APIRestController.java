@@ -1284,7 +1284,7 @@ public class APIRestController {
          * Set up server side parameters
          */     
         Message m = new Message();        
-        m.setAuthor((inputMessage.getAuthor()==null||inputMessage.getAuthor().isEmpty())?displayname:inputMessage.getAuthor());
+        m.setAuthor((inputMessage.getAuthor()==null||inputMessage.getAuthor().isEmpty())?displayname:InputSanitizer.sanitize(inputMessage.getAuthor()));
         if(m.getAuthor().equals("(null)")){
              throw new InvalidResourceException("The author value: "+displayname +" is not valid.");
         }
@@ -1326,9 +1326,10 @@ public class APIRestController {
          * Get fields from Input Message
          */
         if(inputMessage.getBody()!=null)
-           	m.setBody(inputMessage.getBody());
-        if(inputMessage.getSubject()!=null && !inputMessage.getMessageType().equals("fake-notnull"))
-           	m.setSubject(inputMessage.getSubject());
+           	m.setBody(InputSanitizer.sanitize(inputMessage.getBody()));
+        if(inputMessage.getSubject()!=null && !inputMessage.getMessageType().equals("fake-notnull")) {
+            m.setSubject(InputSanitizer.sanitize(inputMessage.getSubject()));
+        }
         if(inputMessage.getMessageType()!=null && !inputMessage.getMessageType().equals("fake-notnull")) {
            	//Do not accept anymore new entries with DCS message type; so there is no need to remove it from the DB 
         	if(!inputMessage.getMessageType().equals("DCS")) {
