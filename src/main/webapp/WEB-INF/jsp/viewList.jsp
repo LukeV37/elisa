@@ -52,7 +52,8 @@
 <script src="js/app.js"></script>
 <script type="text/javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"></c:url>"></script>
 <script type="text/javascript" src="<c:url value="/js/jquery.multiselect.js"></c:url>"></script>
-	  <script type="text/javascript" src="webjars/dropzone/min/dropzone.min.js"></script>
+<script type="text/javascript" src="webjars/dropzone/min/dropzone.min.js"></script>
+<script type="text/javascript" src="webjars/dompurify/dist/purify.js"></script>
 </head>
 <c:if test="${useWebsocket}">
   <body id="dt_elisa" onload="initNewEntry();initSearch();getLogIDs();wsconnectMain();">
@@ -982,14 +983,20 @@ function addRelatedLogs(e,messID) {
     	}}
 		$.fn.dataTable.render.textashtml = function ( ) {
     		return function ( data, type, row ) {
-    			return $("<div/>").html(data).text();
+				let cleanHTML = DOMPurify.sanitize(data);
+				//Manually decode common entities without breaking tags
+        		cleanHTML=cleanHTML.replaceAll("&nbsp;"," ").replaceAll("&amp;","&")
+						.replace(/<\s*\/?\s*p\b[^>]*>/gi, ' ')  //<p> and any combination
+						.replace(/<br\s*\/?>/gi, ' ')			//<br>
+						.replace(/<\s*\/?\s*span\b[^>]*>/gi, ' ') //<span> and all combinations
+						.replace(/<\s*\/?\s*blockquote\b[^>]*>/gi, ' ');  //<blockquote>
+				return cleanHTML;
     	}}
 		$.fn.dataTable.render.textashtmlsanitized = function ( ) {
 			return function ( data, type, row ) {
 				if (type === 'display') {
-					data = data.replaceAll("<p>"," ");
-					data = data.replaceAll("</p>"," ");
-					data = data.replaceAll("<br />"," ");
+					data = data.replaceAll("<p>"," ").replaceAll("</p>"," ");
+					data = data.replaceAll("<br />"," ").replaceAll("<br/>"," ").replaceAll("<br>"," ").replaceAll("&amp;","&").replaceAll("&nbsp"," ");
 				}
 				return $("<div>").text(data).text();
 		}}
@@ -1122,9 +1129,20 @@ function addRelatedLogs(e,messID) {
 					}
 				},
 				//Author
-				{ targets: [ 7 ], "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"}, render: $.fn.dataTable.render.ellipsis(25, true, true) },
+				{ targets: [ 7 ], "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"},
+					//render: $.fn.dataTable.render.ellipsis(25, true, true)
+					render: $.fn.dataTable.render.multi([
+						$.fn.dataTable.render.textashtml(),
+						$.fn.dataTable.render.ellipsis(25,true,true)
+					])
+				},
 				//Subject
-				{ targets: [ 8 ], type: 'stringTxtSbj', "width": "15%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"}, render: $.fn.dataTable.render.ellipsis(40, true, true) },
+				{ targets: [ 8 ], type: 'stringTxtSbj', "width": "15%", "className":"nowrap", searchBuilder: {defaultCondition: "contains"},
+					render: $.fn.dataTable.render.multi([
+						$.fn.dataTable.render.textashtml(),
+						$.fn.dataTable.render.ellipsis(40,true,true)
+					])
+				},
 				//Message Type
 				{ targets: [ 9 ], type: 'stringMT', "width": "10%", "className":"nowrap", searchBuilder: {defaultCondition: "="}},
 				//System Affected
@@ -1132,8 +1150,8 @@ function addRelatedLogs(e,messID) {
 				//Text
 				{ targets: [ 11 ], type: 'stringTxtSbj', "width": "20%", "className": "nowrap", searchBuilder: {defaultCondition: "contains"},
 					render: $.fn.dataTable.render.multi([
-						//$.fn.dataTable.render.textashtml(),
-						$.fn.dataTable.render.textashtmlsanitized(),
+						$.fn.dataTable.render.textashtml(),
+						//$.fn.dataTable.render.textashtmlsanitized(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
 					])
 				 },
@@ -1868,6 +1886,7 @@ function addRelatedLogs(e,messID) {
 				{ targets: [ 8 ], "width": "15%", "className":"nowrap",
 					render: $.fn.dataTable.render.multi([
     					$.fn.dataTable.render.threads(),
+						$.fn.dataTable.render.textashtml(),
 						$.fn.dataTable.render.ellipsis(40,true,true)
 					])},
 				//Message Type
@@ -1877,8 +1896,8 @@ function addRelatedLogs(e,messID) {
 				//Text
 				{ targets: [ 11 ], "width": "20%", "className":"nowrap",
 					render: $.fn.dataTable.render.multi([
-						//$.fn.dataTable.render.textashtml(),
-						$.fn.dataTable.render.textashtmlsanitized(),
+						$.fn.dataTable.render.textashtml(),
+						//$.fn.dataTable.render.textashtmlsanitized(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
 					])},
 				//Username
