@@ -1,8 +1,9 @@
--- MariaDB dump 10.19  Distrib 10.5.22-MariaDB, for Linux (x86_64)
+/*M!999999\- enable the sandbox mode */ 
+-- MariaDB dump 10.19  Distrib 10.5.27-MariaDB, for Linux (x86_64)
 --
--- Host: localhost    Database: elisa_db
+-- Host: dbod-adcelisa.cern.ch    Database: elisa_db
 -- ------------------------------------------------------
--- Server version	10.5.22-MariaDB
+-- Server version	8.4.2
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -16,131 +17,130 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
--- Table structure for table `d_attach4message`
+-- Table structure for table `D_ATTACH4MESSAGE`
 --
 
-DROP TABLE IF EXISTS `d_attach4message`;
+DROP TABLE IF EXISTS `D_ATTACH4MESSAGE`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `d_attach4message` (
-  `attach_id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `message_id` int(10) unsigned DEFAULT NULL,
-  `logbook_id` int(10) unsigned DEFAULT NULL,
+CREATE TABLE `D_ATTACH4MESSAGE` (
+  `attach_id` bigint NOT NULL AUTO_INCREMENT,
+  `message_id` int unsigned DEFAULT NULL,
+  `logbook_id` int unsigned DEFAULT NULL,
   `filename` varchar(1024) DEFAULT NULL,
-  `content` mediumblob DEFAULT NULL,
+  `content` mediumblob,
   PRIMARY KEY (`attach_id`),
   KEY `message_id` (`message_id`),
   KEY `logbook_id` (`logbook_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=26 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=163 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `d_messages`
+-- Table structure for table `D_MESSAGES`
 --
 
-DROP TABLE IF EXISTS `d_messages`;
+DROP TABLE IF EXISTS `D_MESSAGES`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `d_messages` (
-  `logbook_id` bigint(20) DEFAULT NULL,
-  `message_id` bigint(20) DEFAULT NULL,
-  `date_time` timestamp NOT NULL DEFAULT current_timestamp(),
-  `mt` bigint(20) DEFAULT NULL,
+CREATE TABLE `D_MESSAGES` (
+  `logbook_id` bigint DEFAULT NULL,
+  `message_id` bigint DEFAULT NULL,
+  `date_time` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `mt` bigint DEFAULT NULL,
   `author` varchar(500) DEFAULT NULL,
   `username` varchar(100) DEFAULT NULL,
   `subject` varchar(2056) DEFAULT NULL,
-  `has_replies` bigint(20) DEFAULT NULL,
-  `reply_to` bigint(20) DEFAULT NULL,
-  `thread_head` bigint(20) DEFAULT NULL,
-  `has_attachments` bigint(20) DEFAULT NULL,
+  `has_replies` bigint DEFAULT NULL,
+  `reply_to` bigint DEFAULT NULL,
+  `thread_head` bigint DEFAULT NULL,
+  `has_attachments` bigint DEFAULT NULL,
   `status` varchar(50) DEFAULT NULL,
   `host_ip` varchar(50) DEFAULT NULL,
-  `body` text DEFAULT NULL,
-  `encoding` int(11) DEFAULT NULL,
-  `changedby` varchar(500) DEFAULT NULL,
+  `body` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `encoding` int DEFAULT NULL,
   KEY `thread_head` (`thread_head`),
   KEY `reply_to` (`reply_to`),
   KEY `logbook_id` (`logbook_id`),
   KEY `mt` (`mt`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `d_option4message`
+-- Table structure for table `D_OPTION4MESSAGE`
 --
 
-DROP TABLE IF EXISTS `d_option4message`;
+DROP TABLE IF EXISTS `D_OPTION4MESSAGE`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `d_option4message` (
-  `message_id` int(10) unsigned DEFAULT NULL,
-  `logbook_id` int(10) unsigned DEFAULT NULL,
-  `option_id` int(10) unsigned DEFAULT NULL,
+CREATE TABLE `D_OPTION4MESSAGE` (
+  `message_id` int unsigned DEFAULT NULL,
+  `logbook_id` int unsigned DEFAULT NULL,
+  `option_id` int unsigned DEFAULT NULL,
   `option_value` varchar(2056) DEFAULT NULL,
   KEY `message_id` (`message_id`),
   KEY `logbook_id` (`logbook_id`),
   KEY `option_id` (`option_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `d_sa4message`
+-- Table structure for table `D_SA4MESSAGE`
 --
 
-DROP TABLE IF EXISTS `d_sa4message`;
+DROP TABLE IF EXISTS `D_SA4MESSAGE`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `d_sa4message` (
-  `message_id` int(10) unsigned DEFAULT NULL,
-  `logbook_id` int(10) unsigned DEFAULT NULL,
-  `sa_id` int(10) unsigned DEFAULT NULL,
+CREATE TABLE `D_SA4MESSAGE` (
+  `message_id` int unsigned DEFAULT NULL,
+  `logbook_id` int unsigned DEFAULT NULL,
+  `sa_id` int unsigned DEFAULT NULL,
   KEY `message_id` (`message_id`),
   KEY `logbook_id` (`logbook_id`),
   KEY `sa_id` (`sa_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `logbook`
+-- Table structure for table `LOGBOOK`
 --
 
-DROP TABLE IF EXISTS `logbook`;
+DROP TABLE IF EXISTS `LOGBOOK`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `logbook` (
+CREATE TABLE `LOGBOOK` (
   `logbookname` varchar(50) NOT NULL,
-  `logbookid` int(10) unsigned NOT NULL,
-  `last_id` bigint(20) DEFAULT NULL,
+  `logbookid` int unsigned NOT NULL,
+  `last_id` bigint DEFAULT NULL,
   `mail_link` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`logbookid`),
   KEY `last_id` (`last_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `logbook2mt`
+-- Table structure for table `LOGBOOK2MT`
 --
 
-DROP TABLE IF EXISTS `logbook2mt`;
+DROP TABLE IF EXISTS `LOGBOOK2MT`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `logbook2mt` (
-  `logbookid` int(10) unsigned DEFAULT NULL,
-  `mt_id` int(10) unsigned DEFAULT NULL,
+CREATE TABLE `LOGBOOK2MT` (
+  `logbookid` int unsigned DEFAULT NULL,
+  `mt_id` int unsigned DEFAULT NULL,
   KEY `logbookid` (`logbookid`),
   KEY `mt_id` (`mt_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Temporary table structure for view `logbook2mt_view`
+-- Temporary table structure for view `LOGBOOK2MT_VIEW`
 --
 
-DROP TABLE IF EXISTS `logbook2mt_view`;
-/*!50001 DROP VIEW IF EXISTS `logbook2mt_view`*/;
+DROP TABLE IF EXISTS `LOGBOOK2MT_VIEW`;
+/*!50001 DROP VIEW IF EXISTS `LOGBOOK2MT_VIEW`*/;
 SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8;
-/*!50001 CREATE VIEW `logbook2mt_view` AS SELECT
+/*!50001 CREATE VIEW `LOGBOOK2MT_VIEW` AS SELECT
  1 AS `LOGBOOKID`,
   1 AS `MT_ID`,
   1 AS `LOGBOOKNAME`,
@@ -148,29 +148,29 @@ SET character_set_client = utf8;
 SET character_set_client = @saved_cs_client;
 
 --
--- Table structure for table `logbook2sa`
+-- Table structure for table `LOGBOOK2SA`
 --
 
-DROP TABLE IF EXISTS `logbook2sa`;
+DROP TABLE IF EXISTS `LOGBOOK2SA`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `logbook2sa` (
-  `logbookid` int(10) unsigned DEFAULT NULL,
-  `sa_id` int(10) unsigned DEFAULT NULL,
+CREATE TABLE `LOGBOOK2SA` (
+  `logbookid` int unsigned DEFAULT NULL,
+  `sa_id` int unsigned DEFAULT NULL,
   KEY `logbookid` (`logbookid`),
   KEY `sa_id` (`sa_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Temporary table structure for view `logbook2sa_view`
+-- Temporary table structure for view `LOGBOOK2SA_VIEW`
 --
 
-DROP TABLE IF EXISTS `logbook2sa_view`;
-/*!50001 DROP VIEW IF EXISTS `logbook2sa_view`*/;
+DROP TABLE IF EXISTS `LOGBOOK2SA_VIEW`;
+/*!50001 DROP VIEW IF EXISTS `LOGBOOK2SA_VIEW`*/;
 SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8;
-/*!50001 CREATE VIEW `logbook2sa_view` AS SELECT
+/*!50001 CREATE VIEW `LOGBOOK2SA_VIEW` AS SELECT
  1 AS `LOGBOOKID`,
   1 AS `SA_ID`,
   1 AS `LOGBOOKNAME`,
@@ -178,44 +178,44 @@ SET character_set_client = utf8;
 SET character_set_client = @saved_cs_client;
 
 --
--- Table structure for table `message_type`
+-- Table structure for table `MESSAGE_TYPE`
 --
 
-DROP TABLE IF EXISTS `message_type`;
+DROP TABLE IF EXISTS `MESSAGE_TYPE`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `message_type` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+CREATE TABLE `MESSAGE_TYPE` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
   `mt_name` varchar(50) NOT NULL,
   `email` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=27 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=24 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `mt2options`
+-- Table structure for table `MT2OPTIONS`
 --
 
-DROP TABLE IF EXISTS `mt2options`;
+DROP TABLE IF EXISTS `MT2OPTIONS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `mt2options` (
-  `opt_id` bigint(6) DEFAULT NULL,
-  `mt_id` bigint(6) DEFAULT NULL,
+CREATE TABLE `MT2OPTIONS` (
+  `opt_id` bigint DEFAULT NULL,
+  `mt_id` bigint DEFAULT NULL,
   KEY `opt_id` (`opt_id`),
   KEY `mt_id` (`mt_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Temporary table structure for view `mt2options_view`
+-- Temporary table structure for view `MT2OPTIONS_VIEW`
 --
 
-DROP TABLE IF EXISTS `mt2options_view`;
-/*!50001 DROP VIEW IF EXISTS `mt2options_view`*/;
+DROP TABLE IF EXISTS `MT2OPTIONS_VIEW`;
+/*!50001 DROP VIEW IF EXISTS `MT2OPTIONS_VIEW`*/;
 SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8;
-/*!50001 CREATE VIEW `mt2options_view` AS SELECT
+/*!50001 CREATE VIEW `MT2OPTIONS_VIEW` AS SELECT
  1 AS `MT_ID`,
   1 AS `OPT_ID`,
   1 AS `MT_NAME`,
@@ -223,29 +223,29 @@ SET character_set_client = utf8;
 SET character_set_client = @saved_cs_client;
 
 --
--- Table structure for table `mt2sa`
+-- Table structure for table `MT2SA`
 --
 
-DROP TABLE IF EXISTS `mt2sa`;
+DROP TABLE IF EXISTS `MT2SA`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `mt2sa` (
-  `sa_id` int(10) unsigned DEFAULT NULL,
-  `mt_id` int(10) unsigned DEFAULT NULL,
+CREATE TABLE `MT2SA` (
+  `sa_id` int unsigned DEFAULT NULL,
+  `mt_id` int unsigned DEFAULT NULL,
   KEY `sa_id` (`sa_id`),
   KEY `mt_id` (`mt_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Temporary table structure for view `mt2sa_view`
+-- Temporary table structure for view `MT2SA_VIEW`
 --
 
-DROP TABLE IF EXISTS `mt2sa_view`;
-/*!50001 DROP VIEW IF EXISTS `mt2sa_view`*/;
+DROP TABLE IF EXISTS `MT2SA_VIEW`;
+/*!50001 DROP VIEW IF EXISTS `MT2SA_VIEW`*/;
 SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8;
-/*!50001 CREATE VIEW `mt2sa_view` AS SELECT
+/*!50001 CREATE VIEW `MT2SA_VIEW` AS SELECT
  1 AS `MT_ID`,
   1 AS `SA_ID`,
   1 AS `MT_NAME`,
@@ -253,67 +253,67 @@ SET character_set_client = utf8;
 SET character_set_client = @saved_cs_client;
 
 --
--- Table structure for table `options`
+-- Table structure for table `OPTIONS`
 --
 
-DROP TABLE IF EXISTS `options`;
+DROP TABLE IF EXISTS `OPTIONS`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `options` (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+CREATE TABLE `OPTIONS` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
   `opt_name` varchar(256) DEFAULT NULL,
   `opt_level` varchar(10) DEFAULT NULL,
   `opt_type` varchar(20) DEFAULT NULL,
   `opt_values` varchar(2056) DEFAULT NULL,
-  `opt_parent_id` bigint(20) DEFAULT NULL,
+  `opt_parent_id` bigint DEFAULT NULL,
   `opt_parent_value` varchar(2056) DEFAULT NULL,
   `opt_default_value` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `option_parent_id` (`opt_parent_id`)
-) ENGINE=MyISAM AUTO_INCREMENT=182 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=1066 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `preset_option`
+-- Table structure for table `PRESET_OPTION`
 --
 
-DROP TABLE IF EXISTS `preset_option`;
+DROP TABLE IF EXISTS `PRESET_OPTION`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `preset_option` (
-  `option_id` bigint(22) NOT NULL,
+CREATE TABLE `PRESET_OPTION` (
+  `option_id` bigint NOT NULL,
   `preset_text` varchar(2056) DEFAULT NULL,
   `preset_subject` varchar(500) DEFAULT NULL,
   `preset_email` varchar(2056) DEFAULT NULL,
   `preset_suboption` varchar(2056) DEFAULT NULL,
   KEY `option_id` (`option_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Table structure for table `preset_option2sa`
+-- Table structure for table `PRESET_OPTION2SA`
 --
 
-DROP TABLE IF EXISTS `preset_option2sa`;
+DROP TABLE IF EXISTS `PRESET_OPTION2SA`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `preset_option2sa` (
-  `sa_id` bigint(6) DEFAULT NULL,
-  `opt_id` bigint(6) DEFAULT NULL,
+CREATE TABLE `PRESET_OPTION2SA` (
+  `sa_id` bigint DEFAULT NULL,
+  `opt_id` bigint DEFAULT NULL,
   KEY `sa_id` (`sa_id`),
   KEY `opt_id` (`opt_id`)
-) ENGINE=MyISAM DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Temporary table structure for view `preset_option2sa_view`
+-- Temporary table structure for view `PRESET_OPTION2SA_VIEW`
 --
 
-DROP TABLE IF EXISTS `preset_option2sa_view`;
-/*!50001 DROP VIEW IF EXISTS `preset_option2sa_view`*/;
+DROP TABLE IF EXISTS `PRESET_OPTION2SA_VIEW`;
+/*!50001 DROP VIEW IF EXISTS `PRESET_OPTION2SA_VIEW`*/;
 SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8;
-/*!50001 CREATE VIEW `preset_option2sa_view` AS SELECT
+/*!50001 CREATE VIEW `PRESET_OPTION2SA_VIEW` AS SELECT
  1 AS `OPT_ID`,
   1 AS `SA_ID`,
   1 AS `OPT_NAME`,
@@ -321,25 +321,25 @@ SET character_set_client = utf8;
 SET character_set_client = @saved_cs_client;
 
 --
--- Table structure for table `system_affected`
+-- Table structure for table `SYSTEM_AFFECTED`
 --
 
-DROP TABLE IF EXISTS `system_affected`;
+DROP TABLE IF EXISTS `SYSTEM_AFFECTED`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `system_affected` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+CREATE TABLE `SYSTEM_AFFECTED` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
   `sa_name` varchar(50) NOT NULL,
   `email` varchar(2056) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=MyISAM AUTO_INCREMENT=48 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=MyISAM AUTO_INCREMENT=501 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
--- Final view structure for view `logbook2mt_view`
+-- Final view structure for view `LOGBOOK2MT_VIEW`
 --
 
-/*!50001 DROP VIEW IF EXISTS `logbook2mt_view`*/;
+/*!50001 DROP VIEW IF EXISTS `LOGBOOK2MT_VIEW`*/;
 /*!50001 SET @saved_cs_client          = @@character_set_client */;
 /*!50001 SET @saved_cs_results         = @@character_set_results */;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
@@ -348,16 +348,16 @@ CREATE TABLE `system_affected` (
 /*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`elisa_config`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `logbook2mt_view` AS select `logbook2mt`.`logbookid` AS `LOGBOOKID`,`logbook2mt`.`mt_id` AS `MT_ID`,`logbook`.`logbookname` AS `LOGBOOKNAME`,`message_type`.`mt_name` AS `MT_NAME` from ((`logbook2mt` join `logbook`) join `message_type`) where `logbook2mt`.`logbookid` = `logbook`.`logbookid` and `logbook2mt`.`mt_id` = `message_type`.`id` */;
+/*!50001 VIEW `LOGBOOK2MT_VIEW` AS select `LOGBOOK2MT`.`logbookid` AS `LOGBOOKID`,`LOGBOOK2MT`.`mt_id` AS `MT_ID`,`LOGBOOK`.`logbookname` AS `LOGBOOKNAME`,`MESSAGE_TYPE`.`mt_name` AS `MT_NAME` from ((`LOGBOOK2MT` join `LOGBOOK`) join `MESSAGE_TYPE`) where ((`LOGBOOK2MT`.`logbookid` = `LOGBOOK`.`logbookid`) and (`LOGBOOK2MT`.`mt_id` = `MESSAGE_TYPE`.`id`)) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
 
 --
--- Final view structure for view `logbook2sa_view`
+-- Final view structure for view `LOGBOOK2SA_VIEW`
 --
 
-/*!50001 DROP VIEW IF EXISTS `logbook2sa_view`*/;
+/*!50001 DROP VIEW IF EXISTS `LOGBOOK2SA_VIEW`*/;
 /*!50001 SET @saved_cs_client          = @@character_set_client */;
 /*!50001 SET @saved_cs_results         = @@character_set_results */;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
@@ -366,16 +366,16 @@ CREATE TABLE `system_affected` (
 /*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`elisa_config`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `logbook2sa_view` AS select `logbook2sa`.`logbookid` AS `LOGBOOKID`,`logbook2sa`.`sa_id` AS `SA_ID`,`logbook`.`logbookname` AS `LOGBOOKNAME`,`system_affected`.`sa_name` AS `SA_NAME` from ((`logbook2sa` join `logbook`) join `system_affected`) where `logbook2sa`.`logbookid` = `logbook`.`logbookid` and `logbook2sa`.`sa_id` = `system_affected`.`id` */;
+/*!50001 VIEW `LOGBOOK2SA_VIEW` AS select `LOGBOOK2SA`.`logbookid` AS `LOGBOOKID`,`LOGBOOK2SA`.`sa_id` AS `SA_ID`,`LOGBOOK`.`logbookname` AS `LOGBOOKNAME`,`SYSTEM_AFFECTED`.`sa_name` AS `SA_NAME` from ((`LOGBOOK2SA` join `LOGBOOK`) join `SYSTEM_AFFECTED`) where ((`LOGBOOK2SA`.`logbookid` = `LOGBOOK`.`logbookid`) and (`LOGBOOK2SA`.`sa_id` = `SYSTEM_AFFECTED`.`id`)) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
 
 --
--- Final view structure for view `mt2options_view`
+-- Final view structure for view `MT2OPTIONS_VIEW`
 --
 
-/*!50001 DROP VIEW IF EXISTS `mt2options_view`*/;
+/*!50001 DROP VIEW IF EXISTS `MT2OPTIONS_VIEW`*/;
 /*!50001 SET @saved_cs_client          = @@character_set_client */;
 /*!50001 SET @saved_cs_results         = @@character_set_results */;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
@@ -384,16 +384,16 @@ CREATE TABLE `system_affected` (
 /*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`elisa_config`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `mt2options_view` AS select `mt2options`.`mt_id` AS `MT_ID`,`mt2options`.`opt_id` AS `OPT_ID`,`message_type`.`mt_name` AS `MT_NAME`,`options`.`opt_name` AS `OPT_NAME` from ((`mt2options` join `message_type`) join `options`) where `mt2options`.`mt_id` = `message_type`.`id` and `mt2options`.`opt_id` = `options`.`id` */;
+/*!50001 VIEW `MT2OPTIONS_VIEW` AS select `MT2OPTIONS`.`mt_id` AS `MT_ID`,`MT2OPTIONS`.`opt_id` AS `OPT_ID`,`MESSAGE_TYPE`.`mt_name` AS `MT_NAME`,`OPTIONS`.`opt_name` AS `OPT_NAME` from ((`MT2OPTIONS` join `MESSAGE_TYPE`) join `OPTIONS`) where ((`MT2OPTIONS`.`mt_id` = `MESSAGE_TYPE`.`id`) and (`MT2OPTIONS`.`opt_id` = `OPTIONS`.`id`)) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
 
 --
--- Final view structure for view `mt2sa_view`
+-- Final view structure for view `MT2SA_VIEW`
 --
 
-/*!50001 DROP VIEW IF EXISTS `mt2sa_view`*/;
+/*!50001 DROP VIEW IF EXISTS `MT2SA_VIEW`*/;
 /*!50001 SET @saved_cs_client          = @@character_set_client */;
 /*!50001 SET @saved_cs_results         = @@character_set_results */;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
@@ -402,16 +402,16 @@ CREATE TABLE `system_affected` (
 /*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`elisa_config`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `mt2sa_view` AS select `mt2sa`.`mt_id` AS `MT_ID`,`mt2sa`.`sa_id` AS `SA_ID`,`message_type`.`mt_name` AS `MT_NAME`,`system_affected`.`sa_name` AS `SA_NAME` from ((`mt2sa` join `message_type`) join `system_affected`) where `mt2sa`.`mt_id` = `message_type`.`id` and `mt2sa`.`sa_id` = `system_affected`.`id` */;
+/*!50001 VIEW `MT2SA_VIEW` AS select `MT2SA`.`mt_id` AS `MT_ID`,`MT2SA`.`sa_id` AS `SA_ID`,`MESSAGE_TYPE`.`mt_name` AS `MT_NAME`,`SYSTEM_AFFECTED`.`sa_name` AS `SA_NAME` from ((`MT2SA` join `MESSAGE_TYPE`) join `SYSTEM_AFFECTED`) where ((`MT2SA`.`mt_id` = `MESSAGE_TYPE`.`id`) and (`MT2SA`.`sa_id` = `SYSTEM_AFFECTED`.`id`)) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
 
 --
--- Final view structure for view `preset_option2sa_view`
+-- Final view structure for view `PRESET_OPTION2SA_VIEW`
 --
 
-/*!50001 DROP VIEW IF EXISTS `preset_option2sa_view`*/;
+/*!50001 DROP VIEW IF EXISTS `PRESET_OPTION2SA_VIEW`*/;
 /*!50001 SET @saved_cs_client          = @@character_set_client */;
 /*!50001 SET @saved_cs_results         = @@character_set_results */;
 /*!50001 SET @saved_col_connection     = @@collation_connection */;
@@ -420,7 +420,7 @@ CREATE TABLE `system_affected` (
 /*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
 /*!50013 DEFINER=`elisa_config`@`localhost` SQL SECURITY DEFINER */
-/*!50001 VIEW `preset_option2sa_view` AS select `preset_option2sa`.`opt_id` AS `OPT_ID`,`preset_option2sa`.`sa_id` AS `SA_ID`,`options`.`opt_name` AS `OPT_NAME`,`system_affected`.`sa_name` AS `SA_NAME` from ((`preset_option2sa` join `options`) join `system_affected`) where `preset_option2sa`.`opt_id` = `options`.`id` and `preset_option2sa`.`sa_id` = `system_affected`.`id` */;
+/*!50001 VIEW `PRESET_OPTION2SA_VIEW` AS select `PRESET_OPTION2SA`.`opt_id` AS `OPT_ID`,`PRESET_OPTION2SA`.`sa_id` AS `SA_ID`,`OPTIONS`.`opt_name` AS `OPT_NAME`,`SYSTEM_AFFECTED`.`sa_name` AS `SA_NAME` from ((`PRESET_OPTION2SA` join `OPTIONS`) join `SYSTEM_AFFECTED`) where ((`PRESET_OPTION2SA`.`opt_id` = `OPTIONS`.`id`) and (`PRESET_OPTION2SA`.`sa_id` = `SYSTEM_AFFECTED`.`id`)) */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
@@ -434,4 +434,4 @@ CREATE TABLE `system_affected` (
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-03-28 19:03:51
+-- Dump completed on 2025-04-04 18:32:29

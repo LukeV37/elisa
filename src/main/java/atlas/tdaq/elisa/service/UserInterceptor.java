@@ -55,9 +55,10 @@ public class UserInterceptor implements HandlerInterceptor {
         logRequest(request);
         //for any unsanitized parameter throw an exception
         //except from tinyMCE editors text and user input fields that are sanitized on form submission
+        //do not sanitize for message parameter from elisa_insert with attachments, else all xml tags for the input_message are gone
         List<String> requestParameterNames = Collections.list((Enumeration<String>) request.getParameterNames());
         for (String parameterName : requestParameterNames) {
-            if (parameterName.equals("body") || parameterName.equals("replyToBody") || parameterName.equals("editBody")
+            if (parameterName.equals("message") || parameterName.equals("body") || parameterName.equals("replyToBody") || parameterName.equals("editBody")
                 || parameterName.equals("subject") || parameterName.equals("author")
                 || parameterName.equals("replyToSubject") || parameterName.equals("replyToAuthor")) {
                 continue;
