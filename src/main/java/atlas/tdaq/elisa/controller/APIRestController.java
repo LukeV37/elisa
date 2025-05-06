@@ -1325,8 +1325,13 @@ public class APIRestController {
         /**
          * Get fields from Input Message
          */
-        if(inputMessage.getBody()!=null)
-           	m.setBody(InputSanitizer.sanitize(inputMessage.getBody()));
+        log.trace("Sanitizer inputMessage getBody: "+InputSanitizer.sanitize(inputMessage.getBody()));
+        log.trace("SanitizerXML inputMessage getBody: "+InputSanitizer.sanitizeXML(inputMessage.getBody()));
+        log.trace("SanitizerXMLAPI inputMessage getBody: "+InputSanitizer.sanitizeXMLAPI(inputMessage.getBody()));
+        if(inputMessage.getBody()!=null) {
+            m.setBody(InputSanitizer.sanitizeXMLAPI(inputMessage.getBody()));
+        }
+        log.debug("Message getBody: "+m.getBody());
         if(inputMessage.getSubject()!=null && !inputMessage.getMessageType().equals("fake-notnull")) {
             m.setSubject(InputSanitizer.sanitize(inputMessage.getSubject()));
         }

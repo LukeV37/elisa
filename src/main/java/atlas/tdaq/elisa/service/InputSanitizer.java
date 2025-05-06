@@ -17,4 +17,7 @@ public class InputSanitizer {
     public static String sanitizeXML (String input) {
         return (input != null) ? POLICY.sanitize(input) : null;
     }
+    public static String sanitizeXMLAPI (String input) {
+        return (input != null) ? input.replaceAll("<script>","").replaceAll("</script>","") : null;
+    }
 }

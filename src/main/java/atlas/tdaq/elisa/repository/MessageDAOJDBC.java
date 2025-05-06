@@ -188,7 +188,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
         if (m.getThreadHead() == 0L)
             m.setThreadHead(nextID);
 
-
+        m.setBody(m.getBody().replace("\n", "<br>"));
         String insert_metadata =
                 "INSERT INTO " +
                         "ATL2_METADATA ( LOGBOOK, MESS_ID, DATE_TIME, HAS_REPLIES, REPLY_TO, THREAD_HEAD, HAS_ATTACHMENTS, ENCODING, BODY )" +
@@ -2626,24 +2626,17 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
 
     public String decodeEntryBody(int logbookid, long id, String input) {
         String output = "";
-        //this is a new formatted message created by ELisA version 0.6.0
+        //this is a formatted message created by ELisA REST API
         if (checkEncoding(logbookid, id) == 3) {
             output = utils.markdown2html(input);
             log.trace("markdown2html body:\n" + output);
         }
-        //this is an ATLOG message; check for ELCode tags
-        //else if (input.matches("\\[quote=\".*\"\\]|\\[b\\]|\\[h1\\]|\\[list\\]")){
-        else if (input.contains("[quote=")) {
-            output = utils.elcode2html(input);
-            output = output.replaceAll("\n", "<br/>");
-            log.trace("elcode2html body:\n" + output);
-        }
+        //this is the message created by the web interface
         else if(checkEncoding(logbookid, id) == 183){
             //output = input.replaceAll("\n", "<br>");
             output=input;
             log.trace("ELisA entry HTML body:\n" + output);
         }
-
         //else this is a message created by ELisA prior version 0.6.0
         //don't do anything to the text.
         else {

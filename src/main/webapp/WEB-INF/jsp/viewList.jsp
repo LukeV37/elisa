@@ -992,14 +992,6 @@ function addRelatedLogs(e,messID) {
 						.replace(/<\s*\/?\s*blockquote\b[^>]*>/gi, ' ');  //<blockquote>
 				return cleanHTML;
     	}}
-		$.fn.dataTable.render.textashtmlsanitized = function ( ) {
-			return function ( data, type, row ) {
-				if (type === 'display') {
-					data = data.replaceAll("<p>"," ").replaceAll("</p>"," ");
-					data = data.replaceAll("<br />"," ").replaceAll("<br/>"," ").replaceAll("<br>"," ").replaceAll("&amp;","&").replaceAll("&nbsp"," ");
-				}
-				return $("<div>").text(data).text();
-		}}
 		$.fn.dataTable.render.entryIdURL = function () {
 			return  function ( data, type, row ) {
 				let link="display/"+row[4]+window.location.search; return "<a href='' onClick=\"window.open('"+link+"');return false\">"+row[5]+"</a>";
@@ -1151,7 +1143,6 @@ function addRelatedLogs(e,messID) {
 				{ targets: [ 11 ], type: 'stringTxtSbj', "width": "20%", "className": "nowrap", searchBuilder: {defaultCondition: "contains"},
 					render: $.fn.dataTable.render.multi([
 						$.fn.dataTable.render.textashtml(),
-						//$.fn.dataTable.render.textashtmlsanitized(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
 					])
 				 },
@@ -1897,7 +1888,6 @@ function addRelatedLogs(e,messID) {
 				{ targets: [ 11 ], "width": "20%", "className":"nowrap",
 					render: $.fn.dataTable.render.multi([
 						$.fn.dataTable.render.textashtml(),
-						//$.fn.dataTable.render.textashtmlsanitized(),
 						$.fn.dataTable.render.ellipsis(60,true,true)
 					])},
 				//Username
