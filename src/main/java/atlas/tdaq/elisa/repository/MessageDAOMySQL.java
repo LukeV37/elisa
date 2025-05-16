@@ -123,7 +123,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
 
         if (m.getThreadHead() == 0L)
             m.setThreadHead(nextID);
-
+        m.setBody(m.getBody().replace("\n", "<br>"));
         String insert_metadata =
             "insert into D_MESSAGES(logbook_id,message_id,mt,author,username,subject,has_replies,reply_to,thread_head,has_attachments,status,host_ip,body,encoding) " +
                  "VALUES (:LOGBOOKID, :MESSAGE_ID, :MT, :AUTHOR, :USERNAME, :SUBJECT, :HAS_REPLIES, :REPLY_TO, :THREAD_HEAD, :HAS_ATTACHMENTS, :STATUS, :HOSTIP, :BODY,:ENCODING)";
