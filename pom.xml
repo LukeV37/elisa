@@ -24,8 +24,6 @@ if built as a war it finds correctly all jsp files, but we can't run war on the 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
         <!--<java.version>1.8</java.version>-->
         <!--<maven.compiler.release>11</maven.compiler.release>-->
     </properties>
