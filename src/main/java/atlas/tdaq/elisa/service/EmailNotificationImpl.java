@@ -39,6 +39,10 @@ public class EmailNotificationImpl implements EmailNotification {
     private String elisa_mail_replyto;
     @Value("${elisa.mail.delivery}")
     private String elisa_mail_delivery;
+    @Value("${elisa.mail.replyFromMailClient}")
+    private String elisa_mail_replyFromMailClient;
+    @Value ("${elisa.mail.subject.logbookName}")
+    private String subject_logbookName;
 
     //MatchAddresses-algo taken from atlogd
     public List<String> MatchAddresses (String mail_to) {
@@ -197,8 +201,17 @@ public class EmailNotificationImpl implements EmailNotification {
             }
 
 		String subject="";
-		if (em.getLogbookName().equals("ADC") || em.getLogbookName().equals("ADCShiftReports") || em.getLogbookName().equals("ASD")){
-        	subject = subject.concat("[ELisA]");
+        //add logbook name to the subject
+        // if value is none: no value is added
+        // if value is on: logbook name is added
+        // if any other value is defined: the string is added
+        if(!subject_logbookName.equals("none")) {
+            if (subject_logbookName.equals("on")) {
+                subject = subject.concat("["+em.getLogbookName()+"]");
+            }
+            else if (!subject_logbookName.isEmpty()) {
+                subject = subject.concat("["+subject_logbookName+"]");
+            }
         }
         if(em.getAuthor()!=null){
         	subject=subject.concat("[").concat(em.getAuthor()).concat("]");
@@ -226,13 +239,6 @@ public class EmailNotificationImpl implements EmailNotification {
         	}
         }  
 
-        if (em.getLogbookName().equals("TEST")){
-        	subject = subject.concat("[TEST] ");
-        }
-        else if (em.getLogbookName().equals("DQshift")){
-        	subject = subject.concat("[DQShift] ");
-        }
-
         if(em.getSubject()!=null){
         	subject=subject.concat(em.getSubject());
         }
@@ -259,8 +265,10 @@ public class EmailNotificationImpl implements EmailNotification {
             body = em.getBody();
         }
 
-        String text =
-                    "------- WRITE YOUR REPLY ABOVE ------<br>";
+        String text = "";
+            if(elisa_mail_replyFromMailClient.equals("on")) {
+                text += "------- WRITE YOUR REPLY ABOVE ------<br>";
+            }
             if (em.getLogbookName().equals(DEFAULT_LOGBOOK_NAME)) {
                 text +=
                         "Display: <a href=\"" + mail_link + "display/" + em.getMessageID() + "\">"+ mail_link + "display/" + em.getMessageID() +"</a><br>" +
