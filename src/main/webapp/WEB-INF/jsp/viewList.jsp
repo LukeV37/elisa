@@ -2170,6 +2170,18 @@ function addRelatedLogs(e,messID) {
 				}
 			});
 
+            //sanitize all input text before submitting
+            $("input[type='text']").each(function() {
+                var param = $(this).val();
+                if (param != '') {
+                    var paramchecked = DOMPurify.sanitize(param);
+                    if(paramchecked != param){
+                        alert("Some of the parameters values are not sanitized. Please change values: "+param);
+                        return res=false;
+                    }
+                }
+            });
+
 			if ( $('#insertSA').val() == null || $('#insertSA').val()=="") {
 				$('#error_sa').html("  Select at least one.");
 				$('#error_sa').show();			
