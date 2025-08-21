@@ -1,12 +1,12 @@
 <%@ include file="/WEB-INF/jsp/include.jsp" %><%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %><%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <html>
 <head>
-    <link href="themes/alina/jquery-ui-1.8.24.custom.css" rel="stylesheet" type="text/css">
-    <link href="css/elisaTopPage.css" rel="stylesheet" type="text/css">
-    <script type="text/javascript" src="${pageContext.request.contextPath}/webjars/jquery/jquery.min.js"></script>
-    <script type="text/javascript" src="${pageContext.request.contextPath}/js/jquery-migrate-1.0.0.js"></script>
+    <link rel="stylesheet" type="text/css" href="<c:url value="/themes/alina/jquery-ui-1.8.24.custom.css"></c:url>">
+    <link rel="stylesheet" type="text/css" href="<c:url value="/css/elisaTopPage.css"></c:url>">
+    <script type="text/javascript" language="javascript" src="<c:url value="/webjars/jquery/jquery.min.js"></c:url>"></script>
+    <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-migrate-1.0.0.js"></c:url>"></script>
     <script type="text/javascript" language="javascript" src="<c:url value="/js/diverse.js"></c:url>"></script>
-    <script type="text/javascript" language="javascript" src="js/jquery-ui-1.8.24.custom.min.js"></script>
+    <script type="text/javascript" language="javascript" src="<c:url value="/js/jquery-ui-1.8.24.custom.min.js"></c:url>"></script>
     <script>
         $(window).on('load', function() {
             $("input:button").button();
@@ -41,10 +41,10 @@
     <c:if test="${fn:contains(errmsg, 'There is no such a logbook ')}">
     <script>
         function createOutput() {
-            var string = "display?logbook="
+            var stringParam = "?logbook="
             var log = document.querySelector('input[name=\'logbook\']:checked');
-            var path = string + log.value;
-            window.location.replace(path);
+            var newpath = window.location.pathname + stringParam +log.value;
+            window.location.replace(newpath);
         }
         function makeRadioButton(id, name, value, text) {
             var label = document.createElement("label");
@@ -60,8 +60,9 @@
         }
         function getLogIDs() {
             var logbooks = "";
+            var contextPath = $('#contextPath').val();
             $.ajaxSetup({async: false});
-            $.get("getAllLogbookID", function (data) {
+            $.get(contextPath+"/getAllLogbookID", function (data) {
                 logbooks = data;
             }, 'json');
             $.ajaxSetup({async: true});
@@ -78,6 +79,7 @@
     </script>
     <tr>
         <td></td><td><input type="button" name="SelectLogbook" value="Select a valid logbook"></td>
+        <input type="hidden" id="contextPath" value="<%=request.getContextPath()%>"/>
     </tr>
     <tr>
         <td></td><td><div id="radio_container"></div></td>
