@@ -24,6 +24,7 @@
 <script src="${pageContext.request.contextPath}/webjars/sockjs-client/sockjs.min.js"></script>
 <script src="${pageContext.request.contextPath}/webjars/stomp-websocket/stomp.min.js"></script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/app.js"></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/webjars/dompurify/dist/purify.js"></c:url>"></script>
 <script>
     var webso = "${useWebsocket}";
     console.log("reply useWebSocket ",webso);
@@ -101,7 +102,17 @@
                 }
 
             });
-
+            //sanitize all input text before submitting
+            $("input[type='text']").each(function() {
+                var param = $(this).val();
+                if (param != '') {
+                    var paramchecked = DOMPurify.sanitize(param);
+                    if(paramchecked != param){
+                        alert("Some of the parameters values are not sanitized. Please change values: "+param);
+                        return res=false;
+                    }
+                }
+            });
             if ($('#replyToSA').val() == null || $('#replyToSA').val() == "") {
                 $('#error_sa_reply').html("  Select at least one.");
                 $('#error_sa_reply').show();
@@ -309,6 +320,17 @@
                             return res = false;
                         } else {
                             $(this).parent().prev().find('.NE-error').hide();
+                        }
+                    });
+                    //sanitize all input text before submitting
+                    $("input[type='text']").each(function() {
+                        var param = $(this).val();
+                        if (param != '') {
+                            var paramchecked = DOMPurify.sanitize(param);
+                            if(paramchecked != param){
+                                alert("Some of the parameters values are not sanitized. Please change values: "+param);
+                                return res=false;
+                            }
                         }
                     });
                     if ($('#replyToSA').val() == null || $('#replyToSA').val() == "") {

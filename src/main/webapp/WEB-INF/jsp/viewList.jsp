@@ -367,6 +367,7 @@ jQuery.ajax({
 					e.stopPropagation();
 					var res=true;
 					//do form validation before submitting
+                    //if there is an attachment, the submit is done here, else in form.bind(submit)
 					if ($('#domainmt').val() == "No selection") {
 						$('#error_mt').html("  Select one.");
 						$('#error_mt').show();
@@ -412,6 +413,27 @@ jQuery.ajax({
 					} else {
 						$('#error_subject').hide();
 					}
+                    $("input, select").filter("[name=level1mt]").each(function() {
+                        if($(this).val() == "Choose one"){
+                            $(this).parent().prev().find('.NE-error').html("  Select one");
+                            $(this).parent().prev().find('.NE-error').show();
+                            return res=false;
+                        } else {
+                            $(this).parent().prev().find('.NE-error').hide();
+                        }
+                    });
+                    //sanitize all input text before submitting
+                    $("input[type='text']").each(function() {
+                        var param = $(this).val();
+                        if (param != '') {
+                            var paramchecked = DOMPurify.sanitize(param);
+                            if(paramchecked != param){
+                                alert("Some of the parameters values are not sanitized. Please change values: "+param);
+                                return res=false;
+                            }
+                        }
+                    });
+
 					if(res == true) {
 						if (saving_record_attach === 0) { //If not submitted yet, submit form
 							saving_record_attach = 1; //Set variable to show form is in submission
@@ -2175,6 +2197,18 @@ function addRelatedLogs(e,messID) {
 			        $(this).parent().prev().find('.NE-error').hide();
 				}
 			});
+
+            //sanitize all input text before submitting
+            $("input[type='text']").each(function() {
+                var param = $(this).val();
+                if (param != '') {
+                    var paramchecked = DOMPurify.sanitize(param);
+                    if(paramchecked != param){
+                        alert("Some of the parameters values are not sanitized. Please change values: "+param);
+                        return res=false;
+                    }
+                }
+            });
 
 			if ( $('#insertSA').val() == null || $('#insertSA').val()=="") {
 				$('#error_sa').html("  Select at least one.");

@@ -142,6 +142,13 @@ public class WebServerController {
             }
         }
         logger.info("logbook name:"+logbookname);
+        //make sure the logbookname is valid in DB
+        try {
+            int clientlogbookID = this.configDAO.getLogbookID(logbookname);
+        } catch (Exception e) {
+            logger.error("error in logbookname");
+            throw new NoSuchLogbookException(e.getMessage());
+        }
         return logbookname;
     }
 
@@ -306,7 +313,12 @@ public class WebServerController {
 
         Map<String, Object> entryModel = new HashMap<String, Object>();
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        String clientlogbook = clientLogbook(logbookname, request);
+        String clientlogbook;
+        try {
+            clientlogbook= clientLogbook(logbookname, request);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }
 
         Entry entry = (Entry) messageDAO.getEntry(this.configDAO.getLogbookID(clientlogbook), messID);
         entry.setBody(messageDAO.decodeEntryBody(this.configDAO.getLogbookID(clientlogbook), messID, entry.getBody()));
@@ -338,7 +350,12 @@ public class WebServerController {
             throws ServletException, IOException, Exception {
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        String clientlogbook = clientLogbook(logbookname, request);
+        String clientlogbook;
+        try {
+            clientlogbook= clientLogbook(logbookname, request);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }
 
         if (Long.parseLong(request.getParameter("messID")) != 0) {  //update message id
             logger.info("in controller update message id= " + Long.parseLong(request.getParameter("messID")));
@@ -419,7 +436,12 @@ public class WebServerController {
         Map<String, Object> entryModel = new HashMap<String, Object>();
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        String clientlogbook = clientLogbook(logbookname, request);
+        String clientlogbook;
+        try {
+            clientlogbook= clientLogbook(logbookname, request);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }
 
         //user information is set by the UserInterceptor running before any request handler.
         String username = (String) request.getAttribute("username");
@@ -470,7 +492,12 @@ public class WebServerController {
         logger.info("in submit reply for logbook: "+logbookname);
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        String clientlogbook = clientLogbook(logbookname, request);
+        String clientlogbook;
+        try {
+            clientlogbook= clientLogbook(logbookname, request);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }
 
         if (Long.parseLong(request.getParameter("messID")) != 0) {  //update message id
             long replytoID = Long.parseLong(request.getParameter("messID"));
@@ -599,7 +626,12 @@ public class WebServerController {
         long threadID;
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        String clientlogbook = clientLogbook(logbookname, request);
+        String clientlogbook; //= clientLogbook(logbookname, request);
+        try {
+            clientlogbook= clientLogbook(logbookname, request);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }
 
         try {
             threadID = messageDAO.getEntryThID(this.configDAO.getLogbookID(clientlogbook), messID);
@@ -686,7 +718,12 @@ public class WebServerController {
     public RedirectView search(HttpServletRequest request, RedirectAttributes attributes)
             throws ServletException, IOException {
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        String clientlogbook = clientLogbook(request.getParameter("searchlogbook"), request);
+        String clientlogbook;
+        try {
+            clientlogbook= clientLogbook(request.getParameter("searchlogbook"), request);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }
 
         String lastXmonths = request.getParameter("lastXmonths");
         if (lastXmonths == null) {
@@ -982,7 +1019,12 @@ public class WebServerController {
         myModel.put("activeuser",activeusers.size());
 
         //get the logbook name from the request url or from mail_link definition; else hardcode to ATLAS
-        String clientlogbook = clientLogbook(logbookname, request);
+        String clientlogbook;
+        try {
+            clientlogbook= clientLogbook(logbookname, request);
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,e.getMessage(),e);
+        }
 
         //user information is set by the UserInterceptor running before any request handler.
         String username = (String) request.getAttribute("username");
