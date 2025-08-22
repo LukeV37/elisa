@@ -53,21 +53,7 @@ public class UserInterceptor implements HandlerInterceptor {
                     throws Exception {
 
         logRequest(request);
-        //for any unsanitized parameter throw an exception
-        //except from tinyMCE editors text and user input fields that are sanitized on form submission
-        //do not sanitize for message parameter from elisa_insert with attachments, else all xml tags for the input_message are gone
-        List<String> requestParameterNames = Collections.list((Enumeration<String>) request.getParameterNames());
-        for (String parameterName : requestParameterNames) {
-            if (parameterName.equals("message") || parameterName.equals("body") || parameterName.equals("replyToBody") || parameterName.equals("editBody")
-                || parameterName.equals("subject") || parameterName.equals("author")
-                || parameterName.equals("replyToSubject") || parameterName.equals("replyToAuthor")) {
-                continue;
-            }
-            if (!request.getParameter(parameterName).trim().equals(InputSanitizer.sanitize(request.getParameter(parameterName)))) {
-                log.debug("Param " + parameterName + "---getParam: " + request.getParameter(parameterName) + "---InputSanitizer: " + InputSanitizer.sanitize(request.getParameter(parameterName)));
-                throw new UnsanitizedRequestException("Unsanitized request parameter: " + parameterName);
-            }
-        }
+
         //need to sanitize the request URL as well
         if (!request.getRequestURL().toString().equals(InputSanitizer.sanitize(request.getRequestURL().toString()))) {
             log.debug("Initial request URL: "+request.getRequestURL().toString() +"-----Sanitized request URL: "+InputSanitizer.sanitize(request.getRequestURL().toString()));
@@ -217,7 +203,8 @@ public class UserInterceptor implements HandlerInterceptor {
 
     private void logRequest(HttpServletRequest request) {
         //do not log GET all_list request
-        if(request.getMethod().equals("GET") && request.getRequestURL().toString().contains("entries2json")) {
+        if((request.getMethod().equals("GET") && request.getRequestURL().toString().contains("entries2json"))
+                || (request.getMethod().equals("POST") && request.getRequestURL().toString().contains("xhr_streaming"))) {
             log.trace(request.getMethod() + " Request received: " + request.getRequestURL());
         }
         else {
