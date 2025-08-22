@@ -100,7 +100,10 @@
 	<li><a href="#tabs-3">New Entry</a></li>
 	<li><a href="#tabs-4">Advanced Search</a></li>
 	<li><a id="threadIDTitle" href="#tabs-5" title="Click on a entry row in the 'ThreadedView' table to display the thread in this tab">Display Thread</a></li>
-	<li><a href="#tabs-6">Notification Configuration</a></li>
+	<!-- do not show Notification tab inside P1 ATCN nw -->
+	<c:if test="${!fn:contains(pageContext.request.serverName,'pc-atlas-www')}">
+		<li><a href="#tabs-6">Notification Configuration</a></li>
+	</c:if>
 	</ul>			
 
 	<div id="tabs-1">
@@ -288,6 +291,8 @@
 	<p class="errorMessage">
 	<img src="<c:url value="/images/alert.png"></c:url>" style="display: inline;float:left;position:relative;padding: 0 0.5em 0 0;"/><fmt:message key="threadDisplayError"/></p>
 	</div>
+	<!-- do not show Notification tab inside P1 ATCN nw -->
+	<c:if test="${!fn:contains(pageContext.request.serverName,'pc-atlas-www')}">
 	<div id="tabs-6">
 		    <div>
 		    <h3>Check email notification configuration</h3>		    
@@ -315,13 +320,14 @@
 			<table id="egroupstable"></table>
      </div> 
 	</div>
+	</c:if>
   </div>
 	  <c:out value="${now}"/> Active users:${activeuser}
 	  <footerText> <fmt:message key="bugReportLink"/> <fmt:message key="supportBrowser"/></footerText>
 	  <a id="changeLogLink" href="https://twiki.cern.ch/twiki/bin/view/Sandbox/ELisAChangeLog" title="View release notes (available only outside P1)">ELisA <b>${elisaVersion}-${elisaRelease}</b></a>
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
-<c:if test="${fn:contains(pageContext.request.contextPath,'pc-atlas-www')==false}">
+<c:if test="${!fn:contains(pageContext.request.serverName,'pc-atlas-www')}">
 <script>
 jQuery.ajax({
     url: "https://its.cern.ch/jira/s/en_US4nnfhl-1988229788/6100/98/1.4.0-m3/_/download/batch/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector-embededjs/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector-embededjs.js?collectorId=f19a0dd6",
