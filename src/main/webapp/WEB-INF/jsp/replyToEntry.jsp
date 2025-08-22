@@ -101,7 +101,17 @@
                 }
 
             });
-
+            //sanitize all input text before submitting
+            $("input[type='text']").each(function() {
+                var param = $(this).val();
+                if (param != '') {
+                    var paramchecked = DOMPurify.sanitize(param);
+                    if(paramchecked != param){
+                        alert("Some of the parameters values are not sanitized. Please change values: "+param);
+                        return res=false;
+                    }
+                }
+            });
             if ($('#replyToSA').val() == null || $('#replyToSA').val() == "") {
                 $('#error_sa_reply').html("  Select at least one.");
                 $('#error_sa_reply').show();
@@ -309,6 +319,17 @@
                             return res = false;
                         } else {
                             $(this).parent().prev().find('.NE-error').hide();
+                        }
+                    });
+                    //sanitize all input text before submitting
+                    $("input[type='text']").each(function() {
+                        var param = $(this).val();
+                        if (param != '') {
+                            var paramchecked = DOMPurify.sanitize(param);
+                            if(paramchecked != param){
+                                alert("Some of the parameters values are not sanitized. Please change values: "+param);
+                                return res=false;
+                            }
                         }
                     });
                     if ($('#replyToSA').val() == null || $('#replyToSA').val() == "") {
