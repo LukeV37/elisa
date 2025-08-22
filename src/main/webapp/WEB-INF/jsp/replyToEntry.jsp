@@ -24,6 +24,7 @@
 <script src="${pageContext.request.contextPath}/webjars/sockjs-client/sockjs.min.js"></script>
 <script src="${pageContext.request.contextPath}/webjars/stomp-websocket/stomp.min.js"></script>
 <script type="text/javascript" language="javascript" src="<c:url value="/js/app.js"></c:url>"></script>
+<script type="text/javascript" language="javascript" src="<c:url value="/webjars/dompurify/dist/purify.js"></c:url>"></script>
 <script>
     var webso = "${useWebsocket}";
     console.log("reply useWebSocket ",webso);
