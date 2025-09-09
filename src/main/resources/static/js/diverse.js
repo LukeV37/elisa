@@ -236,8 +236,8 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
          }
         //insert and reply
         else {
-            if(levelmt=="level1mt") s.setAttribute("onchange","fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
-            else if(levelmt=="level2mt") s.setAttribute("onchange","fillPresetSubject(this.value,\""+mt+"\");");
+            if(levelmt=="level1mt") s.setAttribute("onchange","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+            else if(levelmt=="level2mt") s.setAttribute("onchange","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");");
        }
         var x=document.createElement('option');
         //if the table is for the search, add option "*" instead of "Choose one"
@@ -321,8 +321,8 @@ function insertRowAttrib_name_values(mt, attrib_name, arrayoptVal,elemType, tabl
             }
             //insert and reply
             else {
-                if(levelmt=="level1mt") x.setAttribute("onclick","fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
-                else if(levelmt=="level2mt") x.setAttribute("onclick","fillPresetSubject(this.value,\""+mt+"\");");
+                if(levelmt=="level1mt") x.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");fillAdditionalL2(\""+mt+"\",this.value,\""+table+"\",\""+attrib_name+"\");refreshSA4Option(this.value,\""+mt+"\",\""+elemSA+"\");fillPresetSubOption(this.value);");
+                else if(levelmt=="level2mt") x.setAttribute("onclick","loadTemplate(this.value);fillPresetSubject(this.value,\""+mt+"\");");
             }
             var label = document.createElement('label');
             label.appendChild(x);
@@ -482,7 +482,7 @@ function fillPresetSubOption(option_name) {
     //first need to unselect the existing selection
     var toreset = document.querySelectorAll('input[type="checkbox"]','input[type="radio"]');
     for (var i = 0; i < toreset.length; i++) {
-        if(toreset[i].name == "level2mt" /*|| toreset[i].name == "level1mt"*/ ) {
+        if(toreset[i].name == "level2mt" || toreset[i].name == "level1mt" ) {
             toreset[i].checked = false;
         }
     }
