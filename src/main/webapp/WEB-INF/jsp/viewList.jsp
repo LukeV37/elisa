@@ -101,7 +101,7 @@
 	<li><a href="#tabs-4">Advanced Search</a></li>
 	<li><a id="threadIDTitle" href="#tabs-5" title="Click on a entry row in the 'ThreadedView' table to display the thread in this tab">Display Thread</a></li>
 	<!-- do not show Notification tab inside P1 ATCN nw -->
-	<c:if test="${!fn:contains(pageContext.request.serverName,'pc-atlas-www')}">
+    <c:if test="${not fn:startsWith(header['x-forwarded-for'], '10.')}">
 		<li><a href="#tabs-6">Notification Configuration</a></li>
 	</c:if>
 	</ul>			
@@ -291,12 +291,17 @@
 	<p class="errorMessage">
 	<img src="<c:url value="/images/alert.png"></c:url>" style="display: inline;float:left;position:relative;padding: 0 0.5em 0 0;"/><fmt:message key="threadDisplayError"/></p>
 	</div>
-	<!-- do not show Notification tab inside P1 ATCN nw -->
-	<c:if test="${!fn:contains(pageContext.request.serverName,'pc-atlas-www')}">
+	<!-- do not show Notification tab inside P1 ATCN nw ; could use request header x-forwarded-host
+	outside P1: x-forwarded-host : atlasop.cern.ch, pc-atlas-www-priv.cern.ch
+	inside P1: x-forwarded-host : pc-atlas-www.cern.ch
+	inside P1: x-forwarded-for : 10.144.35.32
+	outside P1: x-forwarded-for : 82.216.179.20, 192.168.0.22
+    I need client to be outside P1 => in this case I show notificatio tab -->
+    <c:if test="${not fn:startsWith(header['x-forwarded-for'], '10.')}">
 	<div id="tabs-6">
 		    <div>
-		    <h3>Check email notification configuration</h3>		    
-			Choose a message type, options and one or more systems affected and check the configuration of the email notification. You can subscribe or unsubscribe to different egroups in the list below.
+		    <h3>Check email notification configuration </h3>
+            Choose a message type, options and one or more systems affected and check the configuration of the email notification. You can subscribe or unsubscribe to different egroups in the list below.
 			<hr>
 			<table id="notificationconfig" style="width:90%;">
 			<tr><td style="width:15%;">System Affected:</td>
@@ -327,7 +332,7 @@
 	  <a id="changeLogLink" href="https://twiki.cern.ch/twiki/bin/view/Sandbox/ELisAChangeLog" title="View release notes (available only outside P1)">ELisA <b>${elisaVersion}-${elisaRelease}</b></a>
 
 	  <!-- Load JIRA specific scripts only outside P1 context, otherwise page hangs on loading time-->
-<c:if test="${!fn:contains(pageContext.request.serverName,'pc-atlas-www')}">
+<c:if test="${not fn:startsWith(header['x-forwarded-for'], '10.')}">
 <script>
 jQuery.ajax({
     url: "https://its.cern.ch/jira/s/en_US4nnfhl-1988229788/6100/98/1.4.0-m3/_/download/batch/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector-embededjs/com.atlassian.jira.collector.plugin.jira-issue-collector-plugin:issuecollector-embededjs.js?collectorId=f19a0dd6",
