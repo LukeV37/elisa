@@ -441,8 +441,8 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 "where D_MESSAGES.logbook_id=:LOGBOOK AND D_MESSAGES.logbook_id=D_SA4MESSAGE.logbook_id " +
                 "AND D_MESSAGES.message_id=D_SA4MESSAGE.message_id AND D_SA4MESSAGE.sa_id=SYSTEM_AFFECTED.id AND D_MESSAGES.MT=MESSAGE_TYPE.id  " +
                 (defaultNumberOfMonthsToQuery != null ? "and D_MESSAGES.date_time >= DATE_SUB(now(), INTERVAL " + defaultNumberOfMonthsToQuery + " month) " : "") +
-                (qp.getStartDate() != null ? " AND  D_MESSAGES.DATE_TIME >= '" + qp.getStartDate() + "' " : "") +
-                (qp.getEndDate() != null ? " AND  D_MESSAGES.DATE_TIME < '" + qp.getEndDate() + "' " : "") +
+                (qp.getStartDate() != null ? " AND  D_MESSAGES.DATE_TIME >= STR_TO_DATE('" + qp.getStartDate() + "', '%d-%b-%y %H:%i') " : "") +
+                (qp.getEndDate() != null ? " AND  D_MESSAGES.DATE_TIME < STR_TO_DATE('" + qp.getEndDate() + "', '%d-%b-%y %H:%i') " : "") +
                 criteria_query +
                 " group by D_MESSAGES.MESSAGE_ID order by D_MESSAGES.MESSAGE_ID desc LIMIT :num_of_rows ";
 
