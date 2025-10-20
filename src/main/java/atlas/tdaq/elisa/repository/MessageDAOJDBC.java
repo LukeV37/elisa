@@ -658,8 +658,6 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 (defaultNumberOfMonthsToQuery != null ? " AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + defaultNumberOfMonthsToQuery + " ) " : "") +
                 (qp.getStartDate() != null ? " AND  ATL2_METADATA.DATE_TIME >= TO_DATE('" + qp.getStartDate() + "', 'DD-MM-YY HH24:MI:SS') " : "") +
                 (qp.getEndDate() != null ? " AND  ATL2_METADATA.DATE_TIME < TO_DATE('" + qp.getEndDate() + "', 'DD-MM-YY HH24:MI:SS') " : "") +
-                //(qp.getLastID()!=null?" AND ATL2_METADATA.MESS_ID<"+qp.getLastID()+" ":"")+
-                //(qp.getFirstID()!=null?" AND ATL2_METADATA.MESS_ID>"+qp.getFirstID()+" ":"")+
 
                 "ORDER by ATL2_METADATA.MESS_ID DESC) MESSAGE " +
                 "INNER JOIN " +
@@ -681,8 +679,7 @@ public class MessageDAOJDBC implements MessageDAO, ImageDatabase {
                 (defaultNumberOfMonthsToQuery != null ? " AND ATL2_METADATA.DATE_TIME > ADD_MONTHS(SYSDATE, -" + defaultNumberOfMonthsToQuery + " ) " : "") +
                 (qp.getStartDate() != null ? " AND  ATL2_METADATA.DATE_TIME >= TO_DATE('" + qp.getStartDate() + "', 'DD-MM-YY HH24:MI:SS') " : "") +
                 (qp.getEndDate() != null ? " AND  ATL2_METADATA.DATE_TIME < TO_DATE('" + qp.getEndDate() + "', 'DD-MM-YY HH24:MI:SS') " : "") +
-                //(qp.getLastID()!=null?" AND ATL2_METADATA.MESS_ID<"+qp.getLastID()+" ":"")+
-                //(qp.getFirstID()!=null?" AND ATL2_METADATA.MESS_ID>"+qp.getFirstID()+" ":"")+
+
                 "ORDER by ATL2_METADATA.MESS_ID DESC)  m," +
                 "ATL2_ATTRIBUTES, " +
                 "ATL2_STRING2ID_ATTR_OPT " +
