@@ -61,6 +61,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     //Configures allowed resources for embedding the application in an IFRAME
     @Value("${elisa.allow.frame.from:}")
     private String allowFrameFrom;
+    @Value("${elisa.internal.user}")
+    private String internalUser;
+    @Value("${elisa.internal.password}")
+    private String internalUserPassword;
 
     /**
      * Configures a provider that handles pre-authenticated users (SSO) using SSOUserDetailsService for user details retrieval
@@ -100,8 +104,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         auth.authenticationProvider(preAuthenticatedAuthenticationProvider());
         //in-memory authentication for internal API user
         auth.inMemoryAuthentication()
-                .withUser("elisaAPI")
-                .password(passwordEncoder().encode("elisaAPIp"))
+                .withUser(internalUser)
+                .password(passwordEncoder().encode(internalUserPassword))
                 .roles("USER");
         //LDAP authentication
         auth
