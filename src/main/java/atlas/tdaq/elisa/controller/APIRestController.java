@@ -166,6 +166,47 @@ public class APIRestController {
     }
 
     /**
+     * Return all messages in a thread by thread ID.
+     * <p/>
+     * Path supports optional logbook name: {@code /api/threads/{threadID}} or {@code /api/{logbookName}/threads/{threadID}}.
+     * In case the thread is not found or logbook is invalid, {@link UnknownResourceException} is thrown.
+     *
+     * @param mesagegeID the message ID (numerical), specified as part of the URL. First it gets the threadID of that message.
+     */
+    @RequestMapping(value = {"/threads/{messageID:[0-9]+}", "/{logbookName}/threads/{messageID:[0-9]+}"}, method = RequestMethod.GET)
+    public MessageList getThread(HttpServletRequest request) {
+        String logbookName = DEFAULT_LOGBOOK_NAME;
+        Long messageID = null;
+        Long threadID = null;
+        Map<String, String> pathVariablesMap = (Map<String, String>) request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        if (pathVariablesMap != null) {
+            if (pathVariablesMap.containsKey("messageID")) {
+                messageID = Long.valueOf(pathVariablesMap.get("messageID")).longValue();
+                log.trace("messageID=" + messageID);
+            }
+            if (pathVariablesMap.containsKey("logbookName")) {
+                logbookName = pathVariablesMap.get("logbookName");
+                log.trace("logbook=" + logbookName);
+            }
+        }
+
+        try {
+            threadID = messageDAO.getEntryThID(configurationDAO.getLogbookID(logbookName), messageID);
+            log.info("Request handler: getThread from logbook " + logbookName + ", messageID=" + messageID + ", threadID=" + threadID);
+            List<Message> messages = messageDAO.getThreadMessages(configurationDAO.getLogbookID(logbookName), threadID);
+            for (Message message : messages) {
+                setAttachmentLinks(message, request);
+            }
+            return new MessageList(null, null, messages);
+        } catch (DataAccessException e) {
+            log.warn("Thread with ID " + threadID + " not found.");
+            log.trace("Exception: " + e);
+            throw new UnknownResourceException("Thread not found for ID " + threadID);
+        } catch (NoSuchLogbookException e) {
+            throw new UnknownResourceException("There is no such logbook (" + logbookName + ") defined in the db.");
+        }
+    }
+    /**
      * Introduce the logbook name when retrieving and creating resources
      *
      * <p>Return a list of messages, ordered by message ID, matching

@@ -23,6 +23,7 @@ public interface MessageDAO {
     public void setHasReplies(int logbookid, long id);
     public String getRelatedLogs(int logbookid, Long messageID);
     public String updateRelatedLogs(int logbookid, Long messageID, String relatedLogs);
+    public List<Message> getThreadMessages(int logbookid, long threadID);
 
     //from MetadataDAO
     public List<Entry> getEntriesWithFilter(int logbookid);
@@ -46,4 +47,3 @@ public interface MessageDAO {
 
 
 }
-

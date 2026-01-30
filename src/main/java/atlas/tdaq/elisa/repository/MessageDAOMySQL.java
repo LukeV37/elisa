@@ -113,6 +113,17 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
     }
 
     @Override
+    public List<Message> getThreadMessages(int logbookid, long id) {
+        List<Entry> entries = getThreadID(logbookid, id);
+        List<Message> messages = new ArrayList<>();
+        for (Entry entry : entries) {
+            Message msg = getMessage(logbookid, entry.getId());
+            messages.add(msg);
+        }
+        return messages;
+    }
+
+    @Override
     @Transactional(rollbackFor = Throwable.class)
     public Message createMessage(Message m) {
 
