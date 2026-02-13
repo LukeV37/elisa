@@ -699,7 +699,7 @@ public class APIRestController {
     @RequestMapping(value={"/messages/{messageID:[0-9]+}/status","/{logbookName}/messages/{messageID:[0-9]+}/status"}, method = RequestMethod.PUT)
     public String updateMessageStatus(HttpServletRequest request, @Valid @RequestBody String newstatus) {
 
-        log.info("Request handler: updateMessageDate with new status: "+ newstatus);
+        log.info("Request handler: updateMessage with new status: "+ newstatus);
 
         String logbookName=DEFAULT_LOGBOOK_NAME;
         String displayname=(String)request.getAttribute(FULL_NAME);

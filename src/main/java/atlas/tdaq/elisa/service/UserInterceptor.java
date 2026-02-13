@@ -131,7 +131,12 @@ public class UserInterceptor implements HandlerInterceptor {
             }
             //JWT (json web token)
             else if(principal instanceof org.springframework.security.oauth2.jwt.Jwt) {
+                //for a user token, use oidc_claim_name
                 displayName=((org.springframework.security.oauth2.jwt.Jwt)principal).getClaimAsString("name");
+                //for a service token, use oidc_claim_sub
+                if (displayName==null || displayName.equals("(null)")) {
+                    displayName = ((org.springframework.security.oauth2.jwt.Jwt) principal).getClaimAsString("sub");
+                }
                 request.setAttribute("authenticationType","JWT");
                 log.trace("JWT authentication for: "+displayName);
             }
@@ -139,6 +144,7 @@ public class UserInterceptor implements HandlerInterceptor {
         else {
             log.trace("get authentication is NULL");
         }
+        if (displayName==null || displayName.equals("(null")) displayName="NOBODY";
         return displayName;
     }
 
@@ -192,12 +198,14 @@ public class UserInterceptor implements HandlerInterceptor {
             }
             //JWT (json web token)
             else if(principal instanceof org.springframework.security.oauth2.jwt.Jwt) {
+                //only valid for user token, not for a service token
                 email=((org.springframework.security.oauth2.jwt.Jwt)principal).getClaimAsString("email");
             }
         }
         else {
             log.trace("get authentication is NULL");
         }
+        if (email==null || email.equals("(null")) email="NOEMAIL";
         return email;
     }
 
