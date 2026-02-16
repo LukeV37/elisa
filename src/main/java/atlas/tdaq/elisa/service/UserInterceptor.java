@@ -223,6 +223,8 @@ public class UserInterceptor implements HandlerInterceptor {
             for (String headerName : headers) {
                 if (headerName.equals("user-agent") || headerName.equals("referer")) {
                     log.debug("|    |-- " + headerName + " : " + request.getHeader(headerName));
+                } else if (headerName.equals("authorization") || headerName.equals("cookie") || headerName.equals("Authorization")) {
+                    log.trace("|    |-- " + headerName + " : " + "[MASKED]");
                 } else {
                     log.trace("|    |-- " + headerName + " : " + request.getHeader(headerName));
                 }
