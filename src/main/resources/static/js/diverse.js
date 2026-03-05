@@ -482,7 +482,7 @@ function fillPresetSubOption(option_name) {
     //first need to unselect the existing selection
     var toreset = document.querySelectorAll('input[type="checkbox"]','input[type="radio"]');
     for (var i = 0; i < toreset.length; i++) {
-        if(toreset[i].name == "level2mt" || toreset[i].name == "level1mt" ) {
+        if(toreset[i].name == "level2mt" /*|| toreset[i].name == "level1mt"*/ ) {
             toreset[i].checked = false;
         }
     }
