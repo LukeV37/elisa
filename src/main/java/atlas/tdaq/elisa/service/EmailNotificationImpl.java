@@ -43,6 +43,8 @@ public class EmailNotificationImpl implements EmailNotification {
     private String elisa_mail_replyFromMailClient;
     @Value ("${elisa.mail.subject.logbookName}")
     private String subject_logbookName;
+    @Value ("${elisa.test.mail.recipients:alina.radu@cern.ch}")
+    private String[] elisa_test_mail_recipients;
 
     //MatchAddresses-algo taken from atlogd
     public List<String> MatchAddresses (String mail_to) {
@@ -183,9 +185,12 @@ public class EmailNotificationImpl implements EmailNotification {
 
 			//check if is a test instance or not for mail delivery
 			if(elisa_mail_delivery.equals("off")){
-			   String[] recip= new String[] { "alina.radu@cern.ch"};
-			   msg_helper.setBcc(recip);
-			   log.info("Test instance - email sent to: alina.radu@cern.ch");
+			   //String[] recip= new String[] { "alina.radu@cern.ch"};
+                String[] recip= elisa_test_mail_recipients;
+                if(recip.length!=0 || !recip[0].equals("none")) {
+			      msg_helper.setBcc(recip);
+			      log.info("Test instance - email sent to: " + String.join(", ", recip));
+                }
             }
 			else if(elisa_mail_delivery.equals("on")) {
 			    //ADC wants to see to whom the email notification has been sent
