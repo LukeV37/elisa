@@ -126,8 +126,9 @@
 			    <form:select path="mt_type" id="domainmt" name="domainmt">
 					<option value="No selection" selected="selected">No selection</option>
 					<c:forEach items="${mt_list}" var="mt">
-				  	   <!-- Hide DCS MT from the newEntry UI, keep it in configDAO.getMT to be able to do searches on DCS old MT  -->
-				  	   <c:if test="${mt ne 'DCS'}">
+				  	   <!-- Hide DCS MT from the newEntry UI, keep it in configDAO.getMT to be able to do searches on DCS old MT
+						 hide as well ELisA Agent MT -->
+				  	   <c:if test="${ mt ne 'DCS' && mt ne 'ELisA Agent'}">
 					   <option value="${mt}">${mt}</option>
   					   </c:if>
 			        </c:forEach>	
@@ -994,7 +995,12 @@ function addRelatedLogs(e,messID) {
 		oTable.ajax.reload();oTable.clear().draw();
 		setTimeout(function(){ oTableThread.ajax.reload(); },100 );
 	}
-
+	function removeTags(string, array){
+	  return array ? string.split("<").filter(function(val){ return f(array, val); }).map(function(val){ return f(array, val); }).join("") : string.split("<").map(function(d){ return d.split(">").pop(); }).join("");
+	  function f(array, value){
+		return array.map(function(d){ return value.includes(d + ">"); }).indexOf(true) != -1 ? "<" + value : value.split(">")[1];
+	  }
+	}
 	$(document).ready(function() {
 		//to format the date and time in the search builder condition
 		$.fn.dataTable.moment('YYYY-MM-DD HH:mm');
@@ -1016,13 +1022,8 @@ function addRelatedLogs(e,messID) {
     	}}
 		$.fn.dataTable.render.textashtml = function ( ) {
     		return function ( data, type, row ) {
-				let cleanHTML = DOMPurify.sanitize(data);
-				//Manually decode common entities without breaking tags
-        		cleanHTML=cleanHTML.replaceAll("&nbsp;"," ").replaceAll("&amp;","&")
-						.replace(/<\s*\/?\s*p\b[^>]*>/gi, ' ')  //<p> and any combination
-						.replace(/<br\s*\/?>/gi, ' ')			//<br>
-						.replace(/<\s*\/?\s*span\b[^>]*>/gi, ' ') //<span> and all combinations
-						.replace(/<\s*\/?\s*blockquote\b[^>]*>/gi, ' ');  //<blockquote>
+				var sanitizedHTML = DOMPurify.sanitize(data);
+				var cleanHTML = removeTags(sanitizedHTML);
 				return cleanHTML;
     	}}
 		$.fn.dataTable.render.entryIdURL = function () {
