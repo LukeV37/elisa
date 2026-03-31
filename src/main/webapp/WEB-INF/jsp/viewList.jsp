@@ -1045,6 +1045,13 @@ function addRelatedLogs(e,messID) {
 			//cache: true
 		} );
 
+		//disable hit enter key on subject and author text fields
+		$('#nmSubject, #nmAuthor').on('keydown', function(e) {
+			if ((e.key && e.key === 'Enter') || e.which === 13) {
+				e.preventDefault();
+			}
+		});
+
 		//add row under the header with columns filter
 		$('#elisatable thead tr').clone(true).appendTo( '#elisatable thead' );
 		$('#elisatable thead tr:eq(1) th').each( function (i) {
@@ -2247,8 +2254,7 @@ function addRelatedLogs(e,messID) {
 				return res=false;		
 			} else {
 				$('#error_subject').hide();
-			}					 								
-			
+			}
 			//return res;
 			if (res == true) {
 				//alert("submit form.");

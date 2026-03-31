@@ -62,6 +62,13 @@
         $("input:submit").button();
         $("input:button").button();
 
+        //disable hit enter key on subject and author text fields
+        $('#replyToSubject, #replyToAuthor').on('keydown', function(e) {
+            if ((e.key && e.key === 'Enter') || e.which === 13) {
+                e.preventDefault();
+            }
+        });
+
         var $form = $('#replyform');
         $form.bind('submit', function (e) {
             //alert("in bind");
