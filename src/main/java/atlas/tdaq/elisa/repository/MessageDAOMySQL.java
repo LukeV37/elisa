@@ -587,7 +587,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                                        final long fileSize,
                                        String originalFilename) {
 
-        long lastAttachmentID = namedParameterJdbcTemplateMsg.queryForObject("select MAX(attach_id) from D_ATTACH4MESSAGE where logbook_id=:LOGBOOKID ",
+        long lastAttachmentID = namedParameterJdbcTemplateMsg.queryForObject("select COALESCE(MAX(attach_id),0) from D_ATTACH4MESSAGE where logbook_id=:LOGBOOKID ",
                 new MapSqlParameterSource().addValue("LOGBOOKID", logbookid), Integer.class);
         String filename_unique = nowTrimmed().concat(String.valueOf(lastAttachmentID)).concat(originalFilename);
         String insert_attach =
@@ -1336,7 +1336,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 Image img = (Image) i.next();
                 log.debug(img.getFilename());
                 if (img.getFilename() != "") {
-                    long lastAttachmentID = namedParameterJdbcTemplateMsg.queryForObject("select MAX(attach_id) from D_ATTACH4MESSAGE where logbook_id=:LOGBOOKID ",
+                    long lastAttachmentID = namedParameterJdbcTemplateMsg.queryForObject("select COALESCE(MAX(attach_id),0) from D_ATTACH4MESSAGE where logbook_id=:LOGBOOKID ",
                             new MapSqlParameterSource().addValue("LOGBOOKID", logbookid), Integer.class);
                     String filename_unique = nowTrimmed().concat(String.valueOf(lastAttachmentID)).concat(img.getFilename());
                     String insert_attach =
@@ -1402,7 +1402,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 Image img = (Image) i.next();
                 log.debug(img.getFilename());
                 if (img.getFilename() != "") {
-                    long lastAttachmentID = namedParameterJdbcTemplateMsg.queryForObject("select MAX(attach_id) from D_ATTACH4MESSAGE where logbook_id=:LOGBOOKID ",
+                    long lastAttachmentID = namedParameterJdbcTemplateMsg.queryForObject("select COALESCE(MAX(attach_id),0) from D_ATTACH4MESSAGE where logbook_id=:LOGBOOKID ",
                             new MapSqlParameterSource().addValue("LOGBOOKID", logbookid), Integer.class);
                     String filename_unique = nowTrimmed().concat(String.valueOf(lastAttachmentID)).concat(img.getFilename());
                     String insert_attach =
@@ -1576,7 +1576,7 @@ public class MessageDAOMySQL implements MessageDAO, ImageDatabase {
                 Image img = (Image) i.next();
                 log.debug(img.getFilename());
                 if (img.getFilename() != "") {
-                    long lastAttachmentID = namedParameterJdbcTemplateMsg.queryForObject("select MAX(attach_id) from D_ATTACH4MESSAGE where logbook_id=:LOGBOOKID ",
+                    long lastAttachmentID = namedParameterJdbcTemplateMsg.queryForObject("select COALESCE(MAX(attach_id),0) from D_ATTACH4MESSAGE where logbook_id=:LOGBOOKID ",
                             new MapSqlParameterSource().addValue("LOGBOOKID", logbookid), Integer.class);
                     String filename_unique = nowTrimmed().concat(String.valueOf(lastAttachmentID)).concat(img.getFilename());
                     String insert_attach =
