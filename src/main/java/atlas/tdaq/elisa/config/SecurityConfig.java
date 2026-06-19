@@ -58,6 +58,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private String ldapUserDnPattern;
     @Value("${ldap.group.search.base}")
     private String ldapGroupSearchBase;
+    @Value("${ldap.group.search.filter:(uniqueMember={0})}")
+    private String ldapGroupSearchFilter;
     //Configures allowed resources for embedding the application in an IFRAME
     @Value("${elisa.allow.frame.from:}")
     private String allowFrameFrom;
@@ -112,6 +114,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             .ldapAuthentication()
             .userDnPatterns(ldapUserDnPattern).userDetailsContextMapper(ldapUser)
             .groupSearchBase(ldapGroupSearchBase)
+            .groupSearchFilter(ldapGroupSearchFilter)
             .contextSource()
             .url(ldapUrls)
             .managerDn(ldapPrincipal)
